@@ -12,6 +12,10 @@
 
 **Slice 4 follow-up:** The bulk action bar now floats outside the toolbar flow. [Desktop and narrow layout checks](docs/evidence/slice-4.md#floating-bar-follow-up) confirmed that selecting and clearing do not move the toolbar or grid, with or without presets.
 
+**Internal table import alias — verified:** Styled imports into `src/table/` use the [repository-only alias](docs/architecture.md#source-layout). TypeScript, Vite resolution, both renderer tests, and package lint passed. Emitted JS and declarations contain no alias, and the same tarball passed type and import smoke checks in separate headless and styled consumers on Node 24.22.0 / pnpm 10.13.1. No public API or release change.
+
+**Locale and UI import aliases — verified:** Shared locale and UI imports use the [internal aliases](docs/architecture.md#source-layout). TypeScript, Vite resolution, package lint, and the built HeroUI entry import passed. Emitted JavaScript and declarations contain no internal aliases. Public entry points are unchanged.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |

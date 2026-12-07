@@ -2,9 +2,9 @@ import { Button } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Ref, RefObject } from "react";
-import { useMessages } from "../../locales/use-messages.js";
-import { Icon } from "../../ui/icons/icon.js";
-import { ValueEditorPopover } from "../../ui/value-editor-popover/popover.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
+import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { LoadLimit } from "./load-limit.js";
 import { ShownColumns } from "./shown-columns.js";
 

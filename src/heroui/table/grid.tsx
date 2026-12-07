@@ -3,8 +3,8 @@ import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
 import { useRef } from "react";
 import type { ReactNode } from "react";
-import { getTableweaveBuilder } from "../../table/filters/builder.js";
-import { getTableweavePage } from "../../table/page.js";
+import { getTableweaveBuilder } from "@/table/filters/builder.js";
+import { getTableweavePage } from "@/table/page.js";
 import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
@@ -16,8 +16,8 @@ import { Bulk } from "../features/selection/bulk.js";
 import type { BulkSelection } from "../features/selection/bulk.js";
 import { Settings } from "../features/settings/settings.js";
 import { Sort } from "../features/sorting/sort.js";
-import { useMessages } from "../locales/use-messages.js";
-import { Icon } from "../ui/icons/icon.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
 import { Toolbar } from "./toolbar.js";
 
 export interface DataTableProps<T> {

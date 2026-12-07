@@ -1,7 +1,7 @@
 import { ListBox, SearchField } from "@heroui/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, selection, empty, footer }: {
   label: string;

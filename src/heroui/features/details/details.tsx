@@ -1,7 +1,7 @@
 import { Drawer } from "@heroui/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 export interface RowContext<T> {
   id: string;

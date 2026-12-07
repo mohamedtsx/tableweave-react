@@ -1,7 +1,7 @@
 import { Button, Pagination as HeroPagination } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
-import type { TableweavePageInfo } from "../../../table/page.js";
-import { useMessages } from "../../locales/use-messages.js";
+import type { TableweavePageInfo } from "@/table";
+import { useMessages } from "@/locales/use-messages.js";
 
 function visiblePages(current: number, count: number) {
   if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1);

@@ -1,6 +1,6 @@
 import { Button, CloseButton, Popover } from "@heroui/react";
 import type { ComponentProps, ReactNode, Ref } from "react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 import { Icon } from "../icons/icon.js";
 
 interface ValueEditorPopoverProps {

@@ -1,8 +1,8 @@
 import { CloseButton } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import type { ReactNode } from "react";
-import { useMessages } from "../../locales/use-messages.js";
-import { Icon } from "../../ui/icons/icon.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
 
 export interface BulkSelection<T> {
   ids: readonly string[];

@@ -1,10 +1,10 @@
 import { Button, ListBox, Tooltip } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
-import { useMessages } from "../../locales/use-messages.js";
-import { Icon } from "../../ui/icons/icon.js";
-import { SearchablePicker } from "../../ui/searchable-picker/picker.js";
-import { ValueEditorPopover } from "../../ui/value-editor-popover/popover.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
+import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
+import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 
 type View = { kind: "fields" } | { kind: "rules" } | { kind: "direction"; id: string; from: "fields" | "rules" };
 

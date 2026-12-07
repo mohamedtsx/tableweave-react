@@ -1,8 +1,8 @@
 import { Button, Spinner } from "@heroui/react";
 import { useEffect, useState } from "react";
-import type { Choice, ChoiceSource } from "../../../table/filters/types.js";
-import { useMessages } from "../../locales/use-messages.js";
-import { SearchablePicker } from "../../ui/searchable-picker/picker.js";
+import type { Choice, ChoiceSource } from "@/table/filters/types.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 

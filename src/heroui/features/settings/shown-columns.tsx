@@ -1,6 +1,6 @@
 import { Checkbox, CheckboxGroup, Label } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 export function ShownColumns<T>({ table, visible }: { table: Table<T>; visible: string[] }) {
   const { messages: { settings } } = useMessages();

@@ -1,11 +1,11 @@
 import { Button, SearchField, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
-import type { TableweaveBuilder } from "../../../table/filters/builder.js";
-import { dateOperand, ids } from "../../../table/filters/operators.js";
-import type { FilterValue, TableweavePreset } from "../../../table/filters/types.js";
-import { useMessages } from "../../locales/use-messages.js";
-import { ValueEditorPopover } from "../../ui/value-editor-popover/popover.js";
+import type { TableweaveBuilder } from "@/table/filters/builder.js";
+import { dateOperand, ids } from "@/table/filters/operators.js";
+import type { FilterValue, TableweavePreset } from "@/table/filters/types.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker, displayValue } from "./choice-picker.js";
 import { DateInput, displayDateValue } from "./date-input.js";
 

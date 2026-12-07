@@ -1,9 +1,9 @@
 import { Calendar, DateField, DatePicker, DateRangePicker, RangeCalendar } from "@heroui/react";
 import { I18nProvider } from "react-aria-components";
-import { calendarDay } from "../../../table/filters/dates.js";
-import type { FilterValue } from "../../../table/filters/types.js";
-import type { Messages } from "../../locales/messages.js";
-import { useMessages } from "../../locales/use-messages.js";
+import { calendarDay } from "@/table/filters/dates.js";
+import type { FilterValue } from "@/table/filters/types.js";
+import type { Messages } from "@/locales/messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 type DateInputProps = {
   range: boolean;

@@ -1,5 +1,5 @@
 import { Button, Spinner } from "@heroui/react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 type Action = { label: string; onPress: () => void };
 
