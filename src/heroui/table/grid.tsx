@@ -32,9 +32,9 @@ export interface DataTableProps<T> {
   details?: RecordDetails<T>;
 }
 
-function SelectionBox({ label, disabled }: { label: string; disabled?: boolean }) {
+function SelectionBox({ label, disabled, variant = "secondary" }: { label: string; disabled?: boolean; variant?: "primary" | "secondary" }) {
   return (
-    <Checkbox aria-label={label} slot="selection" variant="secondary" isDisabled={disabled || undefined}>
+    <Checkbox aria-label={label} slot="selection" variant={variant} isDisabled={disabled || undefined}>
       <Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control></Checkbox.Content>
     </Checkbox>
   );
@@ -105,7 +105,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
             <Table.Header>
               {selectable && (
                 <Table.Column id="selection" className="tw-table-heading">
-                  <SelectionBox label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
+                  <SelectionBox variant="primary" label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
                 </Table.Column>
               )}
               {table.getFlatHeaders().map((header, index) => {
