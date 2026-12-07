@@ -41,7 +41,7 @@ function SummaryTrigger({ range, label, summary, showLabel }: NonNullable<DateIn
     <DateField.Group variant="secondary" className="tw-date-preset-field">
       <Trigger className="tw-date-preset-trigger" aria-label={summary ? `${label}: ${summary}` : label}
         render={(props) => <button {...props} aria-labelledby={undefined} data-slot="date-preset-trigger" />}>
-        <span className="tw-date-preset-summary" data-placeholder={summary === undefined || undefined}>
+        <span className="tw-preset-summary" data-placeholder={summary === undefined || undefined}>
           {summary && showLabel && <><bdi>{label}</bdi>{": "}</>}
           <bdi>{summary ?? label}</bdi>
         </span>
