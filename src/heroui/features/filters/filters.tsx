@@ -1,4 +1,4 @@
-import { Button, Dropdown, ListBox, Select } from "@heroui/react";
+import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { TableweaveBuilder } from "../../../table/filters/builder.js";
@@ -109,9 +109,15 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
                       else if (key === "remove") remove(rule.id);
                       else if (key === "negate" && canNegate) save({ fieldId: rule.fieldId, operator: inverse.id, value: reverseValue }, rule.id);
                     }}>
-                      <Dropdown.Item id="duplicate">{copy.duplicate}</Dropdown.Item>
-                      {canNegate && <Dropdown.Item id="negate">{copy.negate}</Dropdown.Item>}
-                      <Dropdown.Item id="remove">{common.remove}</Dropdown.Item>
+                      <Dropdown.Item id="duplicate" textValue={copy.duplicate} >
+                        <Icon name="duplicate" className="text-muted"/><Label>{copy.duplicate}</Label>
+                      </Dropdown.Item>
+                      {canNegate && <Dropdown.Item id="negate" className="text-muted" textValue={copy.negate}>
+                        <Icon name="negate" /><Label>{copy.negate}</Label>
+                      </Dropdown.Item>}
+                      <Dropdown.Item id="remove" className="text-muted" textValue={common.remove}>
+                        <Icon name="trash" /><Label>{common.remove}</Label>
+                      </Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown.Popover>
                 </Dropdown>
