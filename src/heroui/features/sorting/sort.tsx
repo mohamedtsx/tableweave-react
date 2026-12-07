@@ -78,7 +78,7 @@ export function Sort<T>({ table }: { table: Table<T> }) {
                   onPress={() => setView({ kind: "direction", id, from: "rules" })}>
                   {direction(desc)} <Icon name="chevron-down" />
                 </Button>
-                <Button size="sm" isIconOnly variant="danger" aria-label={copy.remove(label(id))} onPress={() => {
+                <Button size="sm" isIconOnly variant="danger-soft" aria-label={copy.remove(label(id))} onPress={() => {
                   table.setSorting(rules.filter((rule) => rule.id !== id));
                   if (rules.length === 1) setView({ kind: "fields" });
                 }}><Icon name="trash" /></Button>
