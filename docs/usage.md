@@ -23,6 +23,22 @@ features/<feature>/
 
 If the table grows, group its files in `table/` within the feature. Keep column-specific sort and filter declarations in `columns.tsx`. Put table-wide options in `table.tsx` until there is enough configuration to warrant `features.ts` (for example, presets and bulk-action policy). Keep domain components and queries with their existing owners. Do not start with a generic app-wide wrapper, a second query store, or an empty config file.
 
+### Format date-only cells
+
+Import `formatDate(value, locale)` or `formatDateRange(start, end, locale)` from `tableweave` to opt in to the compact format used by the date presets. Pass your app's locale and keep the original ISO value in the accessor for sorting and filtering.
+
+```tsx
+import { formatDate, formatDateRange } from "tableweave";
+
+const dueColumn = {
+  id: "due", header: "Due", accessor: (row: Work) => row.due,
+  cell: (row: Work) => formatDate(row.due, locale) ?? "—",
+};
+const windowLabel = formatDateRange(row.start, row.end, locale) ?? "—";
+```
+
+The helpers accept `YYYY-MM-DD` dates and a locale tag such as `en-US`. They use the Gregorian calendar and never shift the day based on the system timezone. Missing or invalid dates and reversed ranges return `undefined`; a same-day range shows one date. Use the app's own timezone policy and formatter for timestamps. Tableweave does not automatically format cells.
+
 ## Add an adapter for server paging
 
 Add a feature-local `table/query.ts` when the app's URL/request shape differs from Tableweave's query and page types. Gamila's [My bookings example](https://app.notion.com/p/42f61b5e626480739243f2b93bb10e87) shows this split without moving the route or the rest of the booking feature:

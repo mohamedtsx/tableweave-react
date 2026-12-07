@@ -10,3 +10,25 @@
 .tw-presets > [data-tw-preset] { min-inline-size: 0; max-inline-size: 100%; }
 .tw-record-search { max-inline-size: 14rem; }
 .tw-record-search-input { min-inline-size: 0; }
+
+.tw-date-preset-field { max-inline-size: 100%; }
+
+.tw-date-preset-trigger {
+  block-size: 100%;
+  min-inline-size: 0;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  text-align: start;
+}
+
+.tw-date-preset-trigger > [aria-hidden="true"] { flex-shrink: 0; }
+
+.tw-date-preset-summary {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tw-date-preset-summary[data-placeholder] { color: var(--field-placeholder); }

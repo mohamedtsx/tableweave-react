@@ -28,6 +28,8 @@
 
 **Pagination hover — verified:** Enabled arrows and non-current pages transition to the theme's surface color on hover and back on exit. Chromium confirmed both transitions and the instant color change with reduced motion. Current-page and disabled styles remain distinct.
 
+**Date formatting helpers — implemented, not verified:** The [headless date-only formatters](docs/usage.md#format-date-only-cells) serve preset summaries and opt-in cells in the filter playground. Query operands and timestamp handling are unchanged. No release or verification requested.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |
