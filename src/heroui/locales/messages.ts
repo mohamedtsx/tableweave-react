@@ -7,7 +7,7 @@ type Count = (count: number) => string;
 export interface Messages {
   common: Text<"apply" | "clearSearch" | "noMatches" | "noFields" | "remove" | "retry"> & { close: Phrase };
   pagination: Text<"label" | "previous" | "next" | "empty"> & { page: Count; range: (first: number, last: number, total: number) => string };
-  settings: Text<"label" | "columns" | "limit" | "back"> & { required: Phrase };
+  settings: Text<"label" | "columns" | "limit" | "layout" | "singleLine" | "verticalLines" | "back"> & { required: Phrase };
   sorting: Text<"label" | "rules" | "by" | "multiHint" | "singleHint" | "fieldHint" | "about" | "back" | "backRules" | "search" | "fields" | "direction" | "ascending" | "descending" | "order" | "add" | "changeField" | "clear"> & {
     applied: Count; directionFor: (field: string, direction: string) => string; remove: Phrase; priority: (rank: number, direction: string) => string;
   };

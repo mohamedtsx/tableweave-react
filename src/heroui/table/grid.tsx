@@ -1,7 +1,7 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
-import { useCallback, useId, useRef } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
@@ -14,6 +14,7 @@ import { Recovery } from "../features/recovery/recovery.js";
 import type { TableRecovery } from "../features/recovery/recovery.js";
 import { Bulk } from "../features/selection/bulk.js";
 import type { BulkSelection } from "../features/selection/bulk.js";
+import type { TableLayout } from "../features/settings/layout.js";
 import { Settings } from "../features/settings/settings.js";
 import { Sort } from "../features/sorting/sort.js";
 import { useMessages } from "@/locales/use-messages.js";
@@ -42,6 +43,7 @@ function SelectionBox({ label, disabled, variant = "secondary" }: { label: strin
 
 export function DataTable<T>({ table, label, getRowLabel, showSettings = false, recovery: status, bulkActions, toolbarActions, rowActions, details }: DataTableProps<T>) {
   const { messages } = useMessages();
+  const [layout, setLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
   const frame = useRef<HTMLDivElement>(null);
   const resultsId = useId();
   const measureHeader = useCallback((header: HTMLTableSectionElement | HTMLDivElement | null) => {
@@ -87,7 +89,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
       onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
     query={filter || sortable ? <>{filter}{sortable && <Sort table={table} />}</> : undefined}
-    settings={showSettings && <Settings table={table} />}
+    settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
     actions={toolbarActions} />;
 
   return (
@@ -99,6 +101,9 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
         <Table.ScrollContainer className="tw-table-scroll">
           <Table.Content
             aria-label={label}
+            className="tw-table-content"
+            data-single-line={layout.singleLine || undefined}
+            data-vertical-lines={layout.verticalLines || undefined}
             selectionMode={selectable ? "multiple" : "none"}
             disabledKeys={disabledKeys.length ? disabledKeys : undefined}
             disabledBehavior="selection"
@@ -155,7 +160,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                     <Table.Cell><SelectionBox label={messages.selection.row(getRowLabel?.(row.original) ?? row.id)} disabled={obsolete || !eligibleIds.has(row.id)} /></Table.Cell>
                   )}
                   {row.getVisibleCells().map((cell) => (
-                    <Table.Cell key={cell.id}>
+                    <Table.Cell key={cell.id} className="tw-table-data-cell">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </Table.Cell>
                   ))}

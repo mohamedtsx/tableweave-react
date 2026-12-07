@@ -5,23 +5,26 @@ import type { Ref, RefObject } from "react";
 import { useMessages } from "@/locales/use-messages.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
+import { Layout } from "./layout.js";
+import type { TableLayout } from "./layout.js";
 import { LoadLimit } from "./load-limit.js";
 import { ShownColumns } from "./shown-columns.js";
 
-type SettingsView = "menu" | "visibility" | "limit";
+type SettingsView = "menu" | "columns" | "limit" | "layout";
 
-function SettingEntry({ label, value, onPress, ref }: {
+function SettingEntry({ label, value, disabled, onPress, ref }: {
   label: string;
-  value?: number;
+  value?: number | string;
+  disabled?: boolean;
   onPress: () => void;
   ref: Ref<HTMLButtonElement>;
 }) {
   return (
-    <Button ref={ref} size="sm" variant="ghost" className="tw-settings-entry" isDisabled={value === undefined} onPress={onPress}>
+    <Button ref={ref} size="sm" variant="ghost" className="tw-settings-entry" isDisabled={disabled} onPress={onPress}>
       <span className="tw-settings-entry-content">
         <span>{label}</span>
         <span className="tw-settings-entry-value">
-          {value ?? "—"}
+          {value}
           <Icon name="chevron-end" />
         </span>
       </span>
@@ -29,15 +32,23 @@ function SettingEntry({ label, value, onPress, ref }: {
   );
 }
 
-export function Settings<T>({ table }: { table: Table<T> }) {
+export function Settings<T>({ table, layout, onLayoutChange }: {
+  table: Table<T>;
+  layout: TableLayout;
+  onLayoutChange: (value: TableLayout) => void;
+}) {
   const { messages: { settings: copy } } = useMessages();
   const [view, setView] = useState<SettingsView>("menu");
-  const visibilityEntry = useRef<HTMLButtonElement>(null);
-  const limitEntry = useRef<HTMLButtonElement>(null);
+  const entries = {
+    columns: useRef<HTMLButtonElement>(null),
+    limit: useRef<HTMLButtonElement>(null),
+    layout: useRef<HTMLButtonElement>(null),
+  };
   const backButton = useRef<HTMLButtonElement>(null);
   const nextFocus = useRef<RefObject<HTMLButtonElement | null> | null>(null);
   const visible = table.getVisibleLeafColumns().map(({ id }) => id);
   const { pageSize } = table.getState().pagination;
+  const paginated = Boolean(table.options.manualPagination || table.options.getPaginationRowModel);
 
   useLayoutEffect(() => {
     nextFocus.current?.current?.focus();
@@ -51,12 +62,12 @@ export function Settings<T>({ table }: { table: Table<T> }) {
 
   return (
     <ValueEditorPopover
-      title={view === "visibility" ? copy.columns : view === "limit" ? copy.limit : copy.label}
+      title={view === "menu" ? copy.label : copy[view]}
       onOpenChange={(open) => { if (open) setView("menu"); }}
       back={view === "menu" ? undefined : {
         label: copy.back,
         ref: backButton,
-        onPress: () => navigate("menu", view === "visibility" ? visibilityEntry : limitEntry),
+        onPress: () => navigate("menu", entries[view]),
       }}
       trigger={
         <Button aria-label={copy.label} isIconOnly size="sm" variant="secondary">
@@ -66,12 +77,14 @@ export function Settings<T>({ table }: { table: Table<T> }) {
     >
       {view === "menu" && (
         <div className="tw-settings-entries">
-          <SettingEntry label={copy.columns} value={visible.length} ref={visibilityEntry} onPress={() => navigate("visibility", backButton)} />
-          <SettingEntry label={copy.limit} value={table.options.manualPagination || table.options.getPaginationRowModel ? pageSize : undefined} ref={limitEntry} onPress={() => navigate("limit", backButton)} />
+          <SettingEntry label={copy.columns} value={visible.length} ref={entries.columns} onPress={() => navigate("columns", backButton)} />
+          <SettingEntry label={copy.limit} value={paginated ? pageSize : "—"} disabled={!paginated} ref={entries.limit} onPress={() => navigate("limit", backButton)} />
+          <SettingEntry label={copy.layout} ref={entries.layout} onPress={() => navigate("layout", backButton)} />
         </div>
       )}
-      {view === "visibility" && <ShownColumns table={table} visible={visible} />}
+      {view === "columns" && <ShownColumns table={table} visible={visible} />}
       {view === "limit" && <LoadLimit table={table} pageSize={pageSize} />}
+      {view === "layout" && <Layout value={layout} onChange={onLayoutChange} />}
     </ValueEditorPopover>
   );
 }

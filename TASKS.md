@@ -32,6 +32,8 @@
 
 **Missing data cells — implemented, not verified:** Standard and custom data cells use the [nullish display fallback](docs/behavior.md#data-cell-display), keeping explicit empty strings and action cells unchanged. The playground and usage examples return formatter results directly. No release or verification requested.
 
+**Table layout settings — verified:** The two [presentation-only toggles](docs/behavior.md#settings-and-client-pagination) are available in English and Arabic. `pnpm typecheck` and focused Chromium checks on the working tree passed: keyboard and focus return, independent toggles, connected borders, and preserved page and selection on Project Work at 1440 px LTR; actual wrapping and horizontal scrolling in the Filter playground at 390 px LTR and RTL. No dependency, API, or release changes.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |

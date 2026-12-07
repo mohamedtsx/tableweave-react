@@ -3,7 +3,11 @@ import type { Messages } from "./messages.js";
 export const en: Messages = {
   common: { apply: "Apply", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
   pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
-  settings: { label: "Settings", columns: "Shown columns", limit: "Load limit", back: "Back to Settings", required: (field) => `${field} · Required` },
+  settings: {
+    label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
+    singleLine: "Keep cell text on one line", verticalLines: "Show vertical lines",
+    back: "Back to Settings", required: (field) => `${field} · Required`,
+  },
   sorting: {
     label: "Sort", applied: (n) => `Sort, ${n} applied`, rules: "Sort rules", by: "Sort by", about: "About sorting",
     multiHint: "Sorts apply in the listed order. Remove and re-add a field to change its priority.", singleHint: "Only one field is sorted at a time.", fieldHint: "Choose a field, then its sort direction.",

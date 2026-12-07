@@ -30,6 +30,7 @@ src/
     │   │   ├── settings.tsx          # Menu and drill-down focus
     │   │   ├── shown-columns.tsx
     │   │   ├── load-limit.tsx
+    │   │   ├── layout.tsx              # Layout checkboxes; grid owns their state
     │   │   └── settings.css
     │   ├── pagination/               # Pager and its styles
     │   ├── sorting/                  # Toolbar sort flow and its styles
