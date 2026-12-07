@@ -26,7 +26,7 @@ export const ar: Messages = {
     by: "التصفية حسب", operators: "شروط التصفية", value: "قيمة التصفية", backFields: "العودة إلى الحقول", backOperators: "العودة إلى الشروط", search: "البحث في الحقول", fields: "حقول التصفية",
     enterText: "أدخل نصًا", number: "الرقم المطلوب للتصفية", min: "الحد الأدنى", max: "الحد الأقصى", decrement: "تقليل القيمة", increment: "زيادة القيمة", choose: "اختيار قيمة", placeholder: "اختر قيمة", chooseMany: "اختر القيم",
     boolean: "القيمة المنطقية", true: "صحيح", false: "خطأ", relative: "تواريخ نسبية", presets: "عوامل تصفية مسبقة", clearPreset: (s) => `مسح ${isolate(s)}`,
-    loadingOptions: "جارٍ تحميل الخيارات…", optionsFailed: "تعذّر تحميل الخيارات", searchOptions: "البحث في الخيارات", optionsList: "الخيارات", noOptions: "لا توجد خيارات مطابقة", loadMore: "تحميل المزيد", unavailable: (s) => `${isolate(s)} · غير موجود في هذه النتائج`,
+    loadingOptions: "جارٍ تحميل الخيارات…", optionsFailed: "تعذّر تحميل الخيارات", searchOptions: "البحث في الخيارات", optionsList: "الخيارات", noOptions: "لا توجد خيارات مطابقة", loadMore: "تحميل المزيد", clearChoiceSelection: "إلغاء التحديد", unavailable: (s) => `${isolate(s)} · غير موجود في هذه النتائج`,
   },
   date: { range: "نطاق التاريخ", value: "التاريخ", openRange: "فتح تقويم نطاق التاريخ", open: "فتح التقويم", chooseRange: "اختر نطاقًا زمنيًا", choose: "اختر تاريخًا", previous: "الشهر السابق", next: "الشهر التالي" },
   selection: { all: "تحديد كل الصفوف", page: "تحديد كل صفوف هذه الصفحة", row: (s) => `تحديد ${isolate(s)}`, bulk: "تحديد عدة صفوف", clear: "إلغاء التحديد", selected: (count, badge) => [badge, ` ${rows[plurals.select(count)]}`] },

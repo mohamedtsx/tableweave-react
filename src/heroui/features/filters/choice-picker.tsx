@@ -6,9 +6,10 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 
-export function ChoicePicker({ source, selected, onMultipleChange, choose, labels }: {
+export function ChoicePicker({ source, selected, showSingleSelection, onMultipleChange, choose, labels }: {
   source?: ChoiceSource;
   selected: readonly string[];
+  showSingleSelection?: boolean;
   onMultipleChange?: (ids: string[]) => void;
   choose: (id: string) => void;
   labels: Map<string, string>;
@@ -49,7 +50,8 @@ export function ChoicePicker({ source, selected, onMultipleChange, choose, label
       <Button size="sm" variant="secondary" onPress={() => setRequest({ ...request })}>{common.retry}</Button></div> : null;
   return (
     <SearchablePicker label={copy.searchOptions} listLabel={copy.optionsList} items={items}
-      selection={onMultipleChange ? { ids: selected, onChange: change } : undefined}
+      selection={onMultipleChange ? { mode: "multiple", ids: selected, onChange: change }
+        : showSingleSelection ? { mode: "single", ids: selected } : undefined}
       onChoose={(id) => {
         const item = items.find((entry) => entry.id === id);
         if (!item) return;
