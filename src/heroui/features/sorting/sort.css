@@ -1,4 +1,5 @@
-.tw-sort-panel {
+.tw-sort-rules,
+.tw-sort-actions {
   display: grid;
   gap: 0.5rem;
 }
