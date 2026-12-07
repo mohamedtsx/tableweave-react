@@ -2,6 +2,10 @@
 
 Record dated review sessions when there is feedback, a decision, or an explicit acceptance. For each note, identify the affected state, the disposition, and a link to the owning contract. This is not the task ledger or evidence that implementation passed review.
 
+## 2026-12-08 — Storybook review
+
+- The owner rejected migrating the old examples into a catalog. Remove those stories and use one [playground workspace](docs/architecture.md#storybook-playground) where features and states can be combined around one live table.
+
 ## Rewrite planning decisions
 
 - **Idea 1 — write less code.** Prefer maintained public APIs and shared controls when they reduce total maintenance. The published qnot comparison informed the decision to use one direct evaluator; see [architecture](docs/architecture.md#filter-evaluation-decision).

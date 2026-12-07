@@ -19,5 +19,5 @@
       "tableweave/heroui": ["./src/heroui/index.ts"]
     }
   },
-  "include": ["src", "playground", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "stories", ".storybook", "tests", "playwright.config.ts"]
 }

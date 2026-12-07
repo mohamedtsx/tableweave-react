@@ -4,7 +4,9 @@
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
 
-**Locale handoff:** Try **Demo language** on `/filters.html` and `/server.html` for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
+**Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
+
+**Locale handoff:** Use **Table language** in Storybook for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
 
 **Team-app handoff:** The [feature-local usage structure](docs/usage.md) is documented. A Gamila My bookings pilot awaits a separately provided local checkout and scope approval; no app integration or rollout has been verified. Keep the existing list as rollback and use the pilot checks in the guide.
 
@@ -20,7 +22,7 @@
 
 **Preset search clear button — verified:** The input can shrink without clipping the existing HeroUI button. Typecheck passed; Chromium confirmed the button appears with typed text and clicking it clears the input and restores rows at 1440 px LTR and 390 px LTR/RTL.
 
-**Stock HeroUI styles — implemented; contrast open:** Removed control styling overrides and the playground theme override. Typecheck, package lint and both locale tests passed. Two renderer tests now fail on [stock light-theme contrast](docs/evidence/slice-3-filters.md#stock-heroui-follow-up); their contrast assertions remain enabled.
+**Stock HeroUI styles — implemented; contrast open:** Removed control styling overrides and the playground theme override. The historical renderer tests reported [stock light-theme contrast failures](docs/evidence/slice-3-filters.md#stock-heroui-follow-up), still observable in the unified workspace.
 
 **Muted table header — verified:** The header band has square corners and retains HeroUI's muted fill. Checked in Chromium at 1440 px LTR and 390 px RTL. No theme or contrast changes.
 
@@ -32,7 +34,7 @@
 | 2. Styled client table | Implemented and verified for behavior | Settings, known-total pagination, toolbar single and opt-in multi-sort, and app-driven client recovery. [Evidence and visual gaps](docs/evidence/slice-2-settings-pagination.md#sorting-and-client-recovery). |
 | 3. Presets and full builder | Implemented and verified for behavior; visual review open | Shared Sort by / Filter by picker, contextual builder headings, all editor types, six preset kinds, and one controlled/local query. [Focused checks and visual differences](docs/evidence/slice-3-filters.md). |
 | 4. Selection, details and preview | Implemented and verified for behavior; visual review open | Eligible-page selection, an A1-only bulk bar, responsive record details, and a second dataset through public configuration. [Focused checks and visual differences](docs/evidence/slice-4.md). |
-| 5. Server recipe and release review | Recipe and packed consumers verified; release open | The [Vite/Node recipe](docs/server-recipe.md) covers validated builder and choice requests, filter parity, late responses, and scope loss. The same tarball ran in clean styled and headless browser consumers. See [evidence and limits](docs/evidence/slice-5-server-preview.md). |
+| 5. Server recipe and release review | Historical recipe and packed consumers verified; release open | The [server contract](docs/server-recipe.md) covers validated builder and choice requests, filter parity, late responses, and scope loss. Before its removal, the runnable HTTP recipe and a shared tarball were verified; see [evidence and limits](docs/evidence/slice-5-server-preview.md). |
 | 6. Styled English/Arabic and RTL | Implemented; focused checks passed | [Locale contract](docs/behavior.md#styled-language-and-direction) and [evidence](docs/evidence/slice-6-locales.md). Inherited locale, English fallback, Latin digits, keyboard/narrow layout and retained state verified. HeroUI drawer motion remains a known difference; no headless API or release change. |
 
 For each active slice, link its contract and record the next action, actual evidence, and unresolved risks. Keep this file a handoff, not a diary.

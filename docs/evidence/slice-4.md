@@ -1,6 +1,6 @@
 # Slice 4 — Bulk actions and record details
 
-The styled table now anchors an opt-in selection bar over A1 only. Its count reflects selected IDs across pages; app actions receive only loaded selected records alongside those IDs. The Details button opens app-owned content by stable ID. [Inventory](../../playground/inventory.tsx) exercises both public APIs against a different row shape, columns, eligibility predicate and presets without changing the controller.
+The styled table now anchors an opt-in selection bar over A1 only. Its count reflects selected IDs across pages; app actions receive only loaded selected records alongside those IDs. The Details button opens app-owned content by stable ID. The Inventory fixture used for these historical checks exercised both public APIs against a different row shape, columns, eligibility predicate and presets without changing the controller.
 
 ## Verification
 

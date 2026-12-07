@@ -44,12 +44,18 @@ src/
 ```
 
 - Use short, descriptive kebab-case filenames. Let the directory provide context: `settings.tsx`, not `table-settings.tsx`. Use direct internal imports; reserve entry barrels for public surfaces.
-- Use `@/table` for the headless entry and `@/table/*`, `@/locales/*`, and `@/ui/*` for direct cross-directory imports into `src/table/`, `src/heroui/locales/`, and `src/heroui/ui/`, respectively. Keep the `.js` extension on direct module imports. TypeScript and Vite resolve these aliases in source, and the package build rewrites them to relative ESM specifiers in JavaScript and declarations. Published entry points and playground package imports stay unchanged.
+- Use `@/table` for the headless entry and `@/table/*`, `@/locales/*`, and `@/ui/*` for direct cross-directory imports into `src/table/`, `src/heroui/locales/`, and `src/heroui/ui/`, respectively. Keep the `.js` extension on direct module imports. TypeScript and Vite resolve these aliases in source, and the package build rewrites them to relative ESM specifiers in JavaScript and declarations. Published entry points stay unchanged.
 - Keep headless policy and the TanStack adapter in `src/table/`. Add styled capabilities under `src/heroui/features/<feature>/`, with subfolders only when there is enough code to group. Keep shared UI in `src/heroui/ui/`; it must not import feature state. Grid composition lives in `src/heroui/table/`. Add folders only when a slice needs them.
 - Colocate each stylesheet with its owner and import it once from `src/heroui/styles.css`. Consumers load Tailwind and HeroUI before `tableweave/heroui.css`; neither JavaScript entry imports CSS. Include all referenced CSS, assets, and attribution in the packed package, not the implementation TypeScript source.
 - Keep localized phrases in typed `src/heroui/locales/{en,ar}.ts` catalogs and read the inherited React Aria locale. Resolve built-in operator and relative-date names by stable ID in the styled layer; keep custom labels, filter operands, and query semantics at their current owners. No Lingui, public catalog API, or new required provider.
 - Use the internal typed `Icon` for Tableweave-owned glyphs. Keep built-in HeroUI icons where used, and keep accessible labels on the controls that own decorative icons. Preserve asset provenance and RTL behavior.
-- `playground/` uses the public entries; it is not a runtime dependency. Keep browser journeys in `tests/`. If pure behavior merits a test, colocate it with its owner.
+- Storybook replaces the standalone demo. `.storybook/` owns tool configuration; `stories/playground/` owns the single interactive workspace. It uses only public Tableweave entries. Keep Playwright journeys in `tests/`; the workspace stays out of the npm package.
+
+### Storybook playground
+
+- One canvas is the landing page. Group renderer, data, feature flags, recovery and locale controls around one live table. Provide reproducible state shortcuts, a reset, and an inspector that separates accepted query, last proposal, displayed rows/page, visibility and selection. The actual table remains the place to exercise editors, focus and overlays. Configuration changes clear only state that is incompatible; reset and scope loss clear presentation state explicitly.
+- Simulated server paging works the same in development and static builds. The fixture generates pages with the public client controller and feeds them to a separate manual controller. A held or failed request can keep its old rows and page facts; applying the latest result, clearing scope or removing/replacing a row is observable. This is not network or production integration evidence and does not replace the [server recipe contract](server-recipe.md).
+- Verify that features combine without stale rules when a field changes ownership, a blocked proposal leaves the accepted page intact, a retained obsolete page disables record controls, reset restores defaults, and the canvas works at a narrow width. Keep the live renderer styling unmodified.
 
 ## Filter evaluation decision
 
@@ -67,9 +73,6 @@ Slice 1 bootstrapped React 19, strict TypeScript, TanStack Table v8, HeroUI v3/T
 # Library runtime
 pnpm add use-debounce @internationalized/date
 
-# Playground server recipe only (root dev dependencies for one package)
-pnpm add -D @tanstack/react-query valibot
-
 # Repository tooling; declare @playwright/test only once
 pnpm add -D publint @axe-core/playwright @playwright/test
 pnpm exec playwright install chromium
@@ -78,7 +81,7 @@ pnpm exec playwright install chromium
 - `use-debounce`: record-search commits; cancel on clear, scope change and unmount. Do not debounce local picker searches unnecessarily.
 - `@internationalized/date`: shared calendar arithmetic and timezone boundaries; use the next local day's start as the exclusive whole-day end.
 - `@internationalized/number` and React Aria Components: styled-only imports use the same locale-aware number parser and locale context as HeroUI NumberField, so Apply and Enter can validate a typed draft before NumberField commits on blur. The root does not import either dependency.
-- TanStack Query: app-owned page requests, cache, cancellation and retries in the server example. The app's choice loader uses the picker's abort signal. Valibot parses allowlisted input at the endpoint; scope still requires app policy. Neither dependency is a library runtime import.
+- Fetching, response validation, cache, cancellation and authorization are app policies, not toolkit dependencies. The playground does not include a backend.
 - `pnpm build` recreates the generated `dist/` directory so removed source files cannot linger in a tarball. `publint` runs after building. `@axe-core/playwright` uses one shared browser fixture and supplements explicit keyboard/focus checks. Keep the resolved lockfile and verify frozen installation.
 
 **Slice 2 renderer decision:** Use the public HeroUI Table in the styled entry. HeroUI owns grid rendering and keyboard navigation; TanStack owns the displayed row model and selected IDs. Adapt selection changes for the displayed page only, so HeroUI's select-all and deselect-all cannot rewrite off-page selection. The CSS export is for surrounding layout, not HeroUI selector overrides. Prefer a supported variant or app-owned theme for contrast issues; document remaining findings rather than replacing the renderer. See the [Slice 1 comparison](evidence/slice-1.md) for the original results. Public prop syntax is still provisional; choose a server framework only for the server recipe slice.

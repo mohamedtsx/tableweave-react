@@ -1,6 +1,6 @@
 # Slice 5 — Server recipe and packed consumers
 
-The [Project Work recipe](../server-recipe.md) runs at `/server.html` under `pnpm dev`. The Vite development handler serves synthetic data over HTTP; Tableweave only renders the supplied snapshot.
+At the time of these checks, the [Project Work recipe](../server-recipe.md) ran at `/server.html` in the standalone Vite app. The handler served synthetic data over HTTP; Tableweave only rendered the supplied snapshot. The example now runs in Storybook.
 
 ## Paging preview (`ee5c661`)
 
@@ -13,7 +13,7 @@ The delay, failure, and shrink in the browser were controlled fixtures.
 ## Builder and scope checks
 
 - A direct HTTP comparison matched the client evaluator's ordered row IDs and totals in 10 cases: empty Any, the six allowlisted operators, and combinations with All/Any, repeated same-field rules, and Name search. Zero, inclusive endpoints, missing values and inverted comparisons were covered. Invalid ranges, types, fields, assignee IDs, and operands on presence rules returned 400; row and choice requests in the denied scope returned 403.
-- [Chromium server tests](../../tests/server.spec.ts) applied Effort and async Assignee rules through the real endpoint. They held an earlier successful search until a newer no-results page rendered, checked retained range and disabled row selection, and verified that the late reply did not restore rows. The scope journey checked that revocation clears rows, totals, selection, and open details, and that a current 403 blocks instead of offering Retry. It also checked that an empty scope gets a fresh empty page and options, and that the abandoned scope's replies cannot refill it.
+- The historical Chromium server tests applied Effort and async Assignee rules through the real endpoint. They held an earlier successful search until a newer no-results page rendered, checked retained range and disabled row selection, and verified that the late reply did not restore rows. The scope journey checked that revocation clears rows, totals, selection, and open details, and that a current 403 blocks instead of offering Retry. It also checked that an empty scope gets a fresh empty page and options, and that the abandoned scope's replies cannot refill it.
 - The Project Work selection and Settings journey and the Inventory details/focus journey passed alongside the server tests.
 
 ## Packed consumers

@@ -1,6 +1,6 @@
 # Slice 3 — Presets and full filter builder
 
-[Filter playground](../../playground/filters.tsx): run `pnpm dev`, then open `/filters.html`. The demo includes all six preset kinds, a controlled-query acceptance switch, and a simulated asynchronous Assignee directory with paging, stale responses and a recoverable failure (`retry`).
+The filter example used for these historical checks included all six preset kinds, a controlled-query acceptance switch, and a simulated asynchronous Assignee directory with paging, stale responses and a recoverable failure (`retry`).
 
 ## Verified behavior
 
