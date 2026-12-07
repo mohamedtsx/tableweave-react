@@ -1,9 +1,9 @@
 import { useLocale } from "react-aria-components";
 import { useMemo } from "react";
-import { relativeDates } from "../../table/filters/dates.js";
-import type { RelativeDateOption } from "../../table/filters/dates.js";
-import type { Operator } from "../../table/filters/operators.js";
-import type { FilterKind } from "../../table/filters/types.js";
+import { relativeDates } from "@/table/filters/dates.js";
+import type { RelativeDateOption } from "@/table/filters/dates.js";
+import type { Operator } from "@/table/filters/operators.js";
+import type { FilterKind } from "@/table/filters/types.js";
 import { ar } from "./ar.js";
 import { en } from "./en.js";
 import type { Messages } from "./messages.js";

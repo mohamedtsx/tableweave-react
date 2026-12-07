@@ -28,5 +28,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm check:package
+      - run: pnpm build-storybook
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test tests/renderer.spec.ts tests/server.spec.ts tests/locales.spec.ts
+      - run: pnpm exec playwright test tests/playground.spec.ts

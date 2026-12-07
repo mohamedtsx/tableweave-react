@@ -1,10 +1,10 @@
 import { Button, ListBox, Tooltip } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
-import { useMessages } from "../../locales/use-messages.js";
-import { Icon } from "../../ui/icons/icon.js";
-import { SearchablePicker } from "../../ui/searchable-picker/picker.js";
-import { ValueEditorPopover } from "../../ui/value-editor-popover/popover.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
+import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
+import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 
 type View = { kind: "fields" } | { kind: "rules" } | { kind: "direction"; id: string; from: "fields" | "rules" };
 
@@ -57,6 +57,19 @@ export function Sort<T>({ table }: { table: Table<T> }) {
           <Icon name="sort" className={rules.length ? "tw-sort-active" : undefined} />
         </Button>
       }
+      footer={view.kind === "rules" && (
+        <div className="tw-sort-actions">
+          {available.length > 0 && (
+            <Button size="sm" variant="secondary" fullWidth onPress={() => setView({ kind: "fields" })}>
+              {multi ? copy.add : copy.changeField}
+            </Button>
+          )}
+          <Button size="sm" variant="secondary" fullWidth onPress={() => {
+            table.resetSorting(true);
+            setView({ kind: "fields" });
+          }}>{copy.clear}</Button>
+        </div>
+      )}
     >
       {view.kind === "fields" && (
         <SearchablePicker label={copy.search} listLabel={copy.fields} items={available.map(({ id }) => ({ id, label: label(id) }))}
@@ -69,32 +82,21 @@ export function Sort<T>({ table }: { table: Table<T> }) {
         </ListBox>
       )}
       {view.kind === "rules" && (
-        <div className="tw-sort-panel">
-          <ol className="tw-sort-panel" aria-label={copy.order} role="list">
-            {rules.map(({ id, desc }, index) => (
-              <li key={id} className="tw-sort-rule">
-                <bdi className="tw-sort-field">{label(id)}</bdi>
-                <Button autoFocus={index === 0} size="sm" variant="secondary" aria-label={copy.directionFor(label(id), direction(desc))}
-                  onPress={() => setView({ kind: "direction", id, from: "rules" })}>
-                  {direction(desc)} <Icon name="chevron-down" />
-                </Button>
-                <Button size="sm" isIconOnly variant="danger" aria-label={copy.remove(label(id))} onPress={() => {
-                  table.setSorting(rules.filter((rule) => rule.id !== id));
-                  if (rules.length === 1) setView({ kind: "fields" });
-                }}><Icon name="trash" /></Button>
-              </li>
-            ))}
-          </ol>
-          {available.length > 0 && (
-            <Button size="sm" variant="secondary" fullWidth onPress={() => setView({ kind: "fields" })}>
-              {multi ? copy.add : copy.changeField}
-            </Button>
-          )}
-          <Button size="sm" variant="secondary" fullWidth onPress={() => {
-            table.resetSorting(true);
-            setView({ kind: "fields" });
-          }}>{copy.clear}</Button>
-        </div>
+        <ol className="tw-sort-rules" aria-label={copy.order} role="list">
+          {rules.map(({ id, desc }, index) => (
+            <li key={id} className="tw-sort-rule">
+              <bdi className="tw-sort-field">{label(id)}</bdi>
+              <Button autoFocus={index === 0} size="sm" variant="secondary" aria-label={copy.directionFor(label(id), direction(desc))}
+                onPress={() => setView({ kind: "direction", id, from: "rules" })}>
+                {direction(desc)} <Icon name="chevron-down" />
+              </Button>
+              <Button size="sm" isIconOnly variant="danger-soft" aria-label={copy.remove(label(id))} onPress={() => {
+                table.setSorting(rules.filter((rule) => rule.id !== id));
+                if (rules.length === 1) setView({ kind: "fields" });
+              }}><Icon name="trash" /></Button>
+            </li>
+          ))}
+        </ol>
       )}
     </ValueEditorPopover>
   );

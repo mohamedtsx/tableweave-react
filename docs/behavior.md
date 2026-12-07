@@ -7,6 +7,10 @@
 - Follow the app’s `dir` in the grid and portaled UI: logical toolbar placement, Previous/Next/Back arrows, anchored popovers, and the logical-end desktop drawer (fullscreen on narrow screens). Do not patch HeroUI; document any stock motion discrepancy separately from resting placement.
 - Switching languages updates copy and direction without remounting the table controller, proposing a query, or resetting page, sort, filters, or selected IDs. Verify English, Arabic and unsupported fallback in a running consumer, including numeric/date edits, keyboard focus and a retained server page.
 
+## Data cell display
+
+The default data cell displays `—` when its accessor returns `null` or `undefined`. A custom `cell` callback gets the same fallback when it directly returns `null` or `undefined`; returning `""` keeps the cell intentionally blank. Zero and false are not treated as missing. Action cells, raw accessor values, and date formatter return values are unchanged.
+
 ## Accepted query and transitions
 
 The query holds preset values keyed by preset ID, a builder join and stable rules (rule ID, field ID, operator ID, normalized operand if required), an ordered list of sort rules, and zero-based page index and size. The UI displays pages one-based. Stable IDs are data identity; formatted labels are not. Presentation state is not part of the query.
@@ -25,6 +29,12 @@ In controlled mode, a proposal does not become accepted until the app supplies i
 ## Presets and filter rules
 
 Derive ownership before the builder's field picker, including neutral presets and all declared search targets. Reject unknown or overlapping preset targets and validate initial and controlled rules against the same eligible fields. Preset predicates combine with AND. Record search matches across any declared search field; picker search never changes it. A cleared select or multi-select is neutral. Active choices match stable IDs: membership for scalar fields, any overlap for collection fields. Tabs can supply a neutral option and app-defined counts. Date presets apply a complete single day or inclusive range of calendar days; clearing is neutral. Async choices receive an app-provided loader with search, cursor and abort signal; only the current picker request may update its results.
+
+Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups control the same mounted results panel, keeping each preset independent. Arrow keys move focus; Enter, Space, or a click proposes the focused option. Only an accepted query marks an option selected; an unset or rejected value must not imply a filter that has not been applied.
+
+The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
+
+Select and multi-select presets show a checkmark on each visible option in the accepted selection. Both menus have a **Clear selection** button, disabled when the preset is neutral. It proposes a neutral value for that preset only, including choices hidden by the current search. On acceptance, the menu dismisses, focus returns to its trigger, and the usual criteria-change rules apply. On rejection, the menu stays open and the accepted choices and selected rows stay unchanged.
 
 Use a flat All/Any group; zero rules is neutral in either mode. Each builder rule is independently addressable even when another uses the same field. Separate the field, operator and value controls from the **⋯ Rule options** menu. **Duplicate** assigns a fresh rule ID; **Negate** uses a configured inverse and retains only compatible operands; omit Negate without an eligible inverse. **Remove** targets one rule.
 
@@ -57,9 +67,11 @@ Only explicitly sortable columns appear, independently of visibility. A field ch
 
 ## Settings and client pagination
 
-Settings opens one anchored popover. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. Choosing either entry replaces the menu with its titled editor in the same popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
+Settings opens one anchored popover. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. **Layout** is available whenever Settings is shown. Choosing an entry replaces the menu with its titled editor in the same popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
 
 Shown columns uses a checkbox group with visible columns checked and required columns checked and disabled. Changes apply immediately without changing the page or selection. Load limit uses a radio group for 10, 25, 50, and 100, with a trailing check on the selected option. A different size applies immediately and returns to page one while preserving selection. The editors stay open for further changes and have no Apply button.
+
+Layout has two independent checkboxes, both off by default. **Keep cell text on one line** prevents automatic wrapping in data cells without truncating their text; use the table's horizontal scroll on narrow screens. **Show vertical lines** draws continuous separators between adjacent visible columns across the header and rows, including selection and action columns when present. Both apply immediately, stay set when Settings closes, and reset when the table remounts. Neither changes the query, page, or selection.
 
 Use TanStack's client pagination over the complete row model. The footer shows a one-based range of the displayed rows and the known total. An empty table shows `0 results`, never a negative or inverted range. Previous and Next disable at the bounds; numbered pages show the current page, and gaps are not interactive. The selection checkbox acts on the displayed page only, preserving off-page selections. See the [editor shell](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) and [pagination](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=110-6957).
 

@@ -1,6 +1,6 @@
 # Slice 3 — Presets and full filter builder
 
-[Filter playground](../../playground/filters.tsx): run `pnpm dev`, then open `/filters.html`. The demo includes all six preset kinds, a controlled-query acceptance switch, and a simulated asynchronous Assignee directory with paging, stale responses and a recoverable failure (`retry`).
+The filter example used for these historical checks included all six preset kinds, a controlled-query acceptance switch, and a simulated asynchronous Assignee directory with paging, stale responses and a recoverable failure (`retry`).
 
 ## Verified behavior
 
@@ -17,3 +17,14 @@
 - [Filter by](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-71) uses one panel, with the SearchField directly above visible rows. The owner chose the shared **Sort by** width and one-line empty states over the compact specimen and its illustrated empty states. The stock HeroUI shell, list spacing and named Close button still differ from the specimen.
 - The [value editor specimens](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) use a closed dropdown for Entity; the implementation shows search and results inline, with loading, retry and unavailable selections in the same panel. The no-input rule applies immediately rather than opening an informational None panel.
 - The standalone select and multi-select presets use stock HeroUI triggers and the shared searchable picker; their style still needs owner review. No vendor patches or Figma layer changes were made.
+
+## HeroUI Tabs follow-up
+
+- Typecheck and package build/lint passed. The renderer and locale specs passed (5 Chromium tests). The new `/filters.html` check exercised narrow-screen arrow focus, Enter activation, a rejected controlled change, a subsequent accepted click, a stable grid node, and axe on the tab list and results panel.
+- Compared the light filter playground at 1440 px and 390 px with the [A1 toolbar reference](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-63). The stock HeroUI pill strip has rounder corners than the specimen. The narrow toolbar wraps without horizontal overflow. No HeroUI overrides or Figma edits; visual acceptance remains open.
+
+## Stock HeroUI follow-up
+
+The owner rejected radius overrides in favor of [stock HeroUI control styling](../design.md). The default difference between Tabs and SearchField is expected. The cleanup also removed the playground's muted-color override, custom Settings hover styling, pagination arrow styling, and overrides on table headers and popover headings. Tableweave layout and search input sizing remain.
+
+`pnpm typecheck` and `pnpm check:package` passed. Both locale tests and the Inventory renderer test passed in Chromium. The other two renderer tests reached their axe scans and failed on the stock HeroUI light theme's muted text on inactive tabs and secondary table column headers. The contrast checks were not relaxed.

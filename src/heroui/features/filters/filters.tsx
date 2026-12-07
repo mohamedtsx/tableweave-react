@@ -1,10 +1,10 @@
-import { Button, Dropdown, ListBox, Select } from "@heroui/react";
+import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { TableweaveBuilder } from "../../../table/filters/builder.js";
-import { normalizeOperand } from "../../../table/filters/operators.js";
-import { operatorLabel, relativeLabel, useMessages } from "../../locales/use-messages.js";
-import { Icon } from "../../ui/icons/icon.js";
+import type { TableweaveBuilder } from "@/table/filters/builder.js";
+import { normalizeOperand } from "@/table/filters/operators.js";
+import { operatorLabel, relativeLabel, useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
 import { RuleEditor } from "./rule-editor.js";
 import type { Draft } from "./rule-editor.js";
 import { displayValue } from "./choice-picker.js";
@@ -96,22 +96,28 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
             return (
               <div className="tw-filters-rule" role="group" aria-label={copy.rule(index + 1, field.label)} key={rule.id}>
                 <RuleEditor {...shared} initial={{ kind: "field" }}
-                  trigger={<Button size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
+                  trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
                 <RuleEditor {...shared} initial={{ kind: "operator", fieldId: rule.fieldId }}
-                  trigger={<Button size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
+                  trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
                 {operator.editor !== "none" && <RuleEditor {...shared} initial={{ kind: "value", fieldId: rule.fieldId, operator: rule.operator }}
-                  trigger={<Button className="tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}
+                  trigger={<Button className="tw-rule-button tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}
                 <Dropdown>
-                  <Button size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}>⋯</Button>
+                  <Button className="tw-rule-button" size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}>⋯</Button>
                   <Dropdown.Popover>
                     <Dropdown.Menu aria-label={copy.options} onAction={(key) => {
                       if (key === "duplicate") save(rule);
                       else if (key === "remove") remove(rule.id);
                       else if (key === "negate" && canNegate) save({ fieldId: rule.fieldId, operator: inverse.id, value: reverseValue }, rule.id);
                     }}>
-                      <Dropdown.Item id="duplicate">{copy.duplicate}</Dropdown.Item>
-                      {canNegate && <Dropdown.Item id="negate">{copy.negate}</Dropdown.Item>}
-                      <Dropdown.Item id="remove">{common.remove}</Dropdown.Item>
+                      <Dropdown.Item id="duplicate" textValue={copy.duplicate} >
+                        <Icon name="duplicate" className="text-muted"/><Label>{copy.duplicate}</Label>
+                      </Dropdown.Item>
+                      {canNegate && <Dropdown.Item id="negate" className="text-muted" textValue={copy.negate}>
+                        <Icon name="negate" /><Label>{copy.negate}</Label>
+                      </Dropdown.Item>}
+                      <Dropdown.Item id="remove" className="text-muted" textValue={common.remove}>
+                        <Icon name="trash" /><Label>{common.remove}</Label>
+                      </Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown.Popover>
                 </Dropdown>

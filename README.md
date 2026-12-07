@@ -80,22 +80,24 @@ export function HeadlessOrders({ rows }: { rows: Order[] }) {
 }
 ```
 
-See the [headless playground](playground/headless.tsx) for rendering visible columns and controlling visibility.
+Switch **Renderer** to **Native HTML** in the playground to inspect the headless controller with a native table.
 
 ### Server paging
 
 Pass `query`, `onQueryChange`, and `server: { page }` instead of `rows`. The app validates the response and supplies one snapshot with the actual displayed rows, total, and page. Tableweave never filters, sorts or paginates that snapshot locally. Start with the [server recipe](docs/server-recipe.md) and [feature-local integration guide](docs/usage.md).
 
-## Try the playground
+## Explore Storybook
 
 ```sh
 git clone https://github.com/mohamedtsx/tableweave-react.git
 cd tableweave-react
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm storybook
 ```
 
-Use Node 22.12+ on the Node 22 line or Node 24+, with pnpm 10.13.1. Open the URL Vite prints for **Project Work**, then try `/inventory.html` for selection and the drawer, `/filters.html` for filter editors, `/headless.html` for unstyled output, or `/server.html` for the synthetic server recipe. **Demo language** is available on the filters and server pages.
+Use Node 22.12+ on the Node 22 line or Node 24+, with pnpm 10.13.1. Open [Playground → Workspace](http://localhost:6006/?path=/story/playground--workspace). Use **Controls** to combine features, change data or language, and set recovery states. Open **State inspector** to seed any of the 12 filter editors or compare accepted query, proposals, and displayed rows. **Reset playground** restores the starting state.
+
+`pnpm dev` also starts Storybook. `pnpm build-storybook` creates `storybook-static/` for static hosting. Server mode simulates an app-owned page provider in the browser in both builds; it does not call an HTTP backend.
 
 ## Contribute
 

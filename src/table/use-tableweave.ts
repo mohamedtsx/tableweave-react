@@ -85,7 +85,7 @@ export function useTableweave<T>({
       accessorFn: accessor,
       enableHiding: index !== 0,
       enableSorting: sortable === true,
-      cell: (context) => cell ? cell(context.row.original) : String(context.getValue() ?? ""),
+      cell: (context) => cell ? (cell(context.row.original) ?? "—") : String(context.getValue() ?? "—"),
     })),
     [columns],
   );

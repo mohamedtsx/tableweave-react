@@ -4,7 +4,11 @@
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
 
-**Locale handoff:** Try **Demo language** on `/filters.html` and `/server.html` for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
+**Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
+
+**UI worktree integration:** The old standalone pages remain removed. The single workspace shows the new date and timestamp formatters and exposes the new styled controls in the live table. See the [integration checks](docs/evidence/storybook.md#ui-worktree-integration).
+
+**Locale handoff:** Use **Table language** in Storybook for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
 
 **Team-app handoff:** The [feature-local usage structure](docs/usage.md) is documented. A Gamila My bookings pilot awaits a separately provided local checkout and scope approval; no app integration or rollout has been verified. Keep the existing list as rollback and use the pilot checks in the guide.
 
@@ -12,13 +16,35 @@
 
 **Slice 4 follow-up:** The bulk action bar now floats outside the toolbar flow. [Desktop and narrow layout checks](docs/evidence/slice-4.md#floating-bar-follow-up) confirmed that selecting and clearing do not move the toolbar or grid, with or without presets.
 
+**Internal table import alias — verified:** Styled imports into `src/table/` use the [repository-only alias](docs/architecture.md#source-layout). TypeScript, Vite resolution, both renderer tests, and package lint passed. Emitted JS and declarations contain no alias, and the same tarball passed type and import smoke checks in separate headless and styled consumers on Node 24.22.0 / pnpm 10.13.1. No public API or release change.
+
+**Locale and UI import aliases — verified:** Shared locale and UI imports use the [internal aliases](docs/architecture.md#source-layout). TypeScript, Vite resolution, package lint, and the built HeroUI entry import passed. Emitted JavaScript and declarations contain no internal aliases. Public entry points are unchanged.
+
+**Preset feature modules — verified:** A1 controls have one module per kind and use HeroUI Tabs for the `tabs` preset. Shared editors, accepted query state, and public configuration are unchanged. See [keyboard, query, and layout checks](docs/evidence/slice-3-filters.md#heroui-tabs-follow-up); visual acceptance remains open.
+
+**Preset search clear button — verified:** The input can shrink without clipping the existing HeroUI button. Typecheck passed; Chromium confirmed the button appears with typed text and clicking it clears the input and restores rows at 1440 px LTR and 390 px LTR/RTL.
+
+**Stock HeroUI styles — implemented; contrast open:** Removed control styling overrides and the playground theme override. The historical renderer tests reported [stock light-theme contrast failures](docs/evidence/slice-3-filters.md#stock-heroui-follow-up), still observable in the unified workspace.
+
+**Muted table header — verified:** The header band has square corners and retains HeroUI's muted fill. Checked in Chromium at 1440 px LTR and 390 px RTL. No theme or contrast changes.
+
+**Pagination hover — verified:** Enabled arrows and non-current pages transition to the theme's surface color on hover and back on exit. Chromium confirmed both transitions and the instant color change with reduced motion. Current-page and disabled styles remain distinct.
+
+**Date formatting helpers — implemented, not verified:** The [headless date-only formatters](docs/usage.md#format-date-only-cells) serve preset summaries and opt-in cells in the filter playground. The Updated column uses the [timestamp formatter](docs/usage.md#format-timestamp-cells) with an explicit display timezone. Query operands are unchanged. No release or verification requested.
+
+**Missing data cells — implemented, not verified:** Standard and custom data cells use the [nullish display fallback](docs/behavior.md#data-cell-display), keeping explicit empty strings and action cells unchanged. The playground and usage examples return formatter results directly. No release or verification requested.
+
+**Table layout settings — verified:** The two [presentation-only toggles](docs/behavior.md#settings-and-client-pagination) are available in English and Arabic. `pnpm typecheck` and focused Chromium checks on the working tree passed: keyboard and focus return, independent toggles, connected borders, and preserved page and selection on Project Work at 1440 px LTR; actual wrapping and horizontal scrolling in the Filter playground at 390 px LTR and RTL. No dependency, API, or release changes.
+
+**Choice preset menus — verified:** Both [choice presets](docs/behavior.md#presets-and-filter-rules) use matching checkmarks and a full-width secondary clear action. `pnpm typecheck` and focused Chromium checks on `/filters.html` at 1440 px LTR and 390 px RTL passed: keyboard and pointer activation, focus return, clearing choices hidden by search, preserving the other preset, and retaining accepted values when a proposal is rejected. No public API changes.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |
 | 2. Styled client table | Implemented and verified for behavior | Settings, known-total pagination, toolbar single and opt-in multi-sort, and app-driven client recovery. [Evidence and visual gaps](docs/evidence/slice-2-settings-pagination.md#sorting-and-client-recovery). |
 | 3. Presets and full builder | Implemented and verified for behavior; visual review open | Shared Sort by / Filter by picker, contextual builder headings, all editor types, six preset kinds, and one controlled/local query. [Focused checks and visual differences](docs/evidence/slice-3-filters.md). |
 | 4. Selection, details and preview | Implemented and verified for behavior; visual review open | Eligible-page selection, an A1-only bulk bar, responsive record details, and a second dataset through public configuration. [Focused checks and visual differences](docs/evidence/slice-4.md). |
-| 5. Server recipe and release review | Recipe and packed consumers verified; release open | The [Vite/Node recipe](docs/server-recipe.md) covers validated builder and choice requests, filter parity, late responses, and scope loss. The same tarball ran in clean styled and headless browser consumers. See [evidence and limits](docs/evidence/slice-5-server-preview.md). |
+| 5. Server recipe and release review | Historical recipe and packed consumers verified; release open | The [server contract](docs/server-recipe.md) covers validated builder and choice requests, filter parity, late responses, and scope loss. Before its removal, the runnable HTTP recipe and a shared tarball were verified; see [evidence and limits](docs/evidence/slice-5-server-preview.md). |
 | 6. Styled English/Arabic and RTL | Implemented; focused checks passed | [Locale contract](docs/behavior.md#styled-language-and-direction) and [evidence](docs/evidence/slice-6-locales.md). Inherited locale, English fallback, Latin digits, keyboard/narrow layout and retained state verified. HeroUI drawer motion remains a known difference; no headless API or release change. |
 
 For each active slice, link its contract and record the next action, actual evidence, and unresolved risks. Keep this file a handoff, not a diary.

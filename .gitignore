@@ -1,5 +1,5 @@
 /node_modules/
 /dist/
-/playground/dist/
+/storybook-static/
 /test-results/
 /playwright-report/

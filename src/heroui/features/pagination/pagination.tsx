@@ -1,7 +1,7 @@
 import { Button, Pagination as HeroPagination } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
-import type { TableweavePageInfo } from "../../../table/page.js";
-import { useMessages } from "../../locales/use-messages.js";
+import type { TableweavePageInfo } from "@/table";
+import { useMessages } from "@/locales/use-messages.js";
 
 function visiblePages(current: number, count: number) {
   if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1);
@@ -27,7 +27,7 @@ export function Pagination<T>({ table, page, disabled }: { table: Table<T>; page
         <div className="tw-pagination-rail">
           <HeroPagination.Content>
             <HeroPagination.Item>
-              <HeroPagination.Previous aria-label={copy.previous} isDisabled={disabled || current <= 1} onPress={() => table.setPageIndex(pageIndex - 1)}>
+              <HeroPagination.Previous className="tw-pagination-button tw-pagination-arrow" aria-label={copy.previous} isDisabled={disabled || current <= 1} onPress={() => table.setPageIndex(pageIndex - 1)}>
                 <HeroPagination.PreviousIcon />
               </HeroPagination.Previous>
             </HeroPagination.Item>
@@ -35,6 +35,7 @@ export function Pagination<T>({ table, page, disabled }: { table: Table<T>; page
               <HeroPagination.Item key={page}>
                 {typeof page !== "number" ? <HeroPagination.Ellipsis /> : (
                   <Button size="sm" isIconOnly isDisabled={disabled} variant={page === current ? "primary" : "ghost"}
+                    className={page === current ? undefined : "tw-pagination-button"}
                     aria-label={copy.page(page)} aria-current={page === current ? "page" : undefined}
                     onPress={() => table.setPageIndex(page - 1)}>
                     {page}
@@ -43,7 +44,7 @@ export function Pagination<T>({ table, page, disabled }: { table: Table<T>; page
               </HeroPagination.Item>
             ))}
             <HeroPagination.Item>
-              <HeroPagination.Next aria-label={copy.next} isDisabled={disabled || current >= count} onPress={() => table.setPageIndex(pageIndex + 1)}>
+              <HeroPagination.Next className="tw-pagination-button tw-pagination-arrow" aria-label={copy.next} isDisabled={disabled || current >= count} onPress={() => table.setPageIndex(pageIndex + 1)}>
                 <HeroPagination.NextIcon />
               </HeroPagination.Next>
             </HeroPagination.Item>

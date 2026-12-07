@@ -1,23 +1,24 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
-import { useRef } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { getTableweaveBuilder } from "../../table/filters/builder.js";
-import { getTableweavePage } from "../../table/page.js";
+import { getTableweaveBuilder } from "@/table/filters/builder.js";
+import { getTableweavePage } from "@/table/page.js";
 import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
-import { Presets } from "../features/filters/presets.js";
+import { Presets } from "../features/filters/presets/presets.js";
 import { Pagination } from "../features/pagination/pagination.js";
 import { Recovery } from "../features/recovery/recovery.js";
 import type { TableRecovery } from "../features/recovery/recovery.js";
 import { Bulk } from "../features/selection/bulk.js";
 import type { BulkSelection } from "../features/selection/bulk.js";
+import type { TableLayout } from "../features/settings/layout.js";
 import { Settings } from "../features/settings/settings.js";
 import { Sort } from "../features/sorting/sort.js";
-import { useMessages } from "../locales/use-messages.js";
-import { Icon } from "../ui/icons/icon.js";
+import { useMessages } from "@/locales/use-messages.js";
+import { Icon } from "@/ui/icons/icon.js";
 import { Toolbar } from "./toolbar.js";
 
 export interface DataTableProps<T> {
@@ -32,9 +33,9 @@ export interface DataTableProps<T> {
   details?: RecordDetails<T>;
 }
 
-function SelectionBox({ label, disabled }: { label: string; disabled?: boolean }) {
+function SelectionBox({ label, disabled, variant = "secondary" }: { label: string; disabled?: boolean; variant?: "primary" | "secondary" }) {
   return (
-    <Checkbox aria-label={label} slot="selection" variant="secondary" isDisabled={disabled || undefined}>
+    <Checkbox aria-label={label} slot="selection" variant={variant} isDisabled={disabled || undefined}>
       <Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control></Checkbox.Content>
     </Checkbox>
   );
@@ -42,7 +43,19 @@ function SelectionBox({ label, disabled }: { label: string; disabled?: boolean }
 
 export function DataTable<T>({ table, label, getRowLabel, showSettings = false, recovery: status, bulkActions, toolbarActions, rowActions, details }: DataTableProps<T>) {
   const { messages } = useMessages();
+  const [layout, setLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
   const frame = useRef<HTMLDivElement>(null);
+  const resultsId = useId();
+  const measureHeader = useCallback((header: HTMLTableSectionElement | HTMLDivElement | null) => {
+    const scroll = header?.closest<HTMLElement>(".tw-table-scroll");
+    if (!header || !scroll) return;
+    // Reserve space in the scroll container rather than stretching native table rows.
+    const update = () => scroll.style.setProperty("--tw-table-header-height", `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
   const page = getTableweavePage(table);
   const recovery = status ?? (page === undefined ? { kind: "loading" } as const : undefined);
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
@@ -61,6 +74,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
+  const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
   const empty: TableRecovery | undefined = retained ? undefined : recovery ?? (table.getRowCount() === 0
     ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined);
   const record = useDetails(details, (id) => {
@@ -70,22 +84,26 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   }, busy, frame);
   const hasRowTools = Boolean(details || rowActions);
   const toolbar = (filter?: ReactNode) => <Toolbar
-    presets={builder && builder.presets.length > 0 ? <Presets builder={builder} /> : undefined}
+    presets={builder && builder.presets.length > 0 ? <Presets builder={builder} resultsId={resultsId} /> : undefined}
     selectable={selectable}
     bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
       onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
     query={filter || sortable ? <>{filter}{sortable && <Sort table={table} />}</> : undefined}
-    settings={showSettings && <Settings table={table} />}
+    settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
     actions={toolbarActions} />;
 
   return (
     <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
       {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
       {retained && <Recovery state={retained} />}
-      <Table variant="secondary">
-        <Table.ScrollContainer>
+      <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
+        aria-label={hasTabs ? label : undefined}>
+        <Table.ScrollContainer className="tw-table-scroll">
           <Table.Content
             aria-label={label}
+            className="tw-table-content"
+            data-single-line={layout.singleLine || undefined}
+            data-vertical-lines={layout.verticalLines || undefined}
             selectionMode={selectable ? "multiple" : "none"}
             disabledKeys={disabledKeys.length ? disabledKeys : undefined}
             disabledBehavior="selection"
@@ -102,10 +120,10 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
               });
             } : undefined}
           >
-            <Table.Header >
+            <Table.Header ref={measureHeader}>
               {selectable && (
-                <Table.Column id="selection">
-                  <SelectionBox label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
+                <Table.Column id="selection" className="tw-table-heading">
+                  <SelectionBox variant="primary" label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
                 </Table.Column>
               )}
               {table.getFlatHeaders().map((header, index) => {
@@ -113,7 +131,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                 const direction = rank < 0 ? undefined : sorting[rank].desc ? "descending" : "ascending";
                 const content = flexRender(header.column.columnDef.header, header.getContext());
                 return (
-                  <Table.Column key={header.id} id={`data:${header.id}`} isRowHeader={index === 0} ref={rank === 0 && direction ? (element) => {
+                  <Table.Column key={header.id} id={`data:${header.id}`} className="tw-table-heading" isRowHeader={index === 0} ref={rank === 0 && direction ? (element) => {
                     // React Aria only emits aria-sort for interactive headers. This header reports, but does not change, sorting.
                     element?.setAttribute("aria-sort", direction);
                     return () => element?.removeAttribute("aria-sort");
@@ -131,16 +149,18 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                   </Table.Column>
                 );
               })}
-              {hasRowTools && <Table.Column id="actions">{messages.details.actions}</Table.Column>}
+              {hasRowTools && <Table.Column id="actions" className="tw-table-heading">{messages.details.actions}</Table.Column>}
             </Table.Header>
-            <Table.Body renderEmptyState={empty ? () => <Recovery state={empty} /> : undefined}>
+            <Table.Body renderEmptyState={empty ? () => (
+              <div className="tw-table-body-state"><Recovery state={empty} /></div>
+            ) : undefined}>
               {rows.map((row) => (
                 <Table.Row key={row.id} id={row.id}>
                   {selectable && (
                     <Table.Cell><SelectionBox label={messages.selection.row(getRowLabel?.(row.original) ?? row.id)} disabled={obsolete || !eligibleIds.has(row.id)} /></Table.Cell>
                   )}
                   {row.getVisibleCells().map((cell) => (
-                    <Table.Cell key={cell.id}>
+                    <Table.Cell key={cell.id} className="tw-table-data-cell">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </Table.Cell>
                   ))}

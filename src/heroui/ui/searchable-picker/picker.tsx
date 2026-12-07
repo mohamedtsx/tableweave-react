@@ -1,7 +1,7 @@
 import { ListBox, SearchField } from "@heroui/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, selection, empty, footer }: {
   label: string;
@@ -9,7 +9,7 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
   items: readonly { id: string; label: string }[];
   onChoose: (id: string) => void;
   onSearch?: (term: string) => void;
-  selection?: { ids: readonly string[]; onChange: (ids: string[]) => void };
+  selection?: { mode: "single"; ids: readonly string[] } | { mode: "multiple"; ids: readonly string[]; onChange: (ids: string[]) => void };
   empty?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -30,8 +30,14 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
       {matches.length > 0 || empty === undefined ? (
         <ListBox aria-label={listLabel} onAction={selection ? undefined : (key) => onChoose(String(key))}
           renderEmptyState={() => items.length ? common.noMatches : common.noFields}
-          selectionMode={selection ? "multiple" : "none"} selectedKeys={selection?.ids}
+          selectionMode={selection?.mode ?? "none"} selectedKeys={selection?.ids}
+          disallowEmptySelection={selection?.mode === "single"}
           onSelectionChange={selection ? (keys) => {
+            if (selection.mode === "single") {
+              const match = keys === "all" ? undefined : matches.find(({ id }) => keys.has(id));
+              if (match) onChoose(match.id);
+              return;
+            }
             const visibleIds = new Set(matches.map(({ id }) => id));
             selection.onChange([
               ...selection.ids.filter((id) => !visibleIds.has(id)),
