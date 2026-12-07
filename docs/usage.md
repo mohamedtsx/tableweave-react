@@ -23,6 +23,8 @@ features/<feature>/
 
 If the table grows, group its files in `table/` within the feature. Keep column-specific sort and filter declarations in `columns.tsx`. Put table-wide options in `table.tsx` until there is enough configuration to warrant `features.ts` (for example, presets and bulk-action policy). Keep domain components and queries with their existing owners. Do not start with a generic app-wide wrapper, a second query store, or an empty config file.
 
+Tableweave displays `—` for [missing data cells](behavior.md#data-cell-display), so cell callbacks can return formatter results directly.
+
 ### Format date-only cells
 
 Import `formatDate(value, locale)` or `formatDateRange(start, end, locale)` from `tableweave` to opt in to the compact format used by the date presets. Pass your app's locale and keep the original ISO value in the accessor for sorting and filtering.
@@ -32,9 +34,9 @@ import { formatDate, formatDateRange } from "tableweave";
 
 const dueColumn = {
   id: "due", header: "Due", accessor: (row: Work) => row.due,
-  cell: (row: Work) => formatDate(row.due, locale) ?? "—",
+  cell: (row: Work) => formatDate(row.due, locale),
 };
-const windowLabel = formatDateRange(row.start, row.end, locale) ?? "—";
+const windowLabel = formatDateRange(row.start, row.end, locale);
 ```
 
 The helpers accept `YYYY-MM-DD` dates and a locale tag such as `en-US`. They use the Gregorian calendar and never shift the day based on the system timezone. Missing or invalid dates and reversed ranges return `undefined`; a same-day range shows one date. Tableweave does not automatically format cells.
@@ -49,7 +51,7 @@ import { formatTimestamp } from "tableweave";
 const display = { locale: "en-US", timeZone: "America/New_York" };
 const createdColumn = {
   id: "created", header: "Created", accessor: (row: Work) => row.createdAt,
-  cell: (row: Work) => formatTimestamp(row.createdAt, display) ?? "—",
+  cell: (row: Work) => formatTimestamp(row.createdAt, display),
 };
 ```
 

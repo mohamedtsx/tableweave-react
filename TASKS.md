@@ -30,6 +30,8 @@
 
 **Date formatting helpers — implemented, not verified:** The [headless date-only formatters](docs/usage.md#format-date-only-cells) serve preset summaries and opt-in cells in the filter playground. The Updated column uses the [timestamp formatter](docs/usage.md#format-timestamp-cells) with an explicit display timezone. Query operands are unchanged. No release or verification requested.
 
+**Missing data cells — implemented, not verified:** Standard and custom data cells use the [nullish display fallback](docs/behavior.md#data-cell-display), keeping explicit empty strings and action cells unchanged. The playground and usage examples return formatter results directly. No release or verification requested.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |

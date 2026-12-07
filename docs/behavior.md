@@ -7,6 +7,10 @@
 - Follow the app’s `dir` in the grid and portaled UI: logical toolbar placement, Previous/Next/Back arrows, anchored popovers, and the logical-end desktop drawer (fullscreen on narrow screens). Do not patch HeroUI; document any stock motion discrepancy separately from resting placement.
 - Switching languages updates copy and direction without remounting the table controller, proposing a query, or resetting page, sort, filters, or selected IDs. Verify English, Arabic and unsupported fallback in a running consumer, including numeric/date edits, keyboard focus and a retained server page.
 
+## Data cell display
+
+The default data cell displays `—` when its accessor returns `null` or `undefined`. A custom `cell` callback gets the same fallback when it directly returns `null` or `undefined`; returning `""` keeps the cell intentionally blank. Zero and false are not treated as missing. Action cells, raw accessor values, and date formatter return values are unchanged.
+
 ## Accepted query and transitions
 
 The query holds preset values keyed by preset ID, a builder join and stable rules (rule ID, field ID, operator ID, normalized operand if required), an ordered list of sort rules, and zero-based page index and size. The UI displays pages one-based. Stable IDs are data identity; formatted labels are not. Presentation state is not part of the query.
