@@ -11,3 +11,14 @@
   border-radius: var(--radius-xl);
   background: var(--default);
 }
+
+.tw-pagination-button[data-hovered="true"] {
+  background-color: var(--surface);
+}
+
+.tw-pagination-arrow {
+  inline-size: auto;
+  aspect-ratio: 1;
+  padding-inline: 0;
+  border-radius: 9999px;
+}
