@@ -11,11 +11,13 @@ Tableweave is a React and TypeScript toolkit for interactive data tables. Use th
 
 ## Quickstart
 
-Install the preview in a React 19 app. The [GitHub release tarball](https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.0/tableweave-0.1.0.tgz) is installable directly:
+Install Tableweave from [npm](https://www.npmjs.com/package/tableweave) in a React 19 app:
 
 ```sh
-npm install https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.0/tableweave-0.1.0.tgz
+npm install tableweave
 ```
+
+To install 0.1.0 without the npm registry, use the [GitHub release tarball](https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.0/tableweave-0.1.0.tgz) as the argument to `npm install`.
 
 ### Styled HeroUI table
 
