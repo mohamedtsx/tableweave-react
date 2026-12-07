@@ -1,0 +1,86 @@
+# Behavior contract
+
+## Styled language and direction
+
+- Read the app’s HeroUI/React Aria `I18nProvider` locale (React Aria otherwise uses its browser default). Arabic language tags, including `ar-EG`, select Arabic; English and all unsupported languages select English. Translate built-in visible and accessible text, including state announcements and all built-in editors. Do not translate app-supplied labels, cells, actions, choices, or custom operators and relative-date options.
+- Use Latin digits (`0–9`) in Tableweave-owned counts, ranges, ranks, numeric inputs, and date/time parts. Keep Arabic date names, phrase order, and plural grammar; use Gregorian display for the existing Gregorian date operands. Unsupported locales use English for the built-in controls. The business timezone and serialized values do not change.
+- Follow the app’s `dir` in the grid and portaled UI: logical toolbar placement, Previous/Next/Back arrows, anchored popovers, and the logical-end desktop drawer (fullscreen on narrow screens). Do not patch HeroUI; document any stock motion discrepancy separately from resting placement.
+- Switching languages updates copy and direction without remounting the table controller, proposing a query, or resetting page, sort, filters, or selected IDs. Verify English, Arabic and unsupported fallback in a running consumer, including numeric/date edits, keyboard focus and a retained server page.
+
+## Accepted query and transitions
+
+The query holds preset values keyed by preset ID, a builder join and stable rules (rule ID, field ID, operator ID, normalized operand if required), an ordered list of sort rules, and zero-based page index and size. The UI displays pages one-based. Stable IDs are data identity; formatted labels are not. Presentation state is not part of the query.
+
+In controlled mode, a proposal does not become accepted until the app supplies it as `query`. A replacement query supplied directly by the app includes its desired page index (use zero when replacing effective criteria). Invalid filter operands are rejected; custom normalizers must be pure and idempotent on serializable values. Relative dates are resolved against the configured clock and timezone on render; the hook does not schedule a midnight refresh.
+
+| Action | Expected result |
+| --- | --- |
+| Effective criteria change | Send one complete accepted query, reset to page one and clear selection by default. Preserve independently owned criteria. Equivalent criteria and unfinished drafts do not issue new data requests. |
+| Sort or page size changes | Reset to page one; preserve selected IDs and filter criteria. Page navigation also preserves selection. |
+| Hide a column or toggle builder visibility | Change presentation only; sort, criteria, page and selection stay intact. |
+| Change rejected or edit cancelled | Keep the previous accepted query. Cancelling abandons only unfinished work. |
+| Clear builder | Remove applied builder rules only. Preserve All/Any, presets, sort and page size; run the normal effective-filter reset. |
+| Select all | Touch only eligible displayed-page IDs and preserve off-page IDs. Count all selected IDs; provide only loaded row objects. Clear selection is separate from builder Clear. |
+
+## Presets and filter rules
+
+Derive ownership before the builder's field picker, including neutral presets and all declared search targets. Reject unknown or overlapping preset targets and validate initial and controlled rules against the same eligible fields. Preset predicates combine with AND. Record search matches across any declared search field; picker search never changes it. A cleared select or multi-select is neutral. Active choices match stable IDs: membership for scalar fields, any overlap for collection fields. Tabs can supply a neutral option and app-defined counts. Date presets apply a complete single day or inclusive range of calendar days; clearing is neutral. Async choices receive an app-provided loader with search, cursor and abort signal; only the current picker request may update its results.
+
+Use a flat All/Any group; zero rules is neutral in either mode. Each builder rule is independently addressable even when another uses the same field. Separate the field, operator and value controls from the **⋯ Rule options** menu. **Duplicate** assigns a fresh rule ID; **Negate** uses a configured inverse and retains only compatible operands; omit Negate without an eligible inverse. **Remove** targets one rule.
+
+Use the [reviewed operator inventory](https://app.notion.com/p/42e61b5e6264807586efe63d8282831e) for exact supported operators, not as a requirement to import legacy APIs. Cover text contains/equality/prefix/suffix and inverses; numeric comparisons and inclusive ranges; scalar and collection membership; Boolean; calendar and relative dates; explicit empty checks; and developer-defined operators. Check type and operand cardinality without coercing invalid inputs. Missing and type-specific empty row values do not match ordinary positive or negative comparisons; explicit empty operators handle absence. Zero and false are present. Date-only values remain distinct from instants; whole-day ranges use half-open bounds in the explicit timezone, including DST. Relative dates use an explicit clock and timezone.
+
+Typed values and complete ranges commit with Apply or Enter; complete choice, Boolean, relative and no-input interactions apply immediately where the reviewed editor does so. Invalid or half-entered edits leave accepted results intact. Removing the final membership value removes the rule. App-supplied option search and paging preserve committed IDs and labels across reloads and failures; discard obsolete responses and keep option-level errors and Retry inside the picker.
+
+Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. The operator list supports keyboard typeahead without adding a second text input.
+
+The field picker is independent of column visibility. In **Filter by**, all eligible fields are listed beneath the HeroUI SearchField; typing narrows that list without opening another popup. Distinguish no matching fields from no eligible fields. Picking a field and an operator has no effect until a valid operand is accepted; operand-free operators commit immediately. In Project Work, applying criteria on a later page returns to page one and clears selection; cancelling keeps the page, rows, and selection. A committed zero-match rule shows no matching records, distinct from an empty dataset.
+
+## Builder visibility
+
+| State or action | Expected result |
+| --- | --- |
+| Mount with applied builder rules | Open the builder band. Presets alone do not open it. |
+| Filters clicked while closed and empty | Open the eligible-field picker directly. Reveal the band only after the first valid rule is accepted. Dismissal or rejection leaves it closed. |
+| Filters clicked while closed with applied rules | Reopen the band without a query change or an automatic field picker. |
+| Filters clicked while open | Close the band and abandon unfinished drafts only. Keep Filters active if applied rules remain; expose activity separately from visibility and not by color alone. |
+| + Filter clicked | Open the picker without closing the band. |
+| Clear or last rule removed | Leave the band open with Match all/any and + Filter. Hide Clear while empty. |
+
+## Sorting
+
+The toolbar opens a configured-field picker followed by direction selection. Reopening shows applied rules. In default single mode, choosing a different field replaces the existing rule. In opt-in multi-sort mode, + Add sort appends a previously unused field; only one rule per field. Keep priority when editing a direction; to change priority, remove and re-add a field at the end. Clear all affects sorts only. Both modes use the same ordered query list and TanStack client pipeline.
+
+Headers are display-only. Show direction and secondary ranks in multi-sort (first rank is implicit). Use `aria-sort` only on the visible primary header; expose the complete order accessibly in the toolbar, including sorts on hidden columns. Do not add drag, priority buttons, or priority badges on sort-menu rows.
+
+Only explicitly sortable columns appear, independently of visibility. A field choice, picker search, or dismissal without a direction does not change applied rules or the page. Applying a changed direction or list resets the page and preserves selection; choosing the same direction is a no-op. In the applied panel, **Change field** in single mode replaces the current field only after a direction is chosen. Escape or Close returns to the Sort trigger; within a populated SearchField, the first Escape clears its search. Back returns to the previous step without discarding applied rules.
+
+## Settings and client pagination
+
+Settings opens one anchored popover. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. Choosing either entry replaces the menu with its titled editor in the same popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
+
+Shown columns uses a checkbox group with visible columns checked and required columns checked and disabled. Changes apply immediately without changing the page or selection. Load limit uses a radio group for 10, 25, 50, and 100, with a trailing check on the selected option. A different size applies immediately and returns to page one while preserving selection. The editors stay open for further changes and have no Apply button.
+
+Use TanStack's client pagination over the complete row model. The footer shows a one-based range of the displayed rows and the known total. An empty table shows `0 results`, never a negative or inverted range. Previous and Next disable at the bounds; numbered pages show the current page, and gaps are not interactive. The selection checkbox acts on the displayed page only, preserving off-page selections. See the [editor shell](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) and [pagination](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=110-6957).
+
+## Row selection
+
+Rows with a required string `id` use it by default. Other row shapes require `getRowId`; callers may also override the default. IDs must be nonblank, unique in the dataset and stable across row replacement, sorting and paging. A missing or invalid resolved ID is an error, never a fallback to an array index.
+
+Selection is opt-in: `selectable: true` allows every row; a `selectable` predicate permits only the records for which it returns true. Ineligible checkboxes are disabled for pointer and keyboard selection, without suppressing the rest of the row. The header checkbox is disabled when the displayed page has no eligible rows. Its checked and mixed states describe eligible rows on that page only; selecting or deselecting the page leaves off-page IDs untouched. Retained obsolete results remain read-only even when the predicate would allow selection.
+
+The floating selection bar counts all selected IDs, including off-page IDs. App-supplied bulk controls receive those IDs and only the row objects still loaded, plus a refresh flag. Anchor the bar above the logical start of A1, out of the toolbar flow. Selecting or clearing rows must not move the presets, other toolbar controls, builder or grid. Only presets it overlaps stop receiving input and focus. Leave A2 query tools, A3 Settings, A4 application actions and the builder accessible; if the bar is too wide, scroll the app actions within A1 while keeping the count and Clear selection visible. Close clears selection only and returns focus to an uncovered preset or a stable table fallback. During blocking recovery do not expose retained records to action renderers. For retained obsolete results, preserve the count and Clear selection but withhold row and bulk actions.
+
+## Record details
+
+The independent Details button opens an app-rendered record by stable ID, not by position or by clicking a row. Checkboxes and app-supplied row actions never open it. On desktop, the drawer is at the logical end; it occupies the viewport on narrow screens. Escape and Close return focus to the opener when it remains available, otherwise to the table. The drawer reads the latest loaded object for that ID. If the record is removed, the table starts blocking recovery, or results become obsolete, dismiss the drawer and stop rendering its content. App code owns detail-specific loading, failures, mutations and confirmation; none change selection as a side effect of opening or closing details.
+
+## Recovery and server boundary
+
+Distinguish initial loading, retained rows during refresh, refresh failure, fresh empty, and no matching results. The pager describes the displayed rows, not a pending request; show totals only when known. Never accept an obsolete response as current. Retain old rows only per app policy, block new selection on obsolete-query rows, and clear private rows and scoped selection, details, and options on scope loss.
+
+The client renderer takes an optional app-owned recovery state. Initial loading and blocking errors show a body message without rows or a pager, even when rows are still in memory. A retained refresh shows the previous rows and their pager with an updating or failed-update message; same-query selection remains usable, but obsolete rows cannot change selection. A successful empty dataset shows a separate empty message from a successful query with no matches. Retry and empty-state actions are optional, supplied by the app; the table does not choose a global reset or display raw errors. Response ordering and clearing data after a scope change stay with the app until the server recipe proves that integration.
+
+The server recipe validates accepted intent against app allowlists and authorization, preserves sort order in the request identity, and applies filtering and ordered sorting before pagination. Use a deterministic server tie-breaker. Return authoritative totals or next-page facts and recover from page shrink with bounded correction. Tableweave renders the supplied page; it does not fetch or apply the query to that page locally.
+
+Server mode supports known totals. Pass controlled `query`, its `onQueryChange` handler, and `server: { page }`. The snapshot contains `rows`, `rowCount`, and the displayed `pagination`; `page: undefined` means no displayed snapshot, so don't show a total or pager. Omit top-level `rows`, `initialPageSize`, and `initialBuilder`. The query drives toolbar intent; the snapshot drives the grid and footer. When the app retains a page from an older request, mark recovery obsolete: show that snapshot's range and total, but disable its pager and record controls. A valid empty page is distinct from no snapshot. The [server recipe](server-recipe.md) describes the app side.

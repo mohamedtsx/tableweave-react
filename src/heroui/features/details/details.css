@@ -1,0 +1,6 @@
+@media (max-width: 40rem) {
+  .tw-details {
+    width: 100%;
+    max-width: 100%;
+  }
+}

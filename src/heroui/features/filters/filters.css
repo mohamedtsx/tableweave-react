@@ -1,0 +1,44 @@
+.tw-filters-band,
+.tw-filters-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-filters-band {
+  border-block-start: 1px solid var(--separator);
+  padding: 0.75rem 1rem;
+}
+
+.tw-filters-rule {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--separator);
+  gap: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tw-filters-clear { margin-inline-start: auto; }
+.tw-filters-active { color: var(--accent); }
+
+.tw-editor-fields,
+.tw-picker-retained {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tw-rule-value { max-inline-size: 15rem; }
+.tw-rule-value span { overflow: hidden; text-overflow: ellipsis; }
+.tw-number-input { flex: 1; min-inline-size: 0; }
+
+.tw-presets {
+  margin-inline-end: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.tw-record-search { max-inline-size: 14rem; }

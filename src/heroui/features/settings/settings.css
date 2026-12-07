@@ -1,0 +1,62 @@
+.tw-settings-entries {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tw-settings-options {
+  gap: 0.25rem;
+}
+
+/* The shell and Settings group supply the spacing around each row. */
+.tw-settings-options > * {
+  margin-block-start: 0;
+}
+
+.tw-settings-entry,
+.tw-settings-option {
+  --tw-settings-hover: color-mix(in oklab, var(--muted) 12%, transparent);
+  width: 100%;
+  border-radius: var(--radius-xl);
+}
+
+.tw-settings-entry {
+  --button-bg-hover: var(--tw-settings-hover);
+}
+
+.tw-settings-option {
+  min-block-size: 2rem;
+  padding-inline: 0.5rem;
+}
+
+@media (hover: hover) {
+  .tw-settings-option[data-hovered="true"] {
+    background-color: var(--tw-settings-hover);
+  }
+
+  .tw-settings-option[data-hovered="true"]:not([data-selected="true"]) .tw-settings-control {
+    --checkbox-control-bg: var(--surface);
+    --radio-control-bg: var(--surface);
+    --radio-control-bg-hover: var(--surface);
+  }
+}
+
+.tw-settings-entry-content,
+.tw-settings-entry-value {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-settings-entry-content {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.tw-settings-entry-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tw-limit-check {
+  margin-inline-start: auto;
+}

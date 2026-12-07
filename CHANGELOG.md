@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 — public preview
+
+- One ESM package with a typed, CSS-free controller and opt-in HeroUI renderer and CSS.
+- Client sorting, visibility, paging, recovery, six quick-filter presets, and a flat rule builder covering 12 editor presentations, custom operators and async choices.
+- Eligible-row selection and bulk actions, custom row actions, and responsive details.
+- App-owned known-total server paging with a runnable synthetic recipe.
+- Built-in English and Arabic styled controls, English fallback and Latin digits.
+
+The API is still provisional. The stock grid, pager accent, popovers and pickers differ from the desktop design specimens; the RTL drawer rests at logical end but retains HeroUI's stock animation. The preview does not claim broader SSR support, a verified production app integration, or final visual sign-off. The optional `tableweave-integrate` agent skill remains experimental and is not in the package.

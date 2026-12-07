@@ -1,0 +1,25 @@
+.tw-icon-directional:dir(rtl) {
+  scale: -1 1;
+}
+
+.tw-icon-mask {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+}
+
+.tw-icon-settings {
+  flex: none;
+  mask: url("./settings.svg") center no-repeat;
+}
+
+.tw-icon-close {
+  mask: url("./editor-close.svg") center no-repeat;
+}
+
+.tw-icon-sort { mask: url("./sort.svg") center no-repeat; }
+.tw-icon-trash { mask: url("./trash.svg") center no-repeat; }
+.tw-icon-info { mask: url("./info.svg") center no-repeat; }
+.tw-icon-chevron-down { mask: url("./chevron-down.svg") center no-repeat; }
+.tw-icon-filter { mask: url("./filter.svg") center no-repeat; }

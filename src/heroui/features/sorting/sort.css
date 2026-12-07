@@ -1,0 +1,25 @@
+.tw-sort-panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tw-sort-rule,
+.tw-sort-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-sort-field {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tw-sort-active {
+  color: var(--accent);
+}
+
+.tw-sort-asc {
+  rotate: 180deg;
+}

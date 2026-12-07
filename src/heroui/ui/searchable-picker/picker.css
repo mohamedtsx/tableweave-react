@@ -1,0 +1,16 @@
+.tw-picker,
+.tw-picker-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.tw-picker-empty > svg { justify-self: center; }
+.tw-picker-input { min-inline-size: 0; }
+
+.tw-picker-empty {
+  padding: 1rem 0.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}

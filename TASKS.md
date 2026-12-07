@@ -1,0 +1,24 @@
+# Delivery queue
+
+**Current handoff — 0.1.0 public preview:** [Tableweave on GitHub](https://github.com/mohamedtsx/tableweave-react) is the new MIT-licensed home. The [verified package](docs/evidence/0.1.0-preview.md) is intended for the [GitHub prerelease](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) and the npm `preview` tag. npm publication requires authenticated access; visual acceptance and the real-app pilot remain open for supported rollout.
+
+**API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
+
+**Locale handoff:** Try **Demo language** on `/filters.html` and `/server.html` for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
+
+**Team-app handoff:** The [feature-local usage structure](docs/usage.md) is documented. A Gamila My bookings pilot awaits a separately provided local checkout and scope approval; no app integration or rollout has been verified. Keep the existing list as rollback and use the pilot checks in the guide.
+
+**Consumer agent skill — internal preview implemented:** Copy `tableweave-integrate` using the [usage guide](docs/usage.md#agent-assisted-integration-internal-preview). It loaded in two isolated OpenCode consumers, and both [pinned-package fixture integrations](docs/evidence/tableweave-integrate.md) passed type/build and browser checks. A live agent interview and Ask-modal approval/revision journey remain to be exercised before broader recommendation. No runtime or real Gamila changes, production rollout, or publication.
+
+**Slice 4 follow-up:** The bulk action bar now floats outside the toolbar flow. [Desktop and narrow layout checks](docs/evidence/slice-4.md#floating-bar-follow-up) confirmed that selecting and clearing do not move the toolbar or grid, with or without presets.
+
+| Slice | Status | Outcome and exit check |
+| --- | --- | --- |
+| 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |
+| 2. Styled client table | Implemented and verified for behavior | Settings, known-total pagination, toolbar single and opt-in multi-sort, and app-driven client recovery. [Evidence and visual gaps](docs/evidence/slice-2-settings-pagination.md#sorting-and-client-recovery). |
+| 3. Presets and full builder | Implemented and verified for behavior; visual review open | Shared Sort by / Filter by picker, contextual builder headings, all editor types, six preset kinds, and one controlled/local query. [Focused checks and visual differences](docs/evidence/slice-3-filters.md). |
+| 4. Selection, details and preview | Implemented and verified for behavior; visual review open | Eligible-page selection, an A1-only bulk bar, responsive record details, and a second dataset through public configuration. [Focused checks and visual differences](docs/evidence/slice-4.md). |
+| 5. Server recipe and release review | Recipe and packed consumers verified; release open | The [Vite/Node recipe](docs/server-recipe.md) covers validated builder and choice requests, filter parity, late responses, and scope loss. The same tarball ran in clean styled and headless browser consumers. See [evidence and limits](docs/evidence/slice-5-server-preview.md). |
+| 6. Styled English/Arabic and RTL | Implemented; focused checks passed | [Locale contract](docs/behavior.md#styled-language-and-direction) and [evidence](docs/evidence/slice-6-locales.md). Inherited locale, English fallback, Latin digits, keyboard/narrow layout and retained state verified. HeroUI drawer motion remains a known difference; no headless API or release change. |
+
+For each active slice, link its contract and record the next action, actual evidence, and unresolved risks. Keep this file a handoff, not a diary.
