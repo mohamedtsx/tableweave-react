@@ -72,7 +72,11 @@ function Editor({ range, value, onChange, min, max, trigger, isOpen, onOpenChang
       </DateField.Group>}
       <DateRangePicker.Popover>
         <RangeCalendar aria-label={copy.chooseRange}>
-          <RangeCalendar.Header><RangeCalendar.NavButton slot="previous" aria-label={copy.previous} /><RangeCalendar.Heading /><RangeCalendar.NavButton slot="next" aria-label={copy.next} /></RangeCalendar.Header>
+          <RangeCalendar.Header>
+            <RangeCalendar.Heading />
+            <RangeCalendar.NavButton slot="previous" aria-label={copy.previous} />
+            <RangeCalendar.NavButton slot="next" aria-label={copy.next} />
+          </RangeCalendar.Header>
           <RangeCalendar.Grid><RangeCalendar.GridHeader>{(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}</RangeCalendar.GridHeader>
             <RangeCalendar.GridBody>{(day) => <RangeCalendar.Cell date={day} />}</RangeCalendar.GridBody></RangeCalendar.Grid>
         </RangeCalendar>
@@ -88,7 +92,11 @@ function Editor({ range, value, onChange, min, max, trigger, isOpen, onOpenChang
       </DateField.Group>}
       <DatePicker.Popover>
         <Calendar aria-label={copy.choose}>
-        <Calendar.Header><Calendar.NavButton slot="previous" aria-label={copy.previous} /><Calendar.Heading /><Calendar.NavButton slot="next" aria-label={copy.next} /></Calendar.Header>
+          <Calendar.Header>
+            <Calendar.Heading />
+            <Calendar.NavButton slot="previous" aria-label={copy.previous} />
+            <Calendar.NavButton slot="next" aria-label={copy.next} />
+          </Calendar.Header>
           <Calendar.Grid><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
             <Calendar.GridBody>{(day) => <Calendar.Cell date={day} />}</Calendar.GridBody></Calendar.Grid>
         </Calendar>

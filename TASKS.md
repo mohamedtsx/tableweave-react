@@ -28,7 +28,7 @@
 
 **Pagination hover — verified:** Enabled arrows and non-current pages transition to the theme's surface color on hover and back on exit. Chromium confirmed both transitions and the instant color change with reduced motion. Current-page and disabled styles remain distinct.
 
-**Date formatting helpers — implemented, not verified:** The [headless date-only formatters](docs/usage.md#format-date-only-cells) serve preset summaries and opt-in cells in the filter playground. Query operands and timestamp handling are unchanged. No release or verification requested.
+**Date formatting helpers — implemented, not verified:** The [headless date-only formatters](docs/usage.md#format-date-only-cells) serve preset summaries and opt-in cells in the filter playground. The Updated column uses the [timestamp formatter](docs/usage.md#format-timestamp-cells) with an explicit display timezone. Query operands are unchanged. No release or verification requested.
 
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |

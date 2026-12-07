@@ -37,7 +37,23 @@ const dueColumn = {
 const windowLabel = formatDateRange(row.start, row.end, locale) ?? "—";
 ```
 
-The helpers accept `YYYY-MM-DD` dates and a locale tag such as `en-US`. They use the Gregorian calendar and never shift the day based on the system timezone. Missing or invalid dates and reversed ranges return `undefined`; a same-day range shows one date. Use the app's own timezone policy and formatter for timestamps. Tableweave does not automatically format cells.
+The helpers accept `YYYY-MM-DD` dates and a locale tag such as `en-US`. They use the Gregorian calendar and never shift the day based on the system timezone. Missing or invalid dates and reversed ranges return `undefined`; a same-day range shows one date. Tableweave does not automatically format cells.
+
+### Format timestamp cells
+
+Use `formatTimestamp(value, { locale, timeZone })` for any column that shows an instant. Pass the app's display locale and timezone explicitly. The formatter shows both the date and time; for example, `2026-11-02T05:00:00Z` appears as **Nov 2, 2026, 12:00 AM** in `en-US` and `America/New_York`.
+
+```tsx
+import { formatTimestamp } from "tableweave";
+
+const display = { locale: "en-US", timeZone: "America/New_York" };
+const createdColumn = {
+  id: "created", header: "Created", accessor: (row: Work) => row.createdAt,
+  cell: (row: Work) => formatTimestamp(row.createdAt, display) ?? "—",
+};
+```
+
+The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
 ## Add an adapter for server paging
 
