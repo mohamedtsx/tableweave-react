@@ -4,12 +4,12 @@ import type { TableweaveQuery } from "tableweave";
 import { compatibleQuery, defaults, freshQuery } from "./config.js";
 import type { Config } from "./config.js";
 import { Controls } from "./controls.js";
-import { makeColumns, makeDirectory, presets, records } from "./data.js";
+import { makeColumns, makeDirectory, presets, records, timeZone } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { ClientTable, selectionFor, ServerTable } from "./table.js";
 import type { Proposal } from "./table.js";
 
-const dates = { timeZone: "America/New_York", now: () => new Date("2026-11-09T17:00:00Z") };
+const dates = { timeZone, now: () => new Date("2026-11-09T17:00:00Z") };
 
 export function Playground() {
   const [config, setConfig] = useState(defaults);

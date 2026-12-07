@@ -1,4 +1,5 @@
-import { Chip, Input } from "@heroui/react";
+import { Chip, Input, useLocale } from "@heroui/react";
+import { formatDate, formatTimestamp } from "tableweave";
 import type { ChoiceSource, TableweaveColumn, TableweavePreset } from "tableweave";
 
 const states = ["Ready", "In progress", "Blocked"] as const;
@@ -8,6 +9,13 @@ const people = ["Aisha Khan", "Alex Morgan", "Grace Lee", "Noor Omar", "Sam Chen
 const titles = ["Design review", "Documentation update", "Release checklist", "Permissions audit", "Customer onboarding", "Keyboard navigation", "Data migration", "Usage reporting", "API examples", "Archive cleanup", "Billing handoff", "Search improvements"];
 const phases = ["", " · Follow-up", " · Verification", " · Rollout"];
 const day = (index: number) => `2026-11-${String(1 + index % 20).padStart(2, "0")}`;
+export const timeZone = "America/New_York";
+
+function DateCell({ value, timestamp = false }: { value?: string; timestamp?: boolean }) {
+  const { locale } = useLocale();
+  const displayLocale = new Intl.Locale(locale, { numberingSystem: "latn" }).toString();
+  return (timestamp ? formatTimestamp(value, { locale: displayLocale, timeZone }) : formatDate(value, displayLocale)) ?? "—";
+}
 
 export type RecordRow = {
   id: string; name: string; status: typeof states[number]; effort?: number; team: string;
@@ -22,7 +30,7 @@ const full: RecordRow[] = Array.from({ length: 48 }, (_, index) => ({
   name: titles[index % titles.length] + phases[Math.floor(index / titles.length)],
   status: states[index % states.length], effort: [0, 2, 3, 5, 8, 13][index % 6],
   team: teams[Math.floor(index / 2) % teams.length].id, urgent: index % 4 === 1,
-  due: day(index), updated: index === 0 ? "2026-11-02T04:59:59Z" : `${day(index)}T18:00:00Z`,
+  due: day(index), updated: ["2026-11-02T04:59:59Z", "2026-11-02T05:00:00Z"][index] ?? `${day(index)}T18:00:00Z`,
   assignee: people[index % people.length].id, tags: [teams[index % teams.length].id],
   region: regions[index % regions.length].id, planned: day(index + 2), window: day(index + 1), code: `${index % 2 ? "OP" : "DE"}-${100 + index}`,
 }));
@@ -55,17 +63,21 @@ export function makeColumns(directory: ChoiceSource, customCells: boolean): Tabl
     { id: "status", header: "Status", accessor: (row) => row.status, sortable: true, filter: "choice", cell: customCells ? (row) =>
       <Chip size="sm" variant="soft" color={row.status === "Blocked" ? "warning" : row.status === "Ready" ? "success" : "accent"}>{row.status}</Chip> : undefined },
     { id: "effort", header: "Effort", accessor: (row) => row.effort, sortable: true, filter: "number" },
-    { id: "due", header: "Due date", accessor: (row) => row.due, sortable: true, filter: "date" },
+    { id: "due", header: "Due date", accessor: (row) => row.due, sortable: true, filter: "date",
+      cell: customCells ? (row) => <DateCell value={row.due} /> : undefined },
     { id: "assignee", header: "Assignee", accessor: (row) => row.assignee, filter: { kind: "entity", choices: directory },
       cell: customCells ? (row) => people.find(({ id }) => id === row.assignee)?.label ?? "—" : undefined },
     { id: "team", header: "Team", accessor: (row) => row.team, sortable: true, filter: { kind: "choice", choices: { items: teams } } },
     { id: "urgent", header: "Urgent", accessor: (row) => row.urgent, filter: "boolean" },
-    { id: "updated", header: "Updated", accessor: (row) => row.updated, sortable: true, filter: "date-time" },
+    { id: "updated", header: "Updated", accessor: (row) => row.updated, sortable: true, filter: "date-time",
+      cell: customCells ? (row) => <DateCell value={row.updated} timestamp /> : undefined },
     { id: "labels", header: "Labels", accessor: (row) => row.tags, filter: { kind: "collection", choices: { items: teams } } },
     { id: "tags", header: "Work tags", accessor: (row) => row.tags, filter: { kind: "collection", choices: { items: teams } } },
     { id: "region", header: "Region", accessor: (row) => row.region, filter: { kind: "choice", choices: { items: regions } } },
-    { id: "planned", header: "Planned", accessor: (row) => row.planned, filter: "date" },
-    { id: "window", header: "Work window", accessor: (row) => row.window, filter: "date" },
+    { id: "planned", header: "Planned", accessor: (row) => row.planned, filter: "date",
+      cell: customCells ? (row) => <DateCell value={row.planned} /> : undefined },
+    { id: "window", header: "Work window", accessor: (row) => row.window, filter: "date",
+      cell: customCells ? (row) => <DateCell value={row.window} /> : undefined },
     { id: "code", header: "Code", accessor: (row) => row.code, filter: { kind: "custom", customOperators: [{
       id: "prefix", label: "matches code prefix", editor: "custom",
       normalize: (value) => typeof value === "string" && /^[a-z]{2}$/i.test(value) ? value.toUpperCase() : undefined,
