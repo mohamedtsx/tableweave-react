@@ -18,6 +18,8 @@
 
 **Preset feature modules — verified:** A1 controls have one module per kind and use HeroUI Tabs for the `tabs` preset. Shared editors, accepted query state, and public configuration are unchanged. See [keyboard, query, and layout checks](docs/evidence/slice-3-filters.md#heroui-tabs-follow-up); visual acceptance remains open.
 
+**Preset search clear button — verified:** The input can shrink without clipping the existing HeroUI button. Typecheck passed; Chromium confirmed the button appears with typed text and clicking it clears the input and restores rows at 1440 px LTR and 390 px LTR/RTL.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |

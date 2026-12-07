@@ -21,7 +21,11 @@ export function SearchPreset({ label, value, delay, setValue }: PresetValueProps
         if (delay === 0 || term === "") { send.cancel(); setValue(term); }
         else send(term);
       }}>
-      <SearchField.Group><SearchField.SearchIcon /><SearchField.Input placeholder={`${label}…`} /><SearchField.ClearButton aria-label={common.clearSearch} /></SearchField.Group>
+      <SearchField.Group>
+        <SearchField.SearchIcon />
+        <SearchField.Input className="tw-record-search-input" placeholder={`${label}…`} />
+        <SearchField.ClearButton aria-label={common.clearSearch} />
+      </SearchField.Group>
     </SearchField>
   );
 }
