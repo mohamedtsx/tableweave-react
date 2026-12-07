@@ -14,10 +14,13 @@
 .tw-filters-rule {
   border-radius: var(--radius-xl);
   border: 1px solid var(--separator);
-  gap: 0;
+  gap: 2px;
   min-width: 0;
   overflow-wrap: anywhere;
+  padding: 2px;
 }
+
+.tw-rule-button { height: 28px; }
 
 .tw-filters-clear { margin-inline-start: auto; }
 .tw-filters-active { color: var(--accent); }

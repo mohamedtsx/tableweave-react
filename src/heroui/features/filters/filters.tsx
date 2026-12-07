@@ -96,13 +96,13 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
             return (
               <div className="tw-filters-rule" role="group" aria-label={copy.rule(index + 1, field.label)} key={rule.id}>
                 <RuleEditor {...shared} initial={{ kind: "field" }}
-                  trigger={<Button size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
+                  trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
                 <RuleEditor {...shared} initial={{ kind: "operator", fieldId: rule.fieldId }}
-                  trigger={<Button size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
+                  trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
                 {operator.editor !== "none" && <RuleEditor {...shared} initial={{ kind: "value", fieldId: rule.fieldId, operator: rule.operator }}
-                  trigger={<Button className="tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}
+                  trigger={<Button className="tw-rule-button tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}
                 <Dropdown>
-                  <Button size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}>⋯</Button>
+                  <Button className="tw-rule-button" size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}>⋯</Button>
                   <Dropdown.Popover>
                     <Dropdown.Menu aria-label={copy.options} onAction={(key) => {
                       if (key === "duplicate") save(rule);
