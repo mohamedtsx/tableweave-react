@@ -2,6 +2,41 @@ import { expect, test } from "./fixtures.js";
 
 test.use({ reducedMotion: "reduce" });
 
+test("Preset tabs update one results panel only after the query accepts the option", async ({ page, axe }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/filters.html");
+  const tabs = page.getByRole("tablist", { name: "Status" });
+  const all = tabs.getByRole("tab", { name: "All" });
+  const ready = tabs.getByRole("tab", { name: "Ready" });
+  const archived = tabs.getByRole("tab", { name: "Archived" });
+  const panel = page.getByRole("tabpanel", { name: "Filter playground" });
+  const grid = panel.getByRole("grid");
+  await expect(all).toHaveAttribute("aria-selected", "true");
+  await expect(panel).toHaveAttribute("id", /.+/);
+  await expect(all).toHaveAttribute("aria-controls", (await panel.getAttribute("id"))!);
+  const originalGrid = await grid.elementHandle();
+  await all.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(ready).toBeFocused();
+  await expect(all).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(ready).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("of 3");
+
+  const accept = page.getByRole("checkbox", { name: "Accept proposed query changes" });
+  await accept.uncheck();
+  await archived.click();
+  await expect(ready).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("of 3");
+  await accept.check();
+  await archived.click();
+  await expect(archived).toHaveAttribute("aria-selected", "true");
+  await expect(grid).toContainText("Research brief");
+  expect(await originalGrid?.evaluate((element) => element.isConnected)).toBe(true);
+  const { violations } = await axe.include('[role="tablist"], [role="tabpanel"]').analyze();
+  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+});
+
 test("Project Work preserves row selection through Settings and pagination", async ({ page, axe }, info) => {
   test.setTimeout(60_000);
   const errors: string[] = [];

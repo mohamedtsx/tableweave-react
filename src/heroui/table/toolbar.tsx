@@ -34,7 +34,7 @@ export function Toolbar({ presets, selectable, bulk, query, settings, actions }:
     if (restore.current && !bar) {
       restore.current = false;
       const first = region.querySelector<HTMLElement>(
-        ':is(button, input):not([tabindex="-1"], :disabled, [aria-disabled="true"], [type="hidden"])',
+        ':is(button, input, [role="tab"]):not([tabindex="-1"], :disabled, [aria-disabled="true"], [type="hidden"])',
       );
       (first ?? region.closest<HTMLElement>(".tw-table-frame"))?.focus({ preventScroll: true });
     }

@@ -1,14 +1,14 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
 import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
-import { Presets } from "../features/filters/presets.js";
+import { Presets } from "../features/filters/presets/presets.js";
 import { Pagination } from "../features/pagination/pagination.js";
 import { Recovery } from "../features/recovery/recovery.js";
 import type { TableRecovery } from "../features/recovery/recovery.js";
@@ -43,6 +43,7 @@ function SelectionBox({ label, disabled, variant = "secondary" }: { label: strin
 export function DataTable<T>({ table, label, getRowLabel, showSettings = false, recovery: status, bulkActions, toolbarActions, rowActions, details }: DataTableProps<T>) {
   const { messages } = useMessages();
   const frame = useRef<HTMLDivElement>(null);
+  const resultsId = useId();
   const page = getTableweavePage(table);
   const recovery = status ?? (page === undefined ? { kind: "loading" } as const : undefined);
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
@@ -61,6 +62,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
+  const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
   const empty: TableRecovery | undefined = retained ? undefined : recovery ?? (table.getRowCount() === 0
     ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined);
   const record = useDetails(details, (id) => {
@@ -70,7 +72,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   }, busy, frame);
   const hasRowTools = Boolean(details || rowActions);
   const toolbar = (filter?: ReactNode) => <Toolbar
-    presets={builder && builder.presets.length > 0 ? <Presets builder={builder} /> : undefined}
+    presets={builder && builder.presets.length > 0 ? <Presets builder={builder} resultsId={resultsId} /> : undefined}
     selectable={selectable}
     bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
       onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
@@ -82,7 +84,8 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
       {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
       {retained && <Recovery state={retained} />}
-      <Table variant="secondary">
+      <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
+        aria-label={hasTabs ? label : undefined}>
         <Table.ScrollContainer>
           <Table.Content
             aria-label={label}

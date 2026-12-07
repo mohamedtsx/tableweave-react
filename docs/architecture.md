@@ -34,7 +34,7 @@ src/
     │   ├── pagination/               # Pager and its styles
     │   ├── sorting/                  # Toolbar sort flow and its styles
     │   ├── recovery/                 # App-driven recovery states and styles
-    │   ├── filters/                  # Builder, editor flow, and styles
+    │   ├── filters/                  # Builder, shared editors, and presets/ (one module per kind)
     │   ├── selection/                # Floating bulk actions
     │   └── details/                  # Responsive record drawer
     └── ui/

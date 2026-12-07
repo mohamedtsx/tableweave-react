@@ -16,6 +16,8 @@
 
 **Locale and UI import aliases — verified:** Shared locale and UI imports use the [internal aliases](docs/architecture.md#source-layout). TypeScript, Vite resolution, package lint, and the built HeroUI entry import passed. Emitted JavaScript and declarations contain no internal aliases. Public entry points are unchanged.
 
+**Preset feature modules — verified:** A1 controls have one module per kind and use HeroUI Tabs for the `tabs` preset. Shared editors, accepted query state, and public configuration are unchanged. See [keyboard, query, and layout checks](docs/evidence/slice-3-filters.md#heroui-tabs-follow-up); visual acceptance remains open.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |
