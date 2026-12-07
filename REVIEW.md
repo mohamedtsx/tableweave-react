@@ -20,3 +20,5 @@ Record dated review sessions when there is feedback, a decision, or an explicit 
 ## Slice 3 handoff
 
 - The owner requested a HeroUI SearchField with the eligible fields listed within **Filter by**, not in a second popup, and asked to complete Slice 3. [Implementation evidence and visual differences](docs/evidence/slice-3-filters.md) are ready for review.
+
+- **2026-12-07 — Stock styling over radius matching.** The owner rejected the Tabs-only corner fix and asked to remove styling overrides rather than add a theme. [The styled entry keeps HeroUI's component defaults](docs/design.md); consumer apps still own their themes.

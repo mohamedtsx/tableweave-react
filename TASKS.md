@@ -20,6 +20,12 @@
 
 **Preset search clear button — verified:** The input can shrink without clipping the existing HeroUI button. Typecheck passed; Chromium confirmed the button appears with typed text and clicking it clears the input and restores rows at 1440 px LTR and 390 px LTR/RTL.
 
+**Stock HeroUI styles — implemented; contrast open:** Removed control styling overrides and the playground theme override. Typecheck, package lint and both locale tests passed. Two renderer tests now fail on [stock light-theme contrast](docs/evidence/slice-3-filters.md#stock-heroui-follow-up); their contrast assertions remain enabled.
+
+**Muted table header — verified:** The header band has square corners and retains HeroUI's muted fill. Checked in Chromium at 1440 px LTR and 390 px RTL. No theme or contrast changes.
+
+**Pagination hover — verified:** Enabled arrows and non-current pages transition to the theme's surface color on hover and back on exit. Chromium confirmed both transitions and the instant color change with reduced motion. Current-page and disabled styles remain distinct.
+
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |
 | 1. Setup and renderer spike | Implemented and verified for scope | Compared two renderers; the native candidate shipped in Slice 1 and the owner chose the public HeroUI Table in Slice 2 review. See [evidence and limits](docs/evidence/slice-1.md). Public API names remain provisional. |

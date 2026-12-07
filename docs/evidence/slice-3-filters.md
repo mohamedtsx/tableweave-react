@@ -22,3 +22,9 @@
 
 - Typecheck and package build/lint passed. The renderer and locale specs passed (5 Chromium tests). The new `/filters.html` check exercised narrow-screen arrow focus, Enter activation, a rejected controlled change, a subsequent accepted click, a stable grid node, and axe on the tab list and results panel.
 - Compared the light filter playground at 1440 px and 390 px with the [A1 toolbar reference](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-63). The stock HeroUI pill strip has rounder corners than the specimen. The narrow toolbar wraps without horizontal overflow. No HeroUI overrides or Figma edits; visual acceptance remains open.
+
+## Stock HeroUI follow-up
+
+The owner rejected radius overrides in favor of [stock HeroUI control styling](../design.md). The default difference between Tabs and SearchField is expected. The cleanup also removed the playground's muted-color override, custom Settings hover styling, pagination arrow styling, and overrides on table headers and popover headings. Tableweave layout and search input sizing remain.
+
+`pnpm typecheck` and `pnpm check:package` passed. Both locale tests and the Inventory renderer test passed in Chromium. The other two renderer tests reached their axe scans and failed on the stock HeroUI light theme's muted text on inactive tabs and secondary table column headers. The contrast checks were not relaxed.

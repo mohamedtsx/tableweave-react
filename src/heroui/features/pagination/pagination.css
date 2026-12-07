@@ -12,13 +12,20 @@
   background: var(--default);
 }
 
-.tw-pagination-button[data-hovered="true"] {
-  background-color: var(--surface);
+@media (hover: hover) {
+  .tw-pagination-button:is(:hover, [data-hovered="true"]):not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-pagination-button {
+    transition: none;
+  }
 }
 
 .tw-pagination-arrow {
   inline-size: auto;
   aspect-ratio: 1;
   padding-inline: 0;
-  border-radius: 9999px;
 }
