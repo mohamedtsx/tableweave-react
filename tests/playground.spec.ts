@@ -94,3 +94,55 @@ test("one narrow workspace can localize the renderer or switch to native markup"
   await page.getByRole("button", { name: "Next page" }).click();
   await expect(page.getByRole("navigation", { name: "Native table pages" })).toContainText("Page 2 · 48 records");
 });
+
+test("the bulk bar leaves toolbar controls accessible and only accepted filter changes clear rows selected", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(canvas);
+  const table = page.getByRole("grid", { name: "Project work" });
+  await page.getByText("State inspector", { exact: false }).click();
+  await page.getByRole("button", { name: "Select first eligible" }).click();
+  const bulk = page.getByRole("group", { name: "Bulk selection" });
+  await expect(bulk).toContainText("1 selected");
+
+  const settings = page.getByRole("button", { name: "Settings", exact: true });
+  await settings.click();
+  await page.getByRole("button", { name: "Layout", exact: true }).press("Enter");
+  const back = page.getByRole("button", { name: "Back to Settings" });
+  await expect(back).toBeFocused();
+  await page.getByRole("checkbox", { name: "Keep cell text on one line" }).press("Space");
+  await page.getByRole("checkbox", { name: "Show vertical lines" }).press("Space");
+  await expect(table).toHaveAttribute("data-single-line", "true");
+  await expect(table).toHaveAttribute("data-vertical-lines", "true");
+  await back.press("Enter");
+  await expect(page.getByRole("button", { name: "Layout", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: /Shown columns/ }).click();
+  await page.getByRole("checkbox", { name: "Updated", exact: true }).press("Space");
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeFocused();
+  await expect(bulk).toContainText("1 selected");
+  await expect(table.getByRole("row", { name: "TW-001" }).getByRole("gridcell", { name: /Nov 1, 2026.*11:59/ })).toBeVisible();
+  await expect(table.getByRole("row", { name: "TW-002" }).getByRole("gridcell", { name: /Nov 2, 2026.*12:00/ })).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Region", exact: true }).click();
+  await page.getByRole("option", { name: "North", exact: true }).click();
+  const activeRegion = page.getByRole("button", { name: "Region: North", exact: true });
+  const updates = page.getByRole("combobox", { name: "Query updates" });
+  await expect(bulk).toHaveCount(0);
+  await page.getByRole("button", { name: "Select first eligible" }).click();
+  await updates.selectOption("reject");
+  await activeRegion.click();
+  await expect(page.getByRole("option", { name: "North", exact: true })).toHaveAttribute("aria-selected", "true");
+  const clearPreset = page.getByRole("dialog", { name: "Region" }).getByRole("button", { name: "Clear selection" });
+  await clearPreset.press("Enter");
+  await expect(page.getByRole("option", { name: "North", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Last proposal Rejected" })).toBeVisible();
+  await expect(bulk).toContainText("1 selected");
+  await updates.selectOption("accept");
+  await activeRegion.click();
+  await clearPreset.press("Enter");
+  await expect(page.getByRole("button", { name: "Region", exact: true })).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("1–10 of 48");
+  await expect(bulk).toHaveCount(0);
+});

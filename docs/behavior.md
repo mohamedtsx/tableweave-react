@@ -34,7 +34,7 @@ Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups co
 
 The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
 
-Select and multi-select presets show a checkmark on each visible option in the accepted selection. Both menus have a **Clear selection** button, disabled when the preset is neutral. Clearing dismisses the menu, returns focus to its trigger, and proposes a neutral value for that preset only, including choices hidden by the current search. A rejected proposal leaves the previously accepted selection in place.
+Select and multi-select presets show a checkmark on each visible option in the accepted selection. Both menus have a **Clear selection** button, disabled when the preset is neutral. It proposes a neutral value for that preset only, including choices hidden by the current search. On acceptance, the menu dismisses, focus returns to its trigger, and the usual criteria-change rules apply. On rejection, the menu stays open and the accepted choices and selected rows stay unchanged.
 
 Use a flat All/Any group; zero rules is neutral in either mode. Each builder rule is independently addressable even when another uses the same field. Separate the field, operator and value controls from the **⋯ Rule options** menu. **Duplicate** assigns a fresh rule ID; **Negate** uses a configured inverse and retains only compatible operands; omit Negate without an eligible inverse. **Remove** targets one rule.
 

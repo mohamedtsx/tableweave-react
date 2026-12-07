@@ -9,6 +9,11 @@ Checked the working tree based on `886a510` with Storybook 11.0.3, Node 24.22.0,
 - `pnpm check:renderer --workers=1`: **4 passed** in Chromium. Covered controlled rejection and acceptance, sorting with selection, preset ownership changes and editor seeding, held server rows and pager facts through a failed update, scope loss and restore, reset, and switching renderers at 390px. A separate 390px check confirmed Arabic and French fallback preserve the current search, displayed page and selection without document overflow.
 - An axe scan of the default canvas still reported [stock HeroUI contrast issues](slice-3-filters.md#stock-heroui-follow-up) in tabs and table headers. No renderer or theme changes were made. This is not visual acceptance or cross-browser or real-HTTP evidence.
 
+## UI worktree integration
+
+- The Chromium regression in `tests/playground.spec.ts` opened Settings while bulk controls were visible at 390px, toggled both Layout settings by keyboard, and verified focus return and retained row selection. The Updated column showed November 1 and November 2 for consecutive instants on either side of local midnight in New York.
+- In the same journey, rejection of a choice-preset clear kept the menu, choice and row selection. Acceptance dismissed the menu, returned focus to its trigger, and reset row selection and results according to the criteria-change contract.
+
 ## Earlier migration (historical)
 
 The catalog's stories, HTTP fixture, and tests are no longer in the working tree.

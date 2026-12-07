@@ -6,7 +6,7 @@
 
 **Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
 
-**UI worktree integration:** Keep the old standalone pages removed. Show the new date and timestamp formatters in Storybook's custom cells, including a pair of instants straddling a local midnight. Verify that the built-in Layout settings and choice-preset clearing work while selection is active, and run pull-request CI before merging into `develop`.
+**UI worktree integration:** The old standalone pages remain removed. The single workspace shows the new date and timestamp formatters and exposes the new styled controls in the live table. See the [integration checks](docs/evidence/storybook.md#ui-worktree-integration).
 
 **Locale handoff:** Use **Table language** in Storybook for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
 
