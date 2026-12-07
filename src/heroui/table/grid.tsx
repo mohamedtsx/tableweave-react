@@ -1,7 +1,7 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
-import { useId, useRef } from "react";
+import { useCallback, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
@@ -44,6 +44,16 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const { messages } = useMessages();
   const frame = useRef<HTMLDivElement>(null);
   const resultsId = useId();
+  const measureHeader = useCallback((header: HTMLTableSectionElement | HTMLDivElement | null) => {
+    const scroll = header?.closest<HTMLElement>(".tw-table-scroll");
+    if (!header || !scroll) return;
+    // Reserve space in the scroll container rather than stretching native table rows.
+    const update = () => scroll.style.setProperty("--tw-table-header-height", `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
   const page = getTableweavePage(table);
   const recovery = status ?? (page === undefined ? { kind: "loading" } as const : undefined);
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
@@ -86,7 +96,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
       {retained && <Recovery state={retained} />}
       <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
         aria-label={hasTabs ? label : undefined}>
-        <Table.ScrollContainer>
+        <Table.ScrollContainer className="tw-table-scroll">
           <Table.Content
             aria-label={label}
             selectionMode={selectable ? "multiple" : "none"}
@@ -105,7 +115,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
               });
             } : undefined}
           >
-            <Table.Header>
+            <Table.Header ref={measureHeader}>
               {selectable && (
                 <Table.Column id="selection" className="tw-table-heading">
                   <SelectionBox variant="primary" label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
@@ -136,7 +146,9 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
               })}
               {hasRowTools && <Table.Column id="actions" className="tw-table-heading">{messages.details.actions}</Table.Column>}
             </Table.Header>
-            <Table.Body renderEmptyState={empty ? () => <Recovery state={empty} /> : undefined}>
+            <Table.Body renderEmptyState={empty ? () => (
+              <div className="tw-table-body-state"><Recovery state={empty} /></div>
+            ) : undefined}>
               {rows.map((row) => (
                 <Table.Row key={row.id} id={row.id}>
                   {selectable && (

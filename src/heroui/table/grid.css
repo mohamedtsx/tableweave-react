@@ -10,6 +10,17 @@
   white-space: nowrap;
 }
 
+.tw-table-scroll {
+  --tw-table-body-min-height: 12rem;
+  min-block-size: calc(var(--tw-table-header-height, 3rem) + var(--tw-table-body-min-height));
+}
+
+.tw-table-body-state {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tw-table-body-min-height);
+}
+
 .tw-table-tools {
   padding: 0.75rem 1rem;
   display: flex;
