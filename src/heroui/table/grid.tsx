@@ -102,9 +102,9 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
               });
             } : undefined}
           >
-            <Table.Header >
+            <Table.Header>
               {selectable && (
-                <Table.Column id="selection">
+                <Table.Column id="selection" className="tw-table-heading">
                   <SelectionBox label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
                 </Table.Column>
               )}
@@ -113,7 +113,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                 const direction = rank < 0 ? undefined : sorting[rank].desc ? "descending" : "ascending";
                 const content = flexRender(header.column.columnDef.header, header.getContext());
                 return (
-                  <Table.Column key={header.id} id={`data:${header.id}`} isRowHeader={index === 0} ref={rank === 0 && direction ? (element) => {
+                  <Table.Column key={header.id} id={`data:${header.id}`} className="tw-table-heading" isRowHeader={index === 0} ref={rank === 0 && direction ? (element) => {
                     // React Aria only emits aria-sort for interactive headers. This header reports, but does not change, sorting.
                     element?.setAttribute("aria-sort", direction);
                     return () => element?.removeAttribute("aria-sort");
@@ -131,7 +131,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                   </Table.Column>
                 );
               })}
-              {hasRowTools && <Table.Column id="actions">{messages.details.actions}</Table.Column>}
+              {hasRowTools && <Table.Column id="actions" className="tw-table-heading">{messages.details.actions}</Table.Column>}
             </Table.Header>
             <Table.Body renderEmptyState={empty ? () => <Recovery state={empty} /> : undefined}>
               {rows.map((row) => (
