@@ -95,6 +95,32 @@ test("one narrow workspace can localize the renderer or switch to native markup"
   await expect(page.getByRole("navigation", { name: "Native table pages" })).toContainText("Page 2 · 48 records");
 });
 
+test("date presets open in the fixture month and apply and clear their own shortcuts", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
+  await page.goto(canvas);
+
+  const pager = page.getByRole("navigation", { name: "Table pages" });
+  const calendar = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Work window", exact: true }).click();
+  await expect(calendar.getByRole("heading", { name: /November 2026/ })).toBeVisible();
+  await calendar.getByRole("button", { name: "November 1–5", exact: true }).press("Enter");
+  await expect(pager).toContainText("1–10 of 14");
+  await expect(page.getByRole("button", { name: /^Work window:/ })).toBeFocused();
+
+  await page.getByRole("button", { name: "Planned day", exact: true }).click();
+  await expect(calendar.getByRole("heading", { name: /November 2026/ })).toBeVisible();
+  await calendar.getByRole("button", { name: "November 3", exact: true }).click();
+  await expect(pager).toContainText("1–3 of 3");
+
+  await page.getByRole("button", { name: /^Planned day:/ }).click();
+  await calendar.getByRole("button", { name: "Clear Planned day", exact: true }).click();
+  await expect(pager).toContainText("1–10 of 14");
+  await page.getByRole("button", { name: /^Work window:/ }).click();
+  await calendar.getByRole("button", { name: "Clear Work window", exact: true }).click();
+  await expect(pager).toContainText("1–10 of 48");
+});
+
 test("the bulk bar leaves toolbar controls accessible and only accepted filter changes clear rows selected", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(canvas);

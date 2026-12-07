@@ -12,6 +12,7 @@ type DateInputProps = {
   onChange: (value: FilterValue | undefined) => void;
   min?: string;
   max?: string;
+  placeholder?: string;
   trigger?: { label: string; summary?: string; showLabel?: boolean };
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
@@ -51,11 +52,12 @@ function SummaryTrigger({ range, label, summary, showLabel }: NonNullable<DateIn
   );
 }
 
-function Editor({ range, value, onChange, min, max, trigger, isOpen, onOpenChange, calendarActions, copy }: DateInputProps & { copy: Messages["date"] }) {
+function Editor({ range, value, onChange, min, max, placeholder, trigger, isOpen, onOpenChange, calendarActions, copy }: DateInputProps & { copy: Messages["date"] }) {
   const start = Array.isArray(value) ? calendarDay(value[0]) : undefined;
   const end = Array.isArray(value) ? calendarDay(value[1]) : undefined;
   const pickerProps = {
     minValue: calendarDay(min), maxValue: calendarDay(max), isOpen, onOpenChange,
+    placeholderValue: calendarDay(placeholder),
     "aria-label": trigger?.label ?? (range ? copy.range : copy.value),
   };
   const summary = trigger && <SummaryTrigger {...trigger} range={range} />;

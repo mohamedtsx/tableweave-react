@@ -8,6 +8,10 @@
 
 **UI worktree integration:** The old standalone pages remain removed. The single workspace shows the new date and timestamp formatters and exposes the new styled controls in the live table. See the [integration checks](docs/evidence/storybook.md#ui-worktree-integration).
 
+**Playground preset repair — verified:** Both date calendars show their configured shortcuts and open in the fixture's month. [Chromium checks](docs/evidence/storybook.md#preset-repair) confirmed that shortcuts apply, combine, and clear independently.
+
+**Tab preset layout — verified:** Item text stays on one line. [A 320px Chromium check](docs/evidence/storybook.md#preset-repair) confirmed local tab-list overflow and keyboard activation in LTR and RTL.
+
 **Locale handoff:** Use **Table language** in Storybook for Arabic/RTL and English fallback. [Slice 6 evidence](docs/evidence/slice-6-locales.md) covers localized editors, retained server state, and clean packed consumers.
 
 **Team-app handoff:** The [feature-local usage structure](docs/usage.md) is documented. A Gamila My bookings pilot awaits a separately provided local checkout and scope approval; no app integration or rollout has been verified. Keep the existing list as rollback and use the pilot checks in the guide.

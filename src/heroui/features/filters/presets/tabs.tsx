@@ -16,7 +16,7 @@ export function TabsPreset<T>({ preset, resultsId, value, setValue }: PresetValu
       <Tabs.ListContainer>
         <Tabs.List aria-label={preset.label}>
           {preset.options.map(({ id, label, count }) => (
-            <Tabs.Tab id={id} key={id} render={(props) => "href" in props
+            <Tabs.Tab className="tw-preset-tab" id={id} key={id} render={(props) => "href" in props
               ? <a {...props} aria-controls={resultsId} />
               : <div {...props} aria-controls={resultsId} />}>
               <Tabs.Indicator />

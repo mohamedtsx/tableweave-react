@@ -14,6 +14,12 @@ Checked the working tree based on `886a510` with Storybook 11.0.3, Node 24.22.0,
 - The Chromium regression in `tests/playground.spec.ts` opened Settings while bulk controls were visible at 390px, toggled both Layout settings by keyboard, and verified focus return and retained row selection. The Updated column showed November 1 and November 2 for consecutive instants on either side of local midnight in New York.
 - In the same journey, rejection of a choice-preset clear kept the menu, choice and row selection. Acceptance dismissed the menu, returned focus to its trigger, and reset row selection and results according to the criteria-change contract.
 
+## Preset repair
+
+- On the working tree based on `2f20019`, `pnpm typecheck`, `pnpm build-storybook`, and all six `pnpm check:renderer --workers=1` Chromium tests passed. At 390px with the browser clock set to January 2027, both neutral date calendars opened in November 2026. The Work window shortcut matched 14 rows; adding Planned day narrowed them to 3. Clearing the presets individually restored 14 and then 48 rows.
+- A separate Chromium check verified the Work tags multi-select: Design and Platform together matched 32 rows, and clearing restored 48. The existing journeys exercised status tabs, search, and the Region select.
+- The tab layout follow-up used the 320px canvas in English and Arabic. Tab labels stayed on one line; overflow was contained to the tab list with no page overflow. Arrow navigation and Enter activation still worked in both directions.
+
 ## Earlier migration (historical)
 
 The catalog's stories, HTTP fixture, and tests are no longer in the working tree.
