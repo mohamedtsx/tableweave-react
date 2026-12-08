@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 — public preview
+
+- Add `formatDate`, `formatDateRange`, and `formatTimestamp` for opt-in cell formatting. Missing data cells display an em dash.
+- Add presentation-only **Settings → Layout** toggles for single-line cells and vertical separators.
+- Keep tab labels on one line, restore calendar shortcuts, and add clear actions to choice preset menus. Keep toolbar controls usable alongside the floating bulk bar.
+- Replace the repository demos with one interactive Storybook workspace, including simulated server paging. The workspace and integration skill are not part of the npm package.
+
+The [preview support limits](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) still apply. Stock HeroUI contrast issues remain open.
+
 ## 0.1.0 — public preview
 
 - One ESM package with a typed, CSS-free controller and opt-in HeroUI renderer and CSS.

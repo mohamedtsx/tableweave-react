@@ -2,7 +2,7 @@
 
 Tableweave is a React and TypeScript toolkit for interactive data tables. Use the styled HeroUI table for a working interface, or use the CSS-free headless controller to render your own. Your app keeps control of its routes, data, authorization, formatting, and theme.
 
-**0.1.0 is a public preview for evaluation and contributions.** The API can change. React 19, HeroUI 3.2.8, Tailwind 4, and Vite/Chromium were exercised; broad SSR and production app support are not established. See the [release notes](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) for known limits.
+**0.1.1 is a public preview for evaluation and contributions.** The API can change. React 19, HeroUI 3.2.8, Tailwind 4, and Vite/Chromium were exercised; broad SSR and production app support are not established. See the [release notes](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.1) for known limits.
 
 - **Organize records:** typed flat columns and custom cells, sorting, visibility and paging.
 - **Find records:** six quick-filter presets and a flat All/Any rule builder, with custom operators and async choices.
@@ -14,10 +14,10 @@ Tableweave is a React and TypeScript toolkit for interactive data tables. Use th
 Install Tableweave from [npm](https://www.npmjs.com/package/tableweave) in a React 19 app:
 
 ```sh
-npm install tableweave
+npm install tableweave@preview
 ```
 
-To install 0.1.0 without the npm registry, use the [GitHub release tarball](https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.0/tableweave-0.1.0.tgz) as the argument to `npm install`.
+To install 0.1.1 without the npm registry, use the [GitHub release tarball](https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.1/tableweave-0.1.1.tgz) as the argument to `npm install`.
 
 ### Styled HeroUI table
 

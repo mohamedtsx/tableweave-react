@@ -1,6 +1,6 @@
 # Delivery queue
 
-**Current handoff — 0.1.0 public preview:** [Tableweave on GitHub](https://github.com/mohamedtsx/tableweave-react) is the new MIT-licensed home. The [verified package](docs/evidence/0.1.0-preview.md) is intended for the [GitHub prerelease](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) and the npm `preview` tag. npm publication requires authenticated access; visual acceptance and the real-app pilot remain open for supported rollout.
+**0.1.1 public preview:** The reviewed `develop` changes are on `main`. [The 0.1.1 candidate](docs/evidence/0.1.1-preview.md) passed package checks and both packed consumer quickstarts. Release on the npm `preview` tag and verify registry integrity. Visual acceptance and the real-app pilot remain open for supported rollout.
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
 
@@ -16,7 +16,7 @@
 
 **Team-app handoff:** The [feature-local usage structure](docs/usage.md) is documented. A Gamila My bookings pilot awaits a separately provided local checkout and scope approval; no app integration or rollout has been verified. Keep the existing list as rollback and use the pilot checks in the guide.
 
-**Consumer agent skill — internal preview implemented:** Copy `tableweave-integrate` using the [usage guide](docs/usage.md#agent-assisted-integration-internal-preview). Its [capability map](.agents/skills/tableweave-integrate/references/capabilities.md) distinguishes published `0.1.0` from `develop`. The skill loaded in two isolated OpenCode consumers, and both [pinned-package fixture integrations](docs/evidence/tableweave-integrate.md) passed type/build and browser checks on the earlier private baseline. A live agent interview and Ask-modal approval/revision journey remain open. No runtime or real Gamila changes, production rollout, or publication.
+**Consumer agent skill — internal preview implemented:** Copy `tableweave-integrate` using the [usage guide](docs/usage.md#agent-assisted-integration-internal-preview). Its [capability map](.agents/skills/tableweave-integrate/references/capabilities.md) distinguishes `0.1.0` and `0.1.1`. The skill loaded in two isolated OpenCode consumers, and both [pinned-package fixture integrations](docs/evidence/tableweave-integrate.md) passed type/build and browser checks on the earlier private baseline. A live agent interview and Ask-modal approval/revision journey remain open. The skill is not included in the npm package.
 
 **Slice 4 follow-up:** The bulk action bar now floats outside the toolbar flow. [Desktop and narrow layout checks](docs/evidence/slice-4.md#floating-bar-follow-up) confirmed that selecting and clearing do not move the toolbar or grid, with or without presets.
 
