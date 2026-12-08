@@ -15,7 +15,7 @@ Record dated review sessions when there is feedback, a decision, or an explicit 
 ## 2026-12-06 — Slice 2 review
 
 - **Keep the public HeroUI Table.** The owner preferred retaining the component over substituting native markup because of a contrast finding. Fix or record contrast separately; retain the no-patch, no-selector-override constraint. See [renderer decision](docs/architecture.md#setup-and-renderer-gate).
-- **Organize by feature.** The owner approved the Gamila-inspired [source layout](docs/architecture.md#source-layout) with short filenames, centralized icons, and colocated styles. Keep a single package and preserve its public imports.
+- **Organize by feature.** The owner approved the feature-based [source layout](docs/architecture.md#source-layout) with short filenames, centralized icons, and colocated styles. Keep a single package and preserve its public imports.
 
 ## Slice 2 handoff
 

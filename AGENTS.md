@@ -17,7 +17,7 @@ Before setup, review the baseline product scope, architecture and package plan, 
 
 Follow the [source layout](docs/architecture.md#source-layout). Put headless behavior in `src/table/`, styled feature code and its CSS in `src/heroui/features/<feature>/`, and reusable UI in `src/heroui/ui/`. Use short kebab-case filenames without redundant prefixes (`settings.tsx`, not `table-settings.tsx`). Add custom glyphs to the shared `Icon`; wire colocated CSS through `src/heroui/styles.css` without importing it from either JavaScript entry.
 
-For consumer examples, follow the [feature-local usage guide](docs/usage.md). Preserve the app's existing routes, data ownership, and feature boundaries; keep table composition and adapters next to the feature. Use the public entries, not private imports or a new library API just to shorten application wiring. Gamila is the reference, not a runtime dependency or authorization to edit its checkout.
+For consumer examples, follow the [feature-local usage guide](docs/usage.md). Preserve the app's existing routes, data ownership, and feature boundaries; keep table composition and adapters next to the feature. Use the public entries, not private imports or a new library API just to shorten application wiring. Examples must stand on their own without knowledge of or access to a specific app.
 
 ## Repository skills
 

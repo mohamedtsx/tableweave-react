@@ -1,6 +1,6 @@
 # Documentation index
 
-Use the smallest relevant set of documents. The structure borrows from Gamila and legacy Tableweave, without their feature-specific process, code, or archive trees.
+Use the smallest relevant set of documents.
 
 | Question | Owner |
 | --- | --- |

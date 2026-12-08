@@ -6,7 +6,7 @@ Based on the [Better Tableweave PRD](https://app.notion.com/p/42e61b5e626481d284
 
 React app teams provide typed rows, stable IDs, column definitions, custom cells, and enabled capabilities. The styled entry is the default route to a usable table; the headless entry works without HeroUI or CSS. Start with synthetic Project Work data, then verify reuse with a second dataset.
 
-Design the styled workflow for feature-based TypeScript React apps like Gamila: the table fits into an existing feature, without taking over routing, data fetching, access, localization, or the theme. Use Tableweave when table capabilities justify it, not to replace a small static table or list. See the [consumer structure](../docs/usage.md).
+Design the styled workflow to fit into an existing TypeScript React feature without taking over routing, data fetching, access, localization, or the theme. Use Tableweave when table capabilities justify it, not to replace a small static table or list. See the [consumer structure](../docs/usage.md).
 
 ## Keep
 
