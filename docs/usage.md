@@ -23,6 +23,40 @@ features/<feature>/
 
 If the table grows, group its files in `table/` within the feature. Keep column-specific sort and filter declarations in `columns.tsx`. Put table-wide options in `table.tsx` until there is enough configuration to warrant `features.ts` (for example, presets and bulk-action policy). Keep domain components and queries with their existing owners. Do not start with a generic app-wide wrapper, a second query store, or an empty config file.
 
+Tableweave displays `—` for [missing data cells](behavior.md#data-cell-display), so cell callbacks can return formatter results directly.
+
+### Format date-only cells
+
+Import `formatDate(value, locale)` or `formatDateRange(start, end, locale)` from `tableweave` to opt in to the compact format used by the date presets. Pass your app's locale and keep the original ISO value in the accessor for sorting and filtering.
+
+```tsx
+import { formatDate, formatDateRange } from "tableweave";
+
+const dueColumn = {
+  id: "due", header: "Due", accessor: (row: Work) => row.due,
+  cell: (row: Work) => formatDate(row.due, locale),
+};
+const windowLabel = formatDateRange(row.start, row.end, locale);
+```
+
+The helpers accept `YYYY-MM-DD` dates and a locale tag such as `en-US`. They use the Gregorian calendar and never shift the day based on the system timezone. Missing or invalid dates and reversed ranges return `undefined`; a same-day range shows one date. Tableweave does not automatically format cells.
+
+### Format timestamp cells
+
+Use `formatTimestamp(value, { locale, timeZone })` for any column that shows an instant. Pass the app's display locale and timezone explicitly. The formatter shows both the date and time; for example, `2026-11-02T05:00:00Z` appears as **Nov 2, 2026, 12:00 AM** in `en-US` and `America/New_York`.
+
+```tsx
+import { formatTimestamp } from "tableweave";
+
+const display = { locale: "en-US", timeZone: "America/New_York" };
+const createdColumn = {
+  id: "created", header: "Created", accessor: (row: Work) => row.createdAt,
+  cell: (row: Work) => formatTimestamp(row.createdAt, display),
+};
+```
+
+The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
+
 ## Add an adapter for server paging
 
 Add a feature-local `table/query.ts` when the app's URL/request shape differs from Tableweave's query and page types. Gamila's [My bookings example](https://app.notion.com/p/42f61b5e626480739243f2b93bb10e87) shows this split without moving the route or the rest of the booking feature:

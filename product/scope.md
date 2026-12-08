@@ -10,7 +10,7 @@ Design the styled workflow for feature-based TypeScript React apps like Gamila: 
 
 ## Keep
 
-- **Table:** one flat header row, typed columns and custom cells, settings for column visibility and rows per page, sorting, pagination, and loading/error/empty/no-results recovery. Required columns cannot be hidden. Hiding a column does not erase sort or filter criteria.
+- **Table:** one flat header row, typed columns and custom cells, settings for column visibility, rows per page, and [table layout](../docs/behavior.md#settings-and-client-pagination), sorting, pagination, and loading/error/empty/no-results recovery. Required columns cannot be hidden. Hiding a column does not erase sort or filter criteria.
 - **Sort:** toolbar-owned; only configured fields can sort. Single sort is the default, and developers can enable multi-sort per table. Addition order determines priority. To change priority, remove and re-add a rule. Headers display direction and secondary priority; they do not trigger sorting.
 - **Presets:** developer-defined tabs, record search, date, date range, select and multi-select. A preset owns all declared target fields even when neutral, hidden, or empty. Preset-owned fields never appear in the builder; overlapping ownership is invalid.
 - **Builder:** searchable field/operator pickers, editable applied rule segments, a flat Match all/any list, independent same-field rules, Duplicate, Remove, configured Negate and builder-only Clear. Retain all 12 editor presentations: text, number, number range, single choice, multi-choice, Boolean, date, date range, relative date, entity, custom, and no input. Support custom operators and app-supplied static and async options.

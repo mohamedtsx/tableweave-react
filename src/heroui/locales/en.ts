@@ -3,7 +3,11 @@ import type { Messages } from "./messages.js";
 export const en: Messages = {
   common: { apply: "Apply", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
   pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
-  settings: { label: "Settings", columns: "Shown columns", limit: "Load limit", back: "Back to Settings", required: (field) => `${field} · Required` },
+  settings: {
+    label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
+    singleLine: "Keep cell text on one line", verticalLines: "Show vertical lines",
+    back: "Back to Settings", required: (field) => `${field} · Required`,
+  },
   sorting: {
     label: "Sort", applied: (n) => `Sort, ${n} applied`, rules: "Sort rules", by: "Sort by", about: "About sorting",
     multiHint: "Sorts apply in the listed order. Remove and re-add a field to change its priority.", singleHint: "Only one field is sorted at a time.", fieldHint: "Choose a field, then its sort direction.",
@@ -18,7 +22,7 @@ export const en: Messages = {
     by: "Filter by", operators: "Filter operators", value: "Filter value", backFields: "Back to fields", backOperators: "Back to operators", search: "Search fields", fields: "Filter fields",
     enterText: "Enter text", number: "Filter number", min: "Minimum", max: "Maximum", decrement: "Decrease value", increment: "Increase value", choose: "Choose value", placeholder: "Choose a value", chooseMany: "Choose values",
     boolean: "Boolean value", true: "True", false: "False", relative: "Relative dates", presets: "Preset filters", clearPreset: (s) => `Clear ${s}`,
-    loadingOptions: "Loading options…", optionsFailed: "Options could not be loaded", searchOptions: "Search options", optionsList: "Options", noOptions: "No matching options", loadMore: "Load more", unavailable: (s) => `${s} · Not in these results`,
+    loadingOptions: "Loading options…", optionsFailed: "Options could not be loaded", searchOptions: "Search options", optionsList: "Options", noOptions: "No matching options", loadMore: "Load more", clearChoiceSelection: "Clear selection", unavailable: (s) => `${s} · Not in these results`,
   },
   date: { range: "Date range", value: "Date value", openRange: "Open date range calendar", open: "Open date calendar", chooseRange: "Choose date range", choose: "Choose date", previous: "Previous month", next: "Next month" },
   selection: { all: "Select all rows", page: "Select all rows on this page", row: (s) => `Select ${s}`, bulk: "Bulk selection", clear: "Clear selection", selected: (_, badge) => [badge, " selected"] },

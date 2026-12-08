@@ -1,6 +1,6 @@
 import { Button, CloseButton, Popover } from "@heroui/react";
 import type { ComponentProps, ReactNode, Ref } from "react";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 import { Icon } from "../icons/icon.js";
 
 interface ValueEditorPopoverProps {
@@ -13,10 +13,11 @@ interface ValueEditorPopoverProps {
   onOpenChange?: (isOpen: boolean) => void;
   back?: { label: string; onPress: () => void; ref?: Ref<HTMLButtonElement> };
   apply?: { onPress: () => void; isDisabled?: boolean };
+  footer?: ReactNode;
 }
 
 export function ValueEditorPopover({
-  title, headingExtra, trigger, children, placement = "bottom end", isOpen, onOpenChange, back, apply,
+  title, headingExtra, trigger, children, placement = "bottom end", isOpen, onOpenChange, back, apply, footer,
 }: ValueEditorPopoverProps) {
   const { messages: { common } } = useMessages();
   return (
@@ -39,9 +40,9 @@ export function ValueEditorPopover({
             </CloseButton>
           </header>
           <div className="tw-value-editor-body">{children}</div>
-          {apply && (
+          {(apply || footer) && (
             <footer className="tw-value-editor-footer">
-              <Button size="sm" fullWidth onPress={apply.onPress} isDisabled={apply.isDisabled}>{common.apply}</Button>
+              {apply ? <Button size="sm" fullWidth onPress={apply.onPress} isDisabled={apply.isDisabled}>{common.apply}</Button> : footer}
             </footer>
           )}
         </Popover.Dialog>

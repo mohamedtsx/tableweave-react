@@ -1,0 +1,32 @@
+# Storybook playground checks
+
+## Unified workspace
+
+Checked the working tree based on `886a510` with Storybook 11.0.3, Node 24.22.0, pnpm 10.13.1, and synthetic Project Work data.
+
+- `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm check:package`, and `pnpm build-storybook` passed. The static index lists only `playground--workspace`. Chromium opened it from the manager at a subdirectory URL and verified hold-page and reset without a backend.
+- The local manager initially went blank because the running dev server still referenced removed addon bundles. Restarting Storybook on port 6006 fixed the original workspace URL. The Review browser rendered the live table and `1–10 of 48`, with no failed requests after reload.
+- `pnpm check:renderer --workers=1`: **4 passed** in Chromium. Covered controlled rejection and acceptance, sorting with selection, preset ownership changes and editor seeding, held server rows and pager facts through a failed update, scope loss and restore, reset, and switching renderers at 390px. A separate 390px check confirmed Arabic and French fallback preserve the current search, displayed page and selection without document overflow.
+- An axe scan of the default canvas still reported [stock HeroUI contrast issues](slice-3-filters.md#stock-heroui-follow-up) in tabs and table headers. No renderer or theme changes were made. This is not visual acceptance or cross-browser or real-HTTP evidence.
+
+## UI worktree integration
+
+- The Chromium regression in `tests/playground.spec.ts` opened Settings while bulk controls were visible at 390px, toggled both Layout settings by keyboard, and verified focus return and retained row selection. The Updated column showed November 1 and November 2 for consecutive instants on either side of local midnight in New York.
+- In the same journey, rejection of a choice-preset clear kept the menu, choice and row selection. Acceptance dismissed the menu, returned focus to its trigger, and reset row selection and results according to the criteria-change contract.
+
+## Preset repair
+
+- On the working tree based on `2f20019`, `pnpm typecheck`, `pnpm build-storybook`, and all six `pnpm check:renderer --workers=1` Chromium tests passed. At 390px with the browser clock set to January 2027, both neutral date calendars opened in November 2026. The Work window shortcut matched 14 rows; adding Planned day narrowed them to 3. Clearing the presets individually restored 14 and then 48 rows.
+- A separate Chromium check verified the Work tags multi-select: Design and Platform together matched 32 rows, and clearing restored 48. The existing journeys exercised status tabs, search, and the Region select.
+- The tab layout follow-up used the 320px canvas in English and Arabic. Tab labels stayed on one line; overflow was contained to the tab list with no page overflow. Arrow navigation and Enter activation still worked in both directions.
+
+## Earlier migration (historical)
+
+The catalog's stories, HTTP fixture, and tests are no longer in the working tree.
+
+Checked the migration working tree based on `886a510` with Storybook 11.0.3, Vite 8.4.1, Node 24.22.0 and pnpm 10.13.1. All demo records were synthetic.
+
+- Frozen install, TypeScript, package build and `publint` passed. The tarball excludes the catalog and its build output. Separate consumers installed the same tarball and passed type and import smoke checks: the headless one without styled peers, and the styled one with the documented peers and pnpm's default resolution of HeroUI's own peers. Turning off peer installation for the styled consumer explicitly left those upstream peers unresolved.
+- The static Storybook built and served from a subdirectory. Chromium followed the overview into the manager's Project Work canvas, found Controls and viewport tools, toggled a headless column, recovered from the initial error story, and showed the RTL story at 390px without document overflow. The static server story paged, searched, revoked access, opened an empty dataset, and restored work without sending an API request.
+- The development canvas received HTTP 200 from `/api/project-work` and rendered `1–10 of 57` in Chromium. Earlier runs against a cold or concurrently rebuilt dev server hit canvas startup timeouts. Generated build and test output is now ignored by the dev watcher.
+- `PLAYWRIGHT_BASE_URL=http://127.0.0.1:6006 pnpm exec playwright test --workers=1`: six passed in Chromium, including both locale journeys, the inventory drawer, and all three real-HTTP server journeys. The preset and Project Work journeys reached their final axe checks and reproduced the two pre-existing stock HeroUI contrast failures.

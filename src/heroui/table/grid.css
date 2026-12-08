@@ -5,43 +5,75 @@
   color: var(--foreground);
 }
 
+.tw-table-heading {
+  border-radius: 0;
+  white-space: nowrap;
+}
+
+.tw-table-content[data-single-line] > tbody > tr > .tw-table-data-cell {
+  white-space: nowrap;
+}
+
+.tw-table-content[data-vertical-lines] > :is(thead, tbody) > tr > :is(th, td):not(:last-child) {
+  border-inline-end: 1px solid var(--separator);
+}
+
+/* Full-height borders replace HeroUI's short header dividers. */
+.tw-table-content[data-vertical-lines] > thead > tr > .tw-table-heading::after {
+  content: none;
+}
+
+.tw-table-scroll {
+  --tw-table-body-min-height: 12rem;
+  min-block-size: calc(var(--tw-table-header-height, 3rem) + var(--tw-table-body-min-height));
+}
+
+.tw-table-body-state {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tw-table-body-min-height);
+}
+
 .tw-table-tools {
+  position: relative;
   padding: 0.75rem 1rem;
   display: flex;
   flex-wrap: wrap;
-  justify-content: end;
   align-items: center;
   gap: 0.5rem;
 }
 
-.tw-toolbar-start {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  margin-inline-end: auto;
+.tw-table-tools[data-selectable] {
+  min-block-size: 4rem;
 }
 
-.tw-toolbar-start[data-selectable] {
-  min-inline-size: min(12rem, 100%);
+.tw-toolbar-spacer {
+  flex: 0 0 min(12rem, 100%);
   min-block-size: 2.5rem;
 }
 
 .tw-toolbar-overlay {
   position: absolute;
   z-index: 1;
-  inset-block-start: -0.25rem;
-  inset-inline-start: 0;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 1rem;
   inline-size: max-content;
-  max-inline-size: 100%;
+  max-inline-size: min(calc(100% - 2rem), var(--tw-toolbar-overlay-limit, 100%));
+  translate: 0 var(--tw-toolbar-overlay-shift, 0px);
 }
 
+.tw-toolbar-controls,
 .tw-toolbar-group,
 .tw-row-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.tw-toolbar-controls {
+  flex: 0 0 auto;
+  justify-content: end;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
 }

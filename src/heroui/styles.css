@@ -5,6 +5,7 @@
 @import "./features/sorting/sort.css";
 @import "./features/recovery/recovery.css";
 @import "./features/filters/filters.css";
+@import "./features/filters/presets/presets.css";
 @import "./features/selection/selection.css";
 @import "./features/details/details.css";
 @import "./ui/searchable-picker/picker.css";

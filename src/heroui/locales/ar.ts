@@ -7,7 +7,11 @@ const isolate = (value: string) => `\u2068${value}\u2069`;
 export const ar: Messages = {
   common: { apply: "تطبيق", close: (title) => `إغلاق ${isolate(title)}`, clearSearch: "مسح البحث", noMatches: "لا توجد حقول مطابقة", noFields: "لا توجد حقول متاحة", remove: "إزالة", retry: "إعادة المحاولة" },
   pagination: { label: "صفحات الجدول", previous: "الصفحة السابقة", next: "الصفحة التالية", page: (n) => `الصفحة ${n}`, range: (first, last, total) => `${first === 0 ? "0" : isolate(`${first}–${last}`)} من ${total}`, empty: "لا توجد نتائج (0)" },
-  settings: { label: "الإعدادات", columns: "الأعمدة الظاهرة", limit: "عدد الصفوف في الصفحة", back: "العودة إلى الإعدادات", required: (field) => `${isolate(field)} · مطلوب` },
+  settings: {
+    label: "الإعدادات", columns: "الأعمدة الظاهرة", limit: "عدد الصفوف في الصفحة", layout: "التخطيط",
+    singleLine: "عرض نص الخلايا في سطر واحد", verticalLines: "إظهار الخطوط العمودية",
+    back: "العودة إلى الإعدادات", required: (field) => `${isolate(field)} · مطلوب`,
+  },
   sorting: {
     label: "الترتيب", applied: (n) => `الترتيب، عدد القواعد المطبّقة: ${n}`, rules: "قواعد الترتيب", by: "الترتيب حسب", about: "حول الترتيب",
     multiHint: "تُطبّق قواعد الترتيب بحسب ترتيبها في القائمة. أزل الحقل وأعد إضافته لتغيير أولويته.", singleHint: "يمكن الترتيب حسب حقل واحد فقط في كل مرة.", fieldHint: "اختر حقلًا ثم حدّد اتجاه الترتيب.",
@@ -22,7 +26,7 @@ export const ar: Messages = {
     by: "التصفية حسب", operators: "شروط التصفية", value: "قيمة التصفية", backFields: "العودة إلى الحقول", backOperators: "العودة إلى الشروط", search: "البحث في الحقول", fields: "حقول التصفية",
     enterText: "أدخل نصًا", number: "الرقم المطلوب للتصفية", min: "الحد الأدنى", max: "الحد الأقصى", decrement: "تقليل القيمة", increment: "زيادة القيمة", choose: "اختيار قيمة", placeholder: "اختر قيمة", chooseMany: "اختر القيم",
     boolean: "القيمة المنطقية", true: "صحيح", false: "خطأ", relative: "تواريخ نسبية", presets: "عوامل تصفية مسبقة", clearPreset: (s) => `مسح ${isolate(s)}`,
-    loadingOptions: "جارٍ تحميل الخيارات…", optionsFailed: "تعذّر تحميل الخيارات", searchOptions: "البحث في الخيارات", optionsList: "الخيارات", noOptions: "لا توجد خيارات مطابقة", loadMore: "تحميل المزيد", unavailable: (s) => `${isolate(s)} · غير موجود في هذه النتائج`,
+    loadingOptions: "جارٍ تحميل الخيارات…", optionsFailed: "تعذّر تحميل الخيارات", searchOptions: "البحث في الخيارات", optionsList: "الخيارات", noOptions: "لا توجد خيارات مطابقة", loadMore: "تحميل المزيد", clearChoiceSelection: "إلغاء التحديد", unavailable: (s) => `${isolate(s)} · غير موجود في هذه النتائج`,
   },
   date: { range: "نطاق التاريخ", value: "التاريخ", openRange: "فتح تقويم نطاق التاريخ", open: "فتح التقويم", chooseRange: "اختر نطاقًا زمنيًا", choose: "اختر تاريخًا", previous: "الشهر السابق", next: "الشهر التالي" },
   selection: { all: "تحديد كل الصفوف", page: "تحديد كل صفوف هذه الصفحة", row: (s) => `تحديد ${isolate(s)}`, bulk: "تحديد عدة صفوف", clear: "إلغاء التحديد", selected: (count, badge) => [badge, ` ${rows[plurals.select(count)]}`] },

@@ -1,6 +1,6 @@
 import { Checkbox, CheckboxGroup, Label } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
-import { useMessages } from "../../locales/use-messages.js";
+import { useMessages } from "@/locales/use-messages.js";
 
 export function ShownColumns<T>({ table, visible }: { table: Table<T>; visible: string[] }) {
   const { messages: { settings } } = useMessages();
@@ -22,7 +22,7 @@ export function ShownColumns<T>({ table, visible }: { table: Table<T>; visible: 
         return (
           <Checkbox key={column.id} value={column.id} variant="secondary" isDisabled={!column.getCanHide()}>
             <Checkbox.Content className="tw-settings-option">
-              <Checkbox.Control className="tw-settings-control"><Checkbox.Indicator /></Checkbox.Control>
+              <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
               <Label>{column.getCanHide() ? <bdi>{label}</bdi> : settings.required(label)}</Label>
             </Checkbox.Content>
           </Checkbox>

@@ -14,30 +14,12 @@
 
 .tw-settings-entry,
 .tw-settings-option {
-  --tw-settings-hover: color-mix(in oklab, var(--muted) 12%, transparent);
   width: 100%;
-  border-radius: var(--radius-xl);
-}
-
-.tw-settings-entry {
-  --button-bg-hover: var(--tw-settings-hover);
 }
 
 .tw-settings-option {
   min-block-size: 2rem;
   padding-inline: 0.5rem;
-}
-
-@media (hover: hover) {
-  .tw-settings-option[data-hovered="true"] {
-    background-color: var(--tw-settings-hover);
-  }
-
-  .tw-settings-option[data-hovered="true"]:not([data-selected="true"]) .tw-settings-control {
-    --checkbox-control-bg: var(--surface);
-    --radio-control-bg: var(--surface);
-    --radio-control-bg-hover: var(--surface);
-  }
 }
 
 .tw-settings-entry-content,

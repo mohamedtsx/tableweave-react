@@ -11,9 +11,13 @@
     "noEmit": true,
     "types": ["node", "vite/client"],
     "paths": {
+      "@/table": ["./src/index.js"],
+      "@/table/*": ["./src/table/*"],
+      "@/locales/*": ["./src/heroui/locales/*"],
+      "@/ui/*": ["./src/heroui/ui/*"],
       "tableweave": ["./src/index.ts"],
       "tableweave/heroui": ["./src/heroui/index.ts"]
     }
   },
-  "include": ["src", "playground", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "stories", ".storybook", "tests", "playwright.config.ts"]
 }
