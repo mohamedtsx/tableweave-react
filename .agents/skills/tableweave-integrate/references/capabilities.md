@@ -1,6 +1,11 @@
 # Tableweave capability map
 
-Internal preview baseline: private `tableweave@0.0.0`, runtime as reviewed at `870592d`. The preview version alone does not identify a build; inspect the app's pinned artifact and its declarations. Refresh this map against the package manifest, public index and declarations, hook, filters, renderer, and verified behavior whenever the supported artifact changes. Never import private source to fill a gap.
+Published baseline: npm `tableweave@0.1.0`. The skill itself is still in internal preview. Inspect the app's resolved package, lockfile, and public declarations before offering features: a repo build or local tarball can have the same version number as the npm package and different capabilities. Refresh this map when the published baseline changes. Never import private source to fill a gap.
+
+## Version-specific capabilities
+
+- **Date cell formatters:** `formatDate`, `formatDateRange`, and `formatTimestamp` exist on `develop`, not in the published `0.1.0` package. Use them only when the installed root entry exports them. Otherwise reuse the app's formatters. Keep date-only values distinct from timestamps and preserve the raw accessor for sorting and filtering.
+- **Settings → Layout:** The cell no-wrap and vertical separator toggles exist on `develop`, not in published `0.1.0`. Verify the installed styled renderer before offering them. When available, these are presentation settings, not query options or headless props.
 
 ## Model and styled renderer
 
