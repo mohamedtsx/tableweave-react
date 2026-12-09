@@ -6,6 +6,13 @@
 .tw-preset-tab { white-space: nowrap; }
 .tw-record-search { max-inline-size: 14rem; }
 .tw-record-search-input { min-inline-size: 0; }
+.tw-search-pending {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-end: 0.5rem;
+}
 
 .tw-choice-preset-field,
 .tw-date-preset-field {

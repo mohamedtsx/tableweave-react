@@ -12,3 +12,33 @@
   align-items: center;
   gap: 0.5rem;
 }
+
+.tw-recovery[data-tone] {
+  margin: 0 1rem 0.75rem;
+  justify-content: space-between;
+  padding: 0.625rem 0.75rem;
+  border-inline-start: 0.25rem solid var(--tw-recovery-tone);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--tw-recovery-tone) 12%, transparent);
+}
+
+.tw-recovery[data-tone="warning"] { --tw-recovery-tone: var(--warning); }
+.tw-recovery[data-tone="danger"] { --tw-recovery-tone: var(--danger); }
+.tw-recovery[data-tone] > button { margin-inline-start: auto; }
+
+.tw-refresh-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 1rem;
+  block-size: 1rem;
+}
+
+.tw-refresh-description {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

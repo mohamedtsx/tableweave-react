@@ -56,14 +56,15 @@
 .lab-preview { min-width: 0; background: #fff; border-radius: 0.75rem; }
 .lab-inspector summary { padding: 0.82rem 1rem; }
 .lab-inspector summary span { margin-inline-start: 0.55rem; color: var(--lab-muted); font-size: 0.76rem; font-weight: 450; }
-.lab-inspector-body, .lab-scope { padding: 0.85rem 1rem; border-block-start: 1px solid var(--lab-border); }
+.lab-inspector-body { padding: 0.85rem 1rem; border-block-start: 1px solid var(--lab-border); }
+.lab-scope { display: grid; justify-items: center; gap: 1rem; padding: 2rem 1rem; text-align: center; }
 .lab-inspector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-block-start: 0.85rem; }
 .lab-inspector h3 { margin-block-end: 0.35rem; font-weight: 680; }
 .lab-inspector h3 small { color: var(--lab-blue); margin-inline-start: 0.25rem; }
 .lab-inspector pre { padding: 0.65rem; max-height: 18rem; overflow: auto; border: 1px solid var(--lab-border); border-radius: 0.45rem; background: #f6f8fc; font-size: 0.75rem; }
 .lab-record { display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 0.85rem; padding-block: 0.75rem; }
 .lab-record dt { font-weight: 650; }
-.lab-notice, .lab-scope p { padding-block: 0.3rem; }
+.lab-notice { padding-block: 0.3rem; }
 .lab-native { display: grid; gap: 0.7rem; padding: 0.8rem; }
 .lab-native-scroll { overflow-x: auto; }
 .lab-native table { border-collapse: collapse; width: 100%; }

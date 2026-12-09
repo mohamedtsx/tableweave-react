@@ -1,7 +1,7 @@
 import { Button, I18nProvider } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
-import type { Table } from "@tanstack/react-table";
-import { useLayoutEffect, useMemo, useState } from "react";
+import type { Row, Table } from "@tanstack/react-table";
+import { useLayoutEffect, useState } from "react";
 import { getTableweaveBuilder, getTableweavePage, useTableweave } from "tableweave";
 import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tableweave";
 import { DataTable } from "tableweave/heroui";
@@ -13,7 +13,8 @@ import type { RecordRow } from "./data.js";
 import { EditorControl } from "./editors.js";
 
 type Options = Pick<TableweaveOptions<RecordRow>, "columns" | "selectable" | "presets" | "multiSort" | "dates">;
-export type Proposal = { query: TableweaveQuery; accepted: boolean };
+type Pending = Extract<TableRecovery, { kind: "refreshing" }>["pending"];
+export type Proposal = { query: TableweaveQuery; accepted: boolean; pending?: "body" | Pending };
 interface Props {
   config: Config; options: Options; rows: RecordRow[]; query: TableweaveQuery; proposal?: Proposal;
   onQuery: (query: TableweaveQuery) => void; correctPage: (pageIndex: number) => void; restore: () => void;
@@ -24,6 +25,13 @@ export const selectionFor = (value: Config["selection"]) => value === "eligible"
 
 const retains = (state: Config["recovery"]) => state === "refreshing" || state === "refresh-error" || state === "obsolete" || state === "obsolete-error";
 const hidesRows = (state?: TableRecovery) => Boolean(state && state.kind !== "refreshing" && state.kind !== "refresh-error");
+const responseDelay = 5_000;
+
+function fixturePage(matching: Row<RecordRow>[], pageIndex: number, pageSize: number): TableweavePage<RecordRow> {
+  const index = Math.min(pageIndex, Math.max(0, Math.ceil(matching.length / pageSize) - 1));
+  return { rows: matching.slice(index * pageSize, (index + 1) * pageSize).map(({ original }) => original),
+    rowCount: matching.length, pagination: { pageIndex: index, pageSize } };
+}
 
 export function ClientTable(props: Props) {
   const { config, options, rows, query, onQuery, correctPage } = props;
@@ -37,33 +45,49 @@ export function ClientTable(props: Props) {
 }
 
 export function ServerTable(props: Props) {
-  const { options, rows, query, config, onQuery, correctPage } = props;
+  const { options, rows, query, config, onQuery, correctPage, proposal, restore } = props;
   const source = useTableweave({ ...options, selectable: false, rows, query });
   const matching = source.getRowModel().rows;
   const { pageSize, pageIndex } = query.pagination;
-  const index = Math.min(pageIndex, Math.max(0, Math.ceil(matching.length / pageSize) - 1));
-  const candidate = useMemo<TableweavePage<RecordRow>>(() => ({
-    rows: matching.slice(index * pageSize, (index + 1) * pageSize).map(({ original }) => original),
-    rowCount: matching.length, pagination: { pageIndex: index, pageSize },
-  }), [matching, index, pageSize]);
-  const [lastDisplayed, setLastDisplayed] = useState(candidate);
+  const criteria = JSON.stringify({ sorting: query.sorting, presets: query.presets,
+    builder: { join: query.builder.join, rules: query.builder.rules.map(({ id: _id, ...rule }) => rule) } });
+  const [attempt, setAttempt] = useState(0);
+  // Manual hold can start with a seeded prior response; normal requests never do.
+  const [response, setResponse] = useState(() => retains(config.recovery)
+    ? { sourceRows: rows, criteria, attempt: 0, page: fixturePage(matching, pageIndex, pageSize) } : undefined);
+  const current = response?.sourceRows === rows && response.criteria === criteria
+    && response.page.pagination.pageIndex === pageIndex && response.page.pagination.pageSize === pageSize;
+  const ready = current && response.attempt === attempt;
   useLayoutEffect(() => {
-    if (config.recovery !== "ready") return;
-    setLastDisplayed(candidate);
-    if (pageIndex !== index) correctPage(index);
-  }, [candidate, config.recovery, pageIndex, index, correctPage]);
+    if (config.recovery !== "ready" || ready) return;
+    const timer = window.setTimeout(() => {
+      const page = fixturePage(matching, pageIndex, pageSize);
+      setResponse({ sourceRows: rows, criteria, attempt, page });
+      if (page.pagination.pageIndex !== pageIndex) correctPage(page.pagination.pageIndex);
+    }, responseDelay);
+    return () => window.clearTimeout(timer);
+  }, [config.recovery, ready, matching, rows, criteria, attempt, pageIndex, pageSize, correctPage]);
 
-  const page = config.recovery === "ready" ? candidate : retains(config.recovery) ? lastDisplayed : undefined;
+  const pending = config.recovery === "ready" && !current && proposal?.accepted && proposal.query === query ? proposal.pending : undefined;
+  const recovery = config.recovery === "ready" && !ready
+    ? (!response || pending === "body" ? "loading" : current ? "refreshing" : "obsolete")
+    : retains(config.recovery) && !response ? (config.recovery.endsWith("-error") ? "error" : "loading") : config.recovery;
+  const page = recovery === "ready" || retains(recovery) ? response?.page : undefined;
   const table = useTableweave({ ...options, query, onQueryChange: onQuery, server: { page } });
-  const state = page && page.rowCount === 0 && config.recovery === "ready" ? (rows.length ? "no-results" : "empty") : undefined;
-  return <Preview {...props} table={table} automaticallyObsolete={Boolean(page && page !== candidate)} empty={state} />;
+  const empty = page?.rowCount === 0 && recovery === "ready" ? (rows.length ? "no-results" : "empty") : undefined;
+  return <Preview {...props} table={table} recoveryState={recovery} pending={pending === "body" ? undefined : pending}
+    automaticallyObsolete={!current} empty={empty} restore={() => {
+      if (recovery === "error") setResponse(undefined);
+      setAttempt((value) => value + 1);
+      restore();
+    }} />;
 }
 
-function recoveryFor(state: Config["recovery"], obsolete: boolean, restore: () => void): TableRecovery | undefined {
+function recoveryFor(state: Config["recovery"], obsolete: boolean, restore: () => void, pending?: Pending): TableRecovery | undefined {
   switch (state) {
     case "loading": return { kind: "loading" };
     case "error": return { kind: "error", action: { label: "Retry", onPress: restore } };
-    case "refreshing": case "obsolete": return { kind: "refreshing", obsolete: obsolete || state === "obsolete" };
+    case "refreshing": case "obsolete": return { kind: "refreshing", obsolete: obsolete || state === "obsolete", pending };
     case "refresh-error": case "obsolete-error": return { kind: "refresh-error", obsolete: obsolete || state === "obsolete-error", action: { label: "Retry update", onPress: restore } };
   }
 }
@@ -95,8 +119,8 @@ function NativeTable({ table, recovery, showVisibility }: { table: Table<RecordR
   </div>;
 }
 
-function Preview({ table, config, query, proposal, restore, changeRow, restoreRows, automaticallyObsolete = false, empty }: Props & {
-  table: Table<RecordRow>; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
+function Preview({ table, config, query, proposal, restore, changeRow, restoreRows, recoveryState = config.recovery, pending, automaticallyObsolete = false, empty }: Props & {
+  table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: Pending; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
 }) {
   const [notice, setNotice] = useState("");
   useLayoutEffect(() => {
@@ -110,7 +134,7 @@ function Preview({ table, config, query, proposal, restore, changeRow, restoreRo
     })));
   }, [table, config.selection]);
 
-  const recovery = recoveryFor(config.recovery, automaticallyObsolete, restore) ?? (empty ? { kind: empty } : undefined);
+  const recovery = recoveryFor(recoveryState, automaticallyObsolete, restore, pending) ?? (empty ? { kind: empty } : undefined);
   const blocked = hidesRows(recovery);
   const page = getTableweavePage(table);
   const displayed = blocked && (recovery?.kind === "loading" || recovery?.kind === "error") ? undefined : page;

@@ -6,21 +6,31 @@ type Action = { label: string; onPress: () => void };
 export type TableRecovery =
   | { kind: "loading" }
   | { kind: "error" | "empty" | "no-results"; action?: Action }
-  | { kind: "refreshing"; obsolete?: boolean }
+  | { kind: "refreshing"; obsolete?: boolean; pending?: "query" | { presetId: string } }
   | { kind: "refresh-error"; obsolete?: boolean; action?: Action };
 
 export function Recovery({ state }: { state: TableRecovery }) {
   const { messages } = useMessages();
-  const pending = state.kind === "loading" || state.kind === "refreshing";
   const failed = state.kind === "error" || state.kind === "refresh-error";
   const action = "action" in state ? state.action : undefined;
+  const tone = state.kind === "refresh-error" ? (state.obsolete ? "danger" : "warning") : undefined;
   return (
-    <div className="tw-recovery">
+    <div className="tw-recovery" data-tone={tone}>
       <div className="tw-recovery-message" role={failed ? "alert" : "status"}>
-        {pending && <Spinner size="sm" aria-hidden="true" />}
+        {state.kind === "loading" && <Spinner size="sm" aria-hidden="true" />}
         <span>{messages.recovery[state.kind]}</span>
       </div>
-      {action && <Button size="sm" variant="secondary" onPress={action.onPress}>{action.label}</Button>}
+      {action && <Button size="sm" variant={tone === "danger" ? "danger-soft" : "secondary"} onPress={action.onPress}>{action.label}</Button>}
     </div>
   );
+}
+
+export function RefreshIndicator({ active, local }: { active: boolean; local: boolean }) {
+  const { messages } = useMessages();
+  return <div className="tw-refresh-slot" role="status">
+    {active && <>
+      {!local && <Spinner size="sm" aria-hidden="true" />}
+      <span className="tw-refresh-description">{messages.recovery.refreshing}</span>
+    </>}
+  </div>;
 }

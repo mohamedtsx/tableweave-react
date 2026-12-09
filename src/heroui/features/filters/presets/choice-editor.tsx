@@ -1,4 +1,4 @@
-import { Button, Select, selectVariants } from "@heroui/react";
+import { Button, Select, Spinner, selectVariants } from "@heroui/react";
 import { useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { useMessages } from "@/locales/use-messages.js";
@@ -12,7 +12,7 @@ export type ChoicePresetProps = PresetValueProps & { label: string; choices: Cho
 
 const triggerStyles = selectVariants({ variant: "secondary" });
 
-export function ChoiceEditor({ label, choices, showLabel, multiple, value, setValue }: ChoicePresetProps & { multiple?: boolean }) {
+export function ChoiceEditor({ label, choices, showLabel, multiple, value, setValue, pending }: ChoicePresetProps & { multiple?: boolean }) {
   const { messages: { filters } } = useMessages();
   const [open, setOpen] = useState(false);
   const labels = useRef(new Map<string, string>()).current;
@@ -34,7 +34,8 @@ export function ChoiceEditor({ label, choices, showLabel, multiple, value, setVa
             </span>
             {remaining > 0 && <bdi className="tw-choice-preset-count" dir="ltr" aria-hidden="true">+{remaining}</bdi>}
           </span>
-          <Select.Indicator className={triggerStyles.indicator()} data-open={open || undefined} aria-hidden="true" />
+          {pending ? <Spinner size="sm" className={triggerStyles.indicator()} aria-hidden="true" />
+            : <Select.Indicator className={triggerStyles.indicator()} data-open={open || undefined} aria-hidden="true" />}
         </AriaButton>
       </div>}>
       <ChoicePicker source={choices} labels={labels} selected={selected} showSingleSelection={!multiple} onMultipleChange={multiple ? setValue : undefined}

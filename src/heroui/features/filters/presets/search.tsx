@@ -1,10 +1,10 @@
-import { SearchField } from "@heroui/react";
+import { SearchField, Spinner } from "@heroui/react";
 import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { useMessages } from "@/locales/use-messages.js";
 import type { PresetValueProps } from "./types.js";
 
-export function SearchPreset({ label, value, delay, setValue }: PresetValueProps & { label: string; delay: number }) {
+export function SearchPreset({ label, value, delay, setValue, pending }: PresetValueProps & { label: string; delay: number }) {
   const { messages: { common } } = useMessages();
   const accepted = typeof value === "string" ? value : "";
   const [draft, setDraft] = useState(accepted);
@@ -24,7 +24,8 @@ export function SearchPreset({ label, value, delay, setValue }: PresetValueProps
       <SearchField.Group>
         <SearchField.SearchIcon />
         <SearchField.Input className="tw-record-search-input" placeholder={`${label}…`} />
-        <SearchField.ClearButton aria-label={common.clearSearch} />
+        {pending ? <span className="tw-search-pending"><Spinner size="sm" aria-hidden="true" /></span>
+          : <SearchField.ClearButton aria-label={common.clearSearch} />}
       </SearchField.Group>
     </SearchField>
   );

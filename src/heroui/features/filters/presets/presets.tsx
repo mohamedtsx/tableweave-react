@@ -1,6 +1,7 @@
 import { useMessages } from "@/locales/use-messages.js";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import type { TableweavePreset } from "@/table/filters/types.js";
+import { RefreshIndicator } from "../../recovery/recovery.js";
 import { DatePreset } from "./date.js";
 import { DateRangePreset } from "./date-range.js";
 import { MultiSelectPreset } from "./multi-select.js";
@@ -11,19 +12,24 @@ import type { PresetValueProps } from "./types.js";
 
 type SummaryCounts = Record<"select" | "multi-select" | "date" | "date-range", number>;
 
-export function Presets<T>({ builder, resultsId }: { builder: TableweaveBuilder<T>; resultsId: string }) {
+export function Presets<T>({ builder, resultsId, refreshing, pendingPreset }: {
+  builder?: TableweaveBuilder<T>; resultsId: string; refreshing: boolean; pendingPreset?: string;
+}) {
   const { messages: { filters } } = useMessages();
+  const presets = builder?.presets ?? [];
+  const local = presets.find(({ id, kind }) => id === pendingPreset && kind !== "tabs");
   const summaryCounts: SummaryCounts = { select: 0, "multi-select": 0, date: 0, "date-range": 0 };
-  for (const { kind } of builder.presets) {
+  for (const { kind } of presets) {
     if (kind !== "search" && kind !== "tabs") summaryCounts[kind]++;
   }
-  return <div className="tw-presets" role="group" aria-label={filters.presets}>
-    {builder.presets.map((preset) => (
-      <div key={preset.id} data-tw-preset>
-        <Preset preset={preset} resultsId={resultsId} summaryCounts={summaryCounts} value={Object.hasOwn(builder.values, preset.id) ? builder.values[preset.id] : undefined}
-          setValue={(value) => builder.setPreset(preset.id, value)} />
+  return <div className="tw-presets" role={presets.length ? "group" : undefined} aria-label={presets.length ? filters.presets : undefined}>
+    {builder?.presets.map((preset) => (
+      <div key={preset.id} data-tw-preset data-pending={preset === local || undefined}>
+        <Preset preset={preset} resultsId={resultsId} summaryCounts={summaryCounts} pending={preset === local}
+          value={Object.hasOwn(builder.values, preset.id) ? builder.values[preset.id] : undefined} setValue={(value) => builder.setPreset(preset.id, value)} />
       </div>
     ))}
+    <RefreshIndicator active={refreshing} local={!!local} />
   </div>;
 }
 

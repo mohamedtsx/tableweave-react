@@ -1,4 +1,4 @@
-import { Calendar, DateField, DatePicker, DateRangePicker, RangeCalendar } from "@heroui/react";
+import { Calendar, DateField, DatePicker, DateRangePicker, RangeCalendar, Spinner } from "@heroui/react";
 import type { ReactNode } from "react";
 import { I18nProvider } from "react-aria-components";
 import { calendarDay } from "@/table/filters/dates.js";
@@ -13,7 +13,7 @@ type DateInputProps = {
   min?: string;
   max?: string;
   placeholder?: string;
-  trigger?: { label: string; summary?: string; showLabel?: boolean };
+  trigger?: { label: string; summary?: string; showLabel?: boolean; pending?: boolean };
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   calendarActions?: ReactNode;
@@ -36,7 +36,7 @@ export function DateInput(props: DateInputProps) {
   return <I18nProvider locale={inputLocale}><Editor {...props} copy={date} /></I18nProvider>;
 }
 
-function SummaryTrigger({ range, label, summary, showLabel }: NonNullable<DateInputProps["trigger"]> & { range: boolean }) {
+function SummaryTrigger({ range, label, summary, showLabel, pending }: NonNullable<DateInputProps["trigger"]> & { range: boolean }) {
   const { Trigger, TriggerIndicator } = range ? DateRangePicker : DatePicker;
   return (
     <DateField.Group variant="secondary" className="tw-date-preset-field">
@@ -46,7 +46,7 @@ function SummaryTrigger({ range, label, summary, showLabel }: NonNullable<DateIn
           {summary && showLabel && <><bdi>{label}</bdi>{": "}</>}
           <bdi>{summary ?? label}</bdi>
         </span>
-        <TriggerIndicator />
+        {pending ? <Spinner size="sm" aria-hidden="true" /> : <TriggerIndicator />}
       </Trigger>
     </DateField.Group>
   );

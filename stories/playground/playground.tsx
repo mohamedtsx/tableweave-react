@@ -57,15 +57,19 @@ export function Playground() {
     setConfig(next);
   }
 
-  function reset() {
-    setConfig(defaults); setQuery(freshQuery()); setRows(records.full); setProposal(undefined); setEpoch((value) => value + 1);
+  function reset(mode: Config["mode"]) {
+    const next = { ...defaults, mode };
+    setConfig(next); setQuery(freshQuery(next)); setRows(records[next.dataset]); setProposal(undefined); setEpoch((value) => value + 1);
   }
 
   const restore = () => update({ recovery: "ready" });
   const correctPage = useCallback((pageIndex: number) => setQuery((before) => ({ ...before, pagination: { ...before.pagination, pageIndex } })), []);
   function onQuery(next: TableweaveQuery) {
     const accepted = config.policy !== "reject";
-    setProposal({ query: next, accepted });
+    const changedPreset = activePresets.find(({ id }) => JSON.stringify(query.presets[id]) !== JSON.stringify(next.presets[id]));
+    const pending = changedPreset?.kind === "tabs" ? "body" : changedPreset ? { presetId: changedPreset.id }
+      : JSON.stringify(query.builder) !== JSON.stringify(next.builder) || JSON.stringify(query.sorting) !== JSON.stringify(next.sorting) ? "query" : undefined;
+    setProposal({ query: next, accepted, pending });
     if (accepted) setQuery(next);
   }
   function changeRow(id: string, action: "replace" | "remove") {
@@ -88,16 +92,17 @@ export function Playground() {
     <header className="lab-header">
       <div><p className="lab-eyebrow">Tableweave / Storybook</p><h1>Tableweave Playground</h1>
         <p>Configure one live table, combine features, and inspect what the app accepts.</p></div>
-      <Button size="sm" variant="secondary" onPress={reset}>Reset playground</Button>
+      <Button size="sm" variant="secondary" onPress={() => reset(defaults.mode)}>Reset playground</Button>
     </header>
     <div className="lab-layout">
       <Controls config={config} update={update} clearQuery={clearQuery} restore={restore} jumpToNoMatches={noMatches} />
       <div className="lab-workbench">
         <section className="lab-stage" aria-label="Preview controls">
           <div className="lab-stage-title"><h2>Project work</h2><span>{config.mode === "server" ? "Server simulation" : "Client data"}</span></div>
-          <p>{config.mode === "server" ? "A browser-only provider supplies one page at a time. Hold a response, then change the query to compare requested and displayed results."
+          <p>{config.mode === "server" ? "Each simulated request takes five seconds. Try search, a preset, a tab, Filters, Sort, or the pager to compare loading states."
             : "Interact with the table itself to open editors and overlays. The controls change its configuration without switching stories."}</p>
           <div className="lab-inline" role="group" aria-label="Quick scenarios">
+            <Button size="sm" variant="secondary" onPress={() => reset("server")}>Server example</Button>
             <Button size="sm" variant="secondary" onPress={() => update({ sort: "multi" })}>Enable multi-sort</Button>
             <Button size="sm" variant="secondary" onPress={noMatches}>No matches</Button>
             <Button size="sm" variant="secondary" onPress={() => update({ dataset: "empty", recovery: "ready" })}>Empty dataset</Button>

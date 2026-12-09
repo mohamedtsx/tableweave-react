@@ -10,7 +10,7 @@ import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
 import { Presets } from "../features/filters/presets/presets.js";
 import { Pagination } from "../features/pagination/pagination.js";
-import { Recovery } from "../features/recovery/recovery.js";
+import { Recovery, RefreshIndicator } from "../features/recovery/recovery.js";
 import type { TableRecovery } from "../features/recovery/recovery.js";
 import { Bulk } from "../features/selection/bulk.js";
 import type { BulkSelection } from "../features/selection/bulk.js";
@@ -57,7 +57,10 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     return () => observer.disconnect();
   }, []);
   const page = getTableweavePage(table);
-  const recovery = status ?? (page === undefined ? { kind: "loading" } as const : undefined);
+  const recovery: TableRecovery | undefined = page === undefined
+    ? status?.kind === "refresh-error" ? { kind: "error", action: status.action }
+      : !status || status.kind === "refreshing" ? { kind: "loading" } : status
+    : status;
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
   const blocked = Boolean(recovery && !retained);
   const rows = blocked ? [] : table.getRowModel().rows;
@@ -74,6 +77,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
+  const hasPresets = Boolean(builder?.presets.length);
   const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
   const empty: TableRecovery | undefined = retained ? undefined : recovery ?? (table.getRowCount() === 0
     ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined);
@@ -83,19 +87,27 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     if (Object.hasOwn(loaded, id)) return loaded[id].original;
   }, busy, frame);
   const hasRowTools = Boolean(details || rowActions);
-  const toolbar = (filter?: ReactNode) => <Toolbar
-    presets={builder && builder.presets.length > 0 ? <Presets builder={builder} resultsId={resultsId} /> : undefined}
-    selectable={selectable}
-    bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
-      onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
-    query={filter || sortable ? <>{filter}{sortable && <Sort table={table} />}</> : undefined}
-    settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
-    actions={toolbarActions} />;
+  const pending = recovery?.kind === "refreshing" ? recovery.pending : undefined;
+  const toolbar = (filter?: ReactNode) => {
+    const hasQuery = Boolean(filter || sortable);
+    const queryBusy = busy && pending === "query" && hasQuery;
+    return <Toolbar
+      presets={hasPresets ? <Presets builder={builder} resultsId={resultsId} refreshing={busy && !queryBusy}
+        pendingPreset={typeof pending === "object" ? pending.presetId : undefined} /> : undefined}
+      refresh={!hasPresets && (busy || selectable || hasQuery || showSettings || toolbarActions)
+        ? <RefreshIndicator active={busy && !queryBusy} local={false} /> : undefined}
+      selectable={selectable}
+      bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
+        onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
+      query={hasQuery ? <><RefreshIndicator active={queryBusy} local={false} />{filter}{sortable && <Sort table={table} />}</> : undefined}
+      settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
+      actions={toolbarActions} />;
+  };
 
   return (
     <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
       {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
-      {retained && <Recovery state={retained} />}
+      {retained?.kind === "refresh-error" && <Recovery state={retained} />}
       <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
         aria-label={hasTabs ? label : undefined}>
         <Table.ScrollContainer className="tw-table-scroll">

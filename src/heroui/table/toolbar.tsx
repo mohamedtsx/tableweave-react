@@ -25,8 +25,9 @@ function fitOverlay(toolbar: HTMLElement, bar: HTMLElement, first: HTMLElement, 
   bar.style.setProperty("--tw-toolbar-overlay-shift", `${shift}px`);
 }
 
-export function Toolbar({ presets, selectable, bulk, query, settings, actions }: {
+export function Toolbar({ presets, refresh, selectable, bulk, query, settings, actions }: {
   presets?: ReactNode;
+  refresh?: ReactNode;
   selectable: boolean;
   bulk?: (restoreFocus: () => void) => ReactNode;
   query?: ReactNode;
@@ -77,9 +78,10 @@ export function Toolbar({ presets, selectable, bulk, query, settings, actions }:
     return () => { observer.disconnect(); for (const slot of slots) slot.inert = false; };
   });
 
-  if (!presets && !selectable && !query && !settings && !actions) return null;
+  if (!presets && !refresh && !selectable && !query && !settings && !actions) return null;
   return <div className="tw-table-tools" data-selectable={selectable || undefined} ref={toolbar}>
     {presets ?? (selectable && <div className="tw-toolbar-spacer" aria-hidden="true" />)}
+    {refresh}
     {bulk && <div className="tw-toolbar-overlay" ref={overlay}>{bulk(() => {
       restore.current = overlay.current?.contains(document.activeElement) ?? false;
     })}</div>}

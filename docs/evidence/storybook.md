@@ -1,5 +1,15 @@
 # Storybook playground checks
 
+## Populated server example
+
+- `pnpm typecheck` and the focused Chromium server journey passed. The journey starts with a zero-match search and an empty fixture, opens **Server example**, verifies the first record and `1–10 of 48`, then exercises paging, held results, retry, and scope restore.
+- A separate Chromium check through the local Storybook manager confirmed that **Data mode** preserves an empty scenario, **Server example** restores records after either **Empty dataset** or **No matches**, and **Reset playground** returns to populated client mode.
+
+## Server request lifecycle
+
+- `pnpm typecheck` and the focused Chromium server journey passed. With a controlled browser clock, the journey verified initial loading without rows or pager, retained rows and range during pagination, cancellation of a superseded search, and manual hold, retry, and scope restore.
+- A one-off Chromium check through the local Storybook manager verified that entering server mode and changing the page size use delayed requests, and that scope loss cancels a pending filter request. These are browser-simulated responses, not HTTP evidence.
+
 ## Unified workspace
 
 Checked the working tree based on `886a510` with Storybook 11.0.3, Node 24.22.0, pnpm 10.13.1, and synthetic Project Work data.

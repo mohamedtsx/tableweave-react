@@ -8,7 +8,7 @@ import type { DatePresetDefinition, PresetValueProps } from "./types.js";
 
 export type DatePresetProps = PresetValueProps & { preset: DatePresetDefinition; showLabel: boolean };
 
-export function DateEditor({ preset, range = false, showLabel, value, setValue }: DatePresetProps & { range?: boolean }) {
+export function DateEditor({ preset, range = false, showLabel, value, setValue, pending }: DatePresetProps & { range?: boolean }) {
   const { inputLocale, messages: { filters } } = useMessages();
   const [open, setOpen] = useState(false);
   const summary = typeof value === "string" ? formatDate(value, inputLocale)
@@ -20,7 +20,7 @@ export function DateEditor({ preset, range = false, showLabel, value, setValue }
   }) ?? [];
   const first = shortcuts[0]?.value;
   return (
-    <DateInput range={range} trigger={{ label: preset.label, summary, showLabel }}
+    <DateInput range={range} trigger={{ label: preset.label, summary, showLabel, pending }}
       placeholder={typeof first === "string" ? first : first?.[0]}
       value={value} min={preset.min} max={preset.max} isOpen={open} onOpenChange={setOpen}
       onChange={(next) => {
