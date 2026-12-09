@@ -1,5 +1,10 @@
 # Storybook playground checks
 
+## GitHub Pages publication
+
+- Rebuilt source revision `7b025de`, passed all seven Chromium journeys on the local subpath build, and reviewed the static files for source maps, symlinks, and targeted private-content matches before publishing.
+- Published only the static artifact and license notices from `gh-pages` commit `1d40fa2` ([successful GitHub Pages run](https://github.com/mohamedtsx/tableweave-react/actions/runs/48374445015)). Chromium opened the [public URL](https://mohamedtsx.github.io/tableweave-react/), loaded the 48-record workspace, and followed the guide’s Retained results link without asset failures. No changes to `main`, `develop`, or npm.
+
 ## Controls headings
 
 - On the working tree based on `4308837`, `pnpm build-storybook` passed. Chromium confirmed that the four 18px, weight-800, dark navy titles fit at 960px and that Enter and Space collapsed and reopened the first group without losing focus. After the capitalization follow-up, a rebuild and a reload of the static manager under `/tableweave/` confirmed sentence case on all four titles and unchanged size and weight. No separate test was added.

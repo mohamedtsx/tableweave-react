@@ -4,7 +4,7 @@
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
 
-**Public Storybook preparation — implemented and verified:** The [table-first workspace](docs/architecture.md#storybook-playground) uses native Controls and a Start here guide with shareable scenarios. [Static subpath checks](docs/evidence/storybook.md#public-storybook-preparation) passed for manager and canvas behavior, narrow RTL, and representative contrast. Stock package styling is unchanged; the static build is ready for host approval, not deployed.
+**Public Storybook — deploy from develop after merge:** The [live playground](https://mohamedtsx.github.io/tableweave-react/) was first published from `gh-pages` ([evidence](docs/evidence/storybook.md#github-pages-publication)). The approved follow-up adds a [manual deploy from `develop`](docs/verification.md#publish-the-storybook-from-develop); the Pages source changes after the PR merges. No package release or real server integration.
 
 **Storybook defaults follow-up — verified:** Work tags and Work window are off by default, and the toolbar uses a primary Restore button. [Focused Chromium checks](docs/evidence/storybook.md#playground-defaults) passed. Playground only; no library or release change.
 

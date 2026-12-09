@@ -14,6 +14,10 @@ This is an acceptance plan, not a test report. See [Slice 1 evidence](evidence/s
 
 Before marking a slice verified, record commands/scenarios that actually ran, the version or revision tested, outcomes and gaps, and links to meaningful evidence. Keep receipts short. Before publication, validate installed quickstarts, a second dataset, package name/license and the release gates in [v1 scope](../product/scope.md). Publication always needs separate approval.
 
+## Publish the Storybook from develop
+
+After approval and merge, dispatch the **CI** workflow on `develop` (`gh workflow run ci.yml --ref develop`). The manual run publishes its verified `storybook-static/` artifact to GitHub Pages. PRs, ordinary pushes, and dispatches from other branches cannot publish. Confirm the deployment succeeded and open the public workspace and a guide scenario. This does not publish an npm package or GitHub release.
+
 ## 0.1.0 public preview
 
 The owner approved a separate MIT-licensed preview for trial and contributions. It is not the supported release in the v1 scope. Disclose open desktop visual differences, the unverified real-app pilot, and the preview API support limits. Do not claim exact visual parity, production readiness, or compatibility beyond tested versions.
