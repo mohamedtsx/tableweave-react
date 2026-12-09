@@ -6,7 +6,7 @@
 
 **Public Storybook — deploy from develop after merge:** The [live playground](https://mohamedtsx.github.io/tableweave-react/) was first published from `gh-pages` ([evidence](docs/evidence/storybook.md#github-pages-publication)). The approved follow-up adds a [manual deploy from `develop`](docs/verification.md#publish-the-storybook-from-develop); the Pages source changes after the PR merges. No package release or real server integration.
 
-**README quickstart — verified:** The [README](README.md) leads with the live playground and a short `tableweave-integrate` walkthrough. Checked the live story links, local links and anchors, and that the code examples moved unchanged to the [manual quickstart](docs/quickstart.md). No package or deployment change.
+**Package README — ready for review:** The [README](README.md#start-with-the-integration-skill) leads with `tableweave-integrate`: install the runtime, copy the skill, and describe a workflow in OpenCode. The live playground helps visitors choose features; the manual quickstart covers both renderers. No publication performed.
 
 **Storybook defaults follow-up — verified:** Work tags and Work window are off by default, and the toolbar uses a primary Restore button. [Focused Chromium checks](docs/evidence/storybook.md#playground-defaults) passed. Playground only; no library or release change.
 
