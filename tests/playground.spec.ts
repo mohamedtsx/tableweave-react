@@ -222,27 +222,32 @@ test("the standalone narrow canvas opens table-first in RTL, fallback, or native
 });
 
 test("date presets open in the fixture month and apply and clear their own shortcuts", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
-  await page.goto(canvas);
+  await page.goto(manager);
+  const view = preview(page);
+  const workWindow = page.getByRole("checkbox", { name: "Work window", exact: true });
+  await expect(workWindow).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Work tags", exact: true })).not.toBeChecked();
+  await workWindow.check();
+  await page.setViewportSize({ width: 390, height: 844 });
 
-  const pager = page.getByRole("navigation", { name: "Table pages" });
-  const calendar = page.getByRole("dialog");
-  await page.getByRole("button", { name: "Work window", exact: true }).click();
+  const pager = view.getByRole("navigation", { name: "Table pages" });
+  const calendar = view.getByRole("dialog");
+  await view.getByRole("button", { name: "Work window", exact: true }).click();
   await expect(calendar.getByRole("heading", { name: /November 2026/ })).toBeVisible();
   await calendar.getByRole("button", { name: "November 1–5", exact: true }).press("Enter");
   await expect(pager).toContainText("1–10 of 14");
-  await expect(page.getByRole("button", { name: /^Work window:/ })).toBeFocused();
+  await expect(view.getByRole("button", { name: /^Work window:/ })).toBeFocused();
 
-  await page.getByRole("button", { name: "Planned day", exact: true }).click();
+  await view.getByRole("button", { name: "Planned day", exact: true }).click();
   await expect(calendar.getByRole("heading", { name: /November 2026/ })).toBeVisible();
   await calendar.getByRole("button", { name: "November 3", exact: true }).click();
   await expect(pager).toContainText("1–3 of 3");
 
-  await page.getByRole("button", { name: /^Planned day:/ }).click();
+  await view.getByRole("button", { name: /^Planned day:/ }).click();
   await calendar.getByRole("button", { name: "Clear Planned day", exact: true }).click();
   await expect(pager).toContainText("1–10 of 14");
-  await page.getByRole("button", { name: /^Work window:/ }).click();
+  await view.getByRole("button", { name: /^Work window:/ }).click();
   await calendar.getByRole("button", { name: "Clear Work window", exact: true }).click();
   await expect(pager).toContainText("1–10 of 48");
 });

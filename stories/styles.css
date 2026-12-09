@@ -6,6 +6,7 @@
 
 /* The demo is a consumer of HeroUI's light theme. Keep portaled controls on the same tokens. */
 :root {
+  --accent: #1746bb;
   --muted: oklch(43% 0.02 260);
   --field-placeholder: var(--muted);
 }
@@ -14,7 +15,7 @@
   --lab-border: #dce3ed;
   --lab-text: #182539;
   --lab-muted: #475975;
-  --lab-blue: #1746bb;
+  --lab-blue: var(--accent);
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);

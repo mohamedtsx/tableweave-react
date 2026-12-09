@@ -15,7 +15,7 @@ export type Config = {
 
 export const defaults: Config = {
   mode: "client", dataset: "full", renderer: "styled", locale: "en",
-  presets: presets.map(({ id }) => id), filters: true, sort: "single", pagination: true,
+  presets: ["status", "search", "region", "planned"], filters: true, sort: "single", pagination: true,
   settings: true, customCells: true, selection: "eligible", details: true, toolbarActions: true, rowActions: true, bulkActions: true,
   policy: "accept", startingSearch: "none", recovery: "ready", directory: "normal",
 };

@@ -6,6 +6,10 @@
 
 **Public Storybook preparation — implemented and verified:** The [table-first workspace](docs/architecture.md#storybook-playground) uses native Controls and a Start here guide with shareable scenarios. [Static subpath checks](docs/evidence/storybook.md#public-storybook-preparation) passed for manager and canvas behavior, narrow RTL, and representative contrast. Stock package styling is unchanged; the static build is ready for host approval, not deployed.
 
+**Storybook defaults follow-up — verified:** Work tags and Work window are off by default, and the toolbar uses a primary Restore button. [Focused Chromium checks](docs/evidence/storybook.md#playground-defaults) passed. Playground only; no library or release change.
+
+**Storybook Controls headings — verified:** All four titles are large, bold, dark navy, and in sentence case. See the [focused manager checks](docs/evidence/storybook.md#controls-headings).
+
 **Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
 
 **Populated server example — verified:** The Playground shortcut opens server simulation with the first ten of 48 sample records, even after an empty or zero-match scenario. The mode switch and empty-state demos are unchanged. See the [focused Chromium checks](docs/evidence/storybook.md#populated-server-example). Playground only; no runtime or release change.

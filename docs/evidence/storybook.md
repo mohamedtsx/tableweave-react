@@ -1,5 +1,13 @@
 # Storybook playground checks
 
+## Controls headings
+
+- On the working tree based on `4308837`, `pnpm build-storybook` passed. Chromium confirmed that the four 18px, weight-800, dark navy titles fit at 960px and that Enter and Space collapsed and reopened the first group without losing focus. After the capitalization follow-up, a rebuild and a reload of the static manager under `/tableweave/` confirmed sentence case on all four titles and unchanged size and weight. No separate test was added.
+
+## Playground defaults
+
+- On the working tree based on `4308837`, `pnpm build-storybook` and both focused Chromium journeys passed. Work tags and Work window started unchecked in Controls; enabling Work window preserved its shortcuts and their independent clearing at 390px. The new primary Restore button initially failed contrast with the stock HeroUI accent; the narrow canvas axe check passed after darkening the Storybook-only accent token.
+
 ## Public Storybook preparation
 
 Checked the working tree based on `1c939aa` with Storybook 11.0.3, Node 24.22.0, pnpm 10.13.1, Chromium, and the synthetic Project Work fixture.

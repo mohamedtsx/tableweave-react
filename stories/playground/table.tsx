@@ -147,7 +147,7 @@ function Preview({ table, config, query, proposal, restore, changeRow, restoreRo
       <I18nProvider locale={config.locale}>
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
           : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery} showSettings={config.settings}
-            toolbarActions={config.toolbarActions ? <Button size="sm" variant="secondary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore records</Button> : undefined}
+            toolbarActions={config.toolbarActions ? <Button size="sm" variant="primary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
             rowActions={config.rowActions ? ({ row, busy }) => <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Replace ${row.id}`}
               onPress={() => changeRow(row.id, "replace")}>Replace</Button> : undefined}
             bulkActions={config.bulkActions ? ({ ids, rows: loaded, busy, clear }) => <>
