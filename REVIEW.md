@@ -2,6 +2,11 @@
 
 Record dated review sessions when there is feedback, a decision, or an explicit acceptance. For each note, identify the affected state, the disposition, and a link to the owning contract. This is not the task ledger or evidence that implementation passed review.
 
+## 2026-12-09 — Consumer integration feedback
+
+- In the [consumer's admin table trial](https://app.notion.com/p/43061b5e626480a3be09e156d8c5b607), installation and type-checking reportedly worked and the proposed tree was clear. The developer rated the output 4/10. The maintainer clarified that he had already explored the [Storybook playground](docs/architecture.md#storybook-playground) and expected to be offered those capabilities, not to have to know what to ask for. The [interview picker](.agents/skills/tableweave-integrate/references/interview.md#make-optional-features-visible) uses the playground and reviewed feature tree as an inventory, then offers choices that fit the consumer app and installed version. Keep multi-select for independent choices, the included/deferred/unavailable summary, and exact-tree approval.
+- The proposed tree added test files and the developer flagged verification time. Prefer [focused checks without new test files](.agents/skills/tableweave-integrate/references/integration.md#choose-focused-evidence) over imposing a test folder; follow the consumer's conventions when a regression test is required or chosen.
+
 ## 2026-12-08 — Storybook review
 
 - The owner rejected migrating the old examples into a catalog. Remove those stories and use one [playground workspace](docs/architecture.md#storybook-playground) where features and states can be combined around one live table.
