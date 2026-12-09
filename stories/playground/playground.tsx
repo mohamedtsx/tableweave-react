@@ -1,9 +1,8 @@
 import { Button } from "@heroui/react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TableweaveQuery } from "tableweave";
-import { compatibleQuery, defaults, freshQuery } from "./config.js";
+import { compatibleQuery, defaults, effectiveConfig, freshQuery, startingQuery } from "./config.js";
 import type { Config } from "./config.js";
-import { Controls } from "./controls.js";
 import { makeColumns, makeDirectory, presets, records, timeZone } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { ClientTable, selectionFor, ServerTable } from "./table.js";
@@ -11,11 +10,12 @@ import type { Proposal } from "./table.js";
 
 const dates = { timeZone, now: () => new Date("2026-11-09T17:00:00Z") };
 
-export function Playground() {
-  const [config, setConfig] = useState(defaults);
-  const [query, setQuery] = useState(() => freshQuery());
+export function Playground({ args, restore, resetArgs }: { args: Config; restore: () => void; resetArgs: () => void }) {
+  const config = effectiveConfig(args);
+  const [previousArgs, setPreviousArgs] = useState(args);
+  const [query, setQuery] = useState(() => startingQuery(config));
   const [proposal, setProposal] = useState<Proposal>();
-  const [rows, setRows] = useState(records.full);
+  const [rows, setRows] = useState(() => records[config.dataset]);
   const [epoch, setEpoch] = useState(0);
   const directoryMode = useRef(config.directory);
   useLayoutEffect(() => { directoryMode.current = config.directory; }, [config.directory]);
@@ -33,36 +33,35 @@ export function Playground() {
     return () => { if (dir === null) html.removeAttribute("dir"); else html.dir = dir; };
   }, [config.locale]);
 
-  function update(patch: Partial<Config>) {
-    const next = { ...config, ...patch };
-    if (next.mode === "server") {
-      if (next.policy === "local") next.policy = "accept";
-      next.pagination = true;
-    }
-    const localConfigChanged = next.policy === "local" && (config.filters !== next.filters || config.sort !== next.sort
-      || config.pagination !== next.pagination || config.presets !== next.presets || config.dataset !== next.dataset);
-    if (next.dataset !== config.dataset || next.recovery === "denied" || config.recovery === "denied") {
-      setRows(records[next.dataset]);
-    }
-    if (next.mode !== config.mode || next.policy !== config.policy && (next.policy === "local" || config.policy === "local")
-      || next.recovery === "denied" || config.recovery === "denied" || localConfigChanged) {
-      setEpoch((value) => value + 1);
-    }
-    if (next.recovery === "denied" || localConfigChanged || next.policy === "local" && next.policy !== config.policy) {
-      setQuery(freshQuery(next));
+  // Apply args before a child controller sees the new configuration with the old query.
+  if (args !== previousArgs) {
+    setPreviousArgs(args);
+    const before = effectiveConfig(previousArgs);
+    const presetsChanged = before.presets.length !== config.presets.length || config.presets.some((id) => !before.presets.includes(id));
+    const scopeChanged = before.recovery !== config.recovery && (before.recovery === "denied" || config.recovery === "denied");
+    const localChanged = (before.policy === "local") !== (config.policy === "local");
+    const queryFeaturesChanged = before.filters !== config.filters || before.sort !== config.sort || before.pagination !== config.pagination || presetsChanged;
+    const datasetChanged = before.dataset !== config.dataset;
+    const seedChanged = before.startingSearch !== config.startingSearch;
+    const resetLocal = config.policy === "local" && (localChanged || queryFeaturesChanged || datasetChanged);
+    if (datasetChanged || scopeChanged) setRows(records[config.dataset]);
+    if (before.mode !== config.mode || localChanged || scopeChanged || resetLocal || seedChanged) setEpoch((value) => value + 1);
+    if (config.recovery === "denied" || resetLocal || seedChanged) {
+      setQuery(seedChanged && config.recovery !== "denied" ? startingQuery(config) : freshQuery(config));
       setProposal(undefined);
-    } else {
-      setQuery((before) => compatibleQuery(before, next));
+    } else if (queryFeaturesChanged) {
+      setQuery((previous) => compatibleQuery(previous, config));
     }
-    setConfig(next);
   }
 
-  function reset(mode: Config["mode"]) {
-    const next = { ...defaults, mode };
-    setConfig(next); setQuery(freshQuery(next)); setRows(records[next.dataset]); setProposal(undefined); setEpoch((value) => value + 1);
+  function reset() {
+    resetArgs();
+    setQuery(freshQuery());
+    setRows(records[defaults.dataset]);
+    setProposal(undefined);
+    setEpoch((value) => value + 1);
   }
 
-  const restore = () => update({ recovery: "ready" });
   const correctPage = useCallback((pageIndex: number) => setQuery((before) => ({ ...before, pagination: { ...before.pagination, pageIndex } })), []);
   function onQuery(next: TableweaveQuery) {
     const accepted = config.policy !== "reject";
@@ -76,45 +75,16 @@ export function Playground() {
     setRows((before) => action === "remove" ? before.filter((row) => row.id !== id) : before.map((row): RecordRow => row.id === id
       ? { ...row, name: row.name.endsWith(" (updated)") ? row.name.slice(0, -10) : `${row.name} (updated)` } : row));
   }
-  function clearQuery() {
-    setQuery(freshQuery(config)); setProposal(undefined);
-    if (config.policy === "local") setEpoch((value) => value + 1);
-  }
-  function noMatches() {
-    update({ policy: "accept", recovery: "ready", dataset: rows.length ? config.dataset : "full",
-      presets: config.presets.includes("search") ? config.presets : [...config.presets, "search"] });
-    const base = freshQuery(config);
-    setQuery({ ...base, presets: { ...base.presets, search: "unmatched-work-item" } });
-  }
-
   const View = config.mode === "server" ? ServerTable : ClientTable;
-  return <main className="lab" lang="en" dir="ltr">
-    <header className="lab-header">
-      <div><p className="lab-eyebrow">Tableweave / Storybook</p><h1>Tableweave Playground</h1>
-        <p>Configure one live table, combine features, and inspect what the app accepts.</p></div>
-      <Button size="sm" variant="secondary" onPress={() => reset(defaults.mode)}>Reset playground</Button>
-    </header>
-    <div className="lab-layout">
-      <Controls config={config} update={update} clearQuery={clearQuery} restore={restore} jumpToNoMatches={noMatches} />
-      <div className="lab-workbench">
-        <section className="lab-stage" aria-label="Preview controls">
-          <div className="lab-stage-title"><h2>Project work</h2><span>{config.mode === "server" ? "Server simulation" : "Client data"}</span></div>
-          <p>{config.mode === "server" ? "Each simulated request takes five seconds. Try search, a preset, a tab, Filters, Sort, or the pager to compare loading states."
-            : "Interact with the table itself to open editors and overlays. The controls change its configuration without switching stories."}</p>
-          <div className="lab-inline" role="group" aria-label="Quick scenarios">
-            <Button size="sm" variant="secondary" onPress={() => reset("server")}>Server example</Button>
-            <Button size="sm" variant="secondary" onPress={() => update({ sort: "multi" })}>Enable multi-sort</Button>
-            <Button size="sm" variant="secondary" onPress={noMatches}>No matches</Button>
-            <Button size="sm" variant="secondary" onPress={() => update({ dataset: "empty", recovery: "ready" })}>Empty dataset</Button>
-            <Button size="sm" variant="secondary" onPress={() => update({ mode: "server", recovery: "obsolete" })}>Hold a server page</Button>
-          </div>
-        </section>
-        {config.recovery === "denied" ? <section className="lab-scope"><p role="alert">Project work access ended. No rows or page facts are retained.</p>
-          <Button size="sm" variant="secondary" onPress={restore}>Restore table access</Button></section>
-          : <View key={epoch} config={config} options={{ columns, selectable: selectionFor(config.selection), presets: activePresets, multiSort: config.sort === "multi", dates }}
-            rows={rows} query={query} proposal={proposal} onQuery={onQuery} correctPage={correctPage} restore={restore}
-            changeRow={changeRow} restoreRows={() => setRows(records[config.dataset])} />}
-      </div>
-    </div>
+  return <main className="lab" aria-label="Tableweave playground" lang="en" dir="ltr">
+    {config.recovery === "denied" ? <section className="lab-scope"><p role="alert">Project work access ended. No rows or page facts are retained.</p>
+      <Button size="sm" variant="secondary" onPress={restore}>Restore table access</Button></section>
+      : <View key={epoch} config={config} options={{ columns, selectable: selectionFor(config.selection), presets: activePresets, multiSort: config.sort === "multi", dates }}
+        rows={rows} query={query} proposal={proposal} onQuery={onQuery} correctPage={correctPage} restore={restore}
+        changeRow={changeRow} restoreRows={() => setRows(records[config.dataset])} />}
+    <footer className="lab-footer">
+      {config.mode === "server" && <p>Browser simulation · Responses take five seconds.</p>}
+      <Button size="sm" variant="secondary" onPress={reset}>Reset playground</Button>
+    </footer>
   </main>;
 }

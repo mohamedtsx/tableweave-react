@@ -1,0 +1,12 @@
+<style>
+  /* Only style the visible group labels, not Storybook's overlay buttons or control cells. */
+  #storybook-panel-root [role="tabpanel"][id$="-tabpanel-addon-controls"]
+    tr:is([title^="Hide "], [title^="Show "]) > td:first-child > span {
+    color: #182539;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    text-transform: none;
+  }
+</style>

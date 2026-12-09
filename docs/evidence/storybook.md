@@ -1,5 +1,26 @@
 # Storybook playground checks
 
+## GitHub Pages publication
+
+- Rebuilt source revision `7b025de`, passed all seven Chromium journeys on the local subpath build, and reviewed the static files for source maps, symlinks, and targeted private-content matches before publishing.
+- Published only the static artifact and license notices from `gh-pages` commit `1d40fa2` ([successful GitHub Pages run](https://github.com/mohamedtsx/tableweave-react/actions/runs/48374445015)). Chromium opened the [public URL](https://mohamedtsx.github.io/tableweave-react/), loaded the 48-record workspace, and followed the guide’s Retained results link without asset failures. No changes to `main`, `develop`, or npm.
+
+## Controls headings
+
+- On the working tree based on `4308837`, `pnpm build-storybook` passed. Chromium confirmed that the four 18px, weight-800, dark navy titles fit at 960px and that Enter and Space collapsed and reopened the first group without losing focus. After the capitalization follow-up, a rebuild and a reload of the static manager under `/tableweave/` confirmed sentence case on all four titles and unchanged size and weight. No separate test was added.
+
+## Playground defaults
+
+- On the working tree based on `4308837`, `pnpm build-storybook` and both focused Chromium journeys passed. Work tags and Work window started unchecked in Controls; enabling Work window preserved its shortcuts and their independent clearing at 390px. The new primary Restore button initially failed contrast with the stock HeroUI accent; the narrow canvas axe check passed after darkening the Storybook-only accent token.
+
+## Public Storybook preparation
+
+Checked the working tree based on `1c939aa` with Storybook 11.0.3, Node 24.22.0, pnpm 10.13.1, Chromium, and the synthetic Project Work fixture.
+
+- `pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm check:package`, and `pnpm build-storybook` passed. The static index contains one workspace and one guide. A targeted output inspection found no source maps or matches for the checked local paths, internal Notion references, or legacy repo name. A fresh tarball excluded stories, Storybook config and build output, and tests.
+- `pnpm check:renderer --workers=1`: **7 passed** against the static build under `/tableweave/`. Covered the manager guide and retained-page link after reload, default reset, preset ownership, renderer switching with retained selection, narrow RTL keyboard focus, date presets, and simulated request handling. One-off Chromium checks verified the other three guide links and located the first table row at 421px in the 390×844 manager viewport.
+- Scoped axe checks found no violations on the default desktop canvas or 390px fallback canvas. The contrast fix uses Storybook-only HeroUI theme tokens. It is not a full audit, stock package contrast fix, other-browser check, real backend test, or approval to publish.
+
 ## Populated server example
 
 - `pnpm typecheck` and the focused Chromium server journey passed. The journey starts with a zero-match search and an empty fixture, opens **Server example**, verifies the first record and `1–10 of 48`, then exercises paging, held results, retry, and scope restore.

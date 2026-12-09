@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as Playground from './playground.stories';
+
+<Meta of={Playground} name="Start here" />
+
+# Explore Tableweave
+
+Use <a href="./?path=/story/playground--workspace" target="_top">the live workspace</a> to try a React data table on 48 synthetic work records. Search for **design**, pick a status tab, or open **Filters**. No setup or account is needed.
+
+## Try a starting state
+
+| Open in the workspace | What to try |
+| --- | --- |
+| <a href="./?path=/story/playground--workspace&args=mode:server" target="_top">Server paging</a> | Wait five seconds for the first page. Click **Next page** and notice that the old rows and page range stay together until the next response arrives. |
+| <a href="./?path=/story/playground--workspace&args=dataset:empty" target="_top">Empty dataset</a> | See what the table shows when the app has no records. |
+| <a href="./?path=/story/playground--workspace&args=startingSearch:no-matches" target="_top">No matches</a> | Clear the search to see that the underlying dataset is still there. |
+| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:obsolete" target="_top">Retained results</a> | Inspect a previous page while newer results are pending. Row actions and paging are disabled. |
+
+Server mode simulates app-owned pages in the browser. It does not send API requests or implement authorization.
+
+## Configure and debug
+
+Use Storybook’s **Controls** panel to choose data, renderer, and language; configure filters, sorting, and actions; or simulate rejected queries, request failures, and async choices. Copy the address after changing Controls to share a starting configuration. Edits made in the live table aren’t included in that link.
+
+Below the table, expand **State inspector** to compare a proposed query, the accepted query, and the rows and page actually displayed. It also lets you seed sample filter rules. **Reset playground** restores both the starting configuration and the live table.
+
+## Use it in your app
+
+- [Install Tableweave and try the styled or headless quickstart](https://github.com/mohamedtsx/tableweave-react#quickstart)
+- [Integrate a table in your own feature](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/usage.md)
+- [Supply your own server pages](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/server-recipe.md)

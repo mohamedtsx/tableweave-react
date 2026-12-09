@@ -6,12 +6,17 @@ This is an acceptance plan, not a test report. See [Slice 1 evidence](evidence/s
 | --- | --- |
 | Pure behavior (Vitest) | Table-driven operator/operand fixtures, missing/empty/invalid values, zero and false, custom inverses, stable duplicate IDs, neutral presets, half-open DST days and relative dates, query/page/selection transitions, and ordered sorting with tied primary values. |
 | Browser (Playwright) | Distinct editor and toolbar journeys: first-rule acceptance and cancellation, hidden-but-active builder, Clear and last-rule removal, nested overlays with keyboard/focus return, single and multi-sort, visibility, mixed selection, drawer, narrow view, and error/empty states. Exercise real React StrictMode and same-ID row replacement in slice 1. |
+| Public Storybook | Serve `storybook-static/` under a subpath. Verify the manager and standalone canvas, Controls and workspace reset, shareable guide scenarios, narrow RTL keyboard and focus, and contrast. Review the built files for unintended private content before deployment. |
 | Accessibility | Shared axe fixture for representative table controls and opened editor/details surfaces. Explicitly test names, active/expanded state, keyboard use, sort order announcement, focus return, and tab order around floating selection. An axe pass does not replace those checks. |
 | Design | Compare browser screenshots of retained states to the [Figma replica target](design.md) at matching desktop viewport, theme, direction, data and interaction state. Check that HeroUI component styling remains unmodified. Record mismatches for review and verify narrow behavior separately. A passing automated suite is not visual acceptance. |
 | Packed consumers | Build and run `publint`, then install the same tarball in two clean consumers outside the workspace. Verify headless with no styled deps or CSS imports, styled with documented peers and styles, and both with type checking. Reject any path requiring a patch. |
 | Server example | Exercise real app-owned validation and page facts, ordered sorting of tied rows across page boundaries, late requests, old rows during refresh, refresh failure, fresh empty results, page shrink, and scope changes. Compare key client and server semantics. |
 
 Before marking a slice verified, record commands/scenarios that actually ran, the version or revision tested, outcomes and gaps, and links to meaningful evidence. Keep receipts short. Before publication, validate installed quickstarts, a second dataset, package name/license and the release gates in [v1 scope](../product/scope.md). Publication always needs separate approval.
+
+## Publish the Storybook from develop
+
+After approval and merge, dispatch the **CI** workflow on `develop` (`gh workflow run ci.yml --ref develop`). The manual run publishes its verified `storybook-static/` artifact to GitHub Pages. PRs, ordinary pushes, and dispatches from other branches cannot publish. Confirm the deployment succeeded and open the public workspace and a guide scenario. This does not publish an npm package or GitHub release.
 
 ## 0.1.0 public preview
 
