@@ -6,11 +6,12 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 
-export function ChoicePicker({ source, selected, showSingleSelection, onMultipleChange, choose, labels }: {
+export function ChoicePicker({ source, selected, showSingleSelection, onMultipleChange, multipleIndicator, choose, labels }: {
   source?: ChoiceSource;
   selected: readonly string[];
   showSingleSelection?: boolean;
   onMultipleChange?: (ids: string[]) => void;
+  multipleIndicator?: "checkbox";
   choose: (id: string) => void;
   labels: Map<string, string>;
 }) {
@@ -50,7 +51,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
       <Button size="sm" variant="secondary" onPress={() => setRequest({ ...request })}>{common.retry}</Button></div> : null;
   return (
     <SearchablePicker label={copy.searchOptions} listLabel={copy.optionsList} items={items}
-      selection={onMultipleChange ? { mode: "multiple", ids: selected, onChange: change }
+      selection={onMultipleChange ? { mode: "multiple", ids: selected, onChange: change, indicator: multipleIndicator }
         : showSingleSelection ? { mode: "single", ids: selected } : undefined}
       onChoose={(id) => {
         const item = items.find((entry) => entry.id === id);
@@ -66,7 +67,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
           <span>{copy.unavailable(labels.get(id) ?? source?.items?.find((item) => item.id === id)?.label ?? id)}</span>
            {onMultipleChange && <Button variant="ghost" size="sm" onPress={() => change(selected.filter((key) => key !== id))}>{common.remove}</Button>}
         </div>)}
-        {current?.nextCursor !== undefined && current.nextCursor !== request.cursor && <Button variant="secondary" size="sm" onPress={() => setRequest({ ...request, cursor: current.nextCursor })}>{copy.loadMore}</Button>}
+        {current?.nextCursor !== undefined && current.nextCursor !== request.cursor && <Button variant="secondary" size="sm" fullWidth onPress={() => setRequest({ ...request, cursor: current.nextCursor })}>{copy.loadMore}</Button>}
       </>} />
   );
 }

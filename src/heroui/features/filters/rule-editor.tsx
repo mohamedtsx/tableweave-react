@@ -1,4 +1,4 @@
-import { Checkbox, CheckboxGroup, Input, Label, ListBox, NumberField, Radio, RadioGroup, Select } from "@heroui/react";
+import { Input, Label, ListBox, NumberField, Radio, RadioGroup } from "@heroui/react";
 import { NumberParser } from "@internationalized/number";
 import { I18nProvider } from "react-aria-components";
 import { useMemo, useRef, useState } from "react";
@@ -122,24 +122,21 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
             <Numeric label={copy.max} value={pair[1]} onChange={(number) => setValue((before) => [Array.isArray(before) ? before[0] : null, number])} />
           </>}
           {(editor === "date" || editor === "date-range") && <DateInput range={editor === "date-range"} value={value} onChange={setValue} />}
-          {editor === "single-choice" && !source?.load && <Select aria-label={copy.choose} placeholder={copy.placeholder} selectedKey={selected[0] ?? null}
-            onSelectionChange={(key) => { if (key !== null) accept(step.fieldId, step.operator, String(key)); }}>
-            <Select.Trigger autoFocus><Select.Value /><Select.Indicator /></Select.Trigger>
-            <Select.Popover><ListBox>{source?.items?.map(({ id, label }) => <ListBox.Item key={id} id={id}>{label}<ListBox.ItemIndicator /></ListBox.Item>)}</ListBox></Select.Popover>
-          </Select>}
-          {editor === "multiple-choice" && !source?.load && <CheckboxGroup aria-label={copy.chooseMany} value={[...selected]} onChange={changeMultiple}>
-            {[...source?.items ?? [], ...selected.filter((id) => !source?.items?.some((item) => item.id === id)).map((id) => ({ id, label: copy.unavailable(labels.get(id) ?? id) }))].map(({ id, label }) => (
-              <Checkbox key={id} value={id}><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control><Checkbox.Content>{label}</Checkbox.Content></Checkbox>
-            ))}
-          </CheckboxGroup>}
-          {(editor === "entity" || (source?.load && (editor === "single-choice" || editor === "multiple-choice"))) && (
-            <ChoicePicker source={source} labels={labels} selected={selected}
+          {(editor === "single-choice" || editor === "multiple-choice" || editor === "entity") && (
+            <ChoicePicker source={source} labels={labels} selected={selected} showSingleSelection={editor !== "multiple-choice"}
               onMultipleChange={editor === "multiple-choice" ? changeMultiple : undefined}
+              multipleIndicator="checkbox"
               choose={(id) => accept(step.fieldId, step.operator, id)} />
           )}
-          {editor === "boolean" && <RadioGroup aria-label={copy.boolean} value={typeof value === "boolean" ? String(value) : undefined}
+          {editor === "boolean" && <RadioGroup aria-label={copy.boolean} variant="secondary" value={typeof value === "boolean" ? String(value) : undefined}
             onChange={(next) => accept(step.fieldId, step.operator, next === "true")}>
-            {(["true", "false"] as const).map((option) => <Radio value={option} key={option}><Radio.Content><Radio.Control><Radio.Indicator /></Radio.Control><Label>{copy[option]}</Label></Radio.Content></Radio>)}
+            {(["true", "false"] as const).map((option) => (
+              <Radio value={option} key={option}>
+                <Radio.Content className="tw-editor-radio-row">
+                  <Radio.Control><Radio.Indicator /></Radio.Control><Label>{copy[option]}</Label>
+                </Radio.Content>
+              </Radio>
+            ))}
           </RadioGroup>}
           {editor === "relative-date" && <ListBox aria-label={copy.relative} autoFocus="first" onAction={(key) => accept(step.fieldId, step.operator, String(key))}>
             {dates.relative.map((option) => <ListBox.Item key={option.id} id={option.id}>{relativeLabel(messages, option)}</ListBox.Item>)}

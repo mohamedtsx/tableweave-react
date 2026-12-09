@@ -11,9 +11,28 @@
   padding: 0.75rem 1rem;
 }
 
-.tw-filters-rule {
+.tw-filters-rule,
+.tw-filters-match.select__trigger {
   border-radius: var(--radius-xl);
   border: 1px solid var(--separator);
+}
+
+.tw-filters-match.select__trigger {
+  min-block-size: 34px;
+  padding-block: 0;
+  align-items: center;
+  background-color: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.tw-filters-match .select__value { font-size: inherit; }
+
+@media (hover: hover) {
+  .tw-filters-match.select__trigger[data-hovered="true"] { background-color: var(--default-hover); }
+}
+
+.tw-filters-rule {
   gap: 2px;
   min-width: 0;
   overflow-wrap: anywhere;

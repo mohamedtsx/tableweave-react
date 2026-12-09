@@ -6,6 +6,22 @@
 
 **Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
 
+**Populated server example — verified:** The Playground shortcut opens server simulation with the first ten of 48 sample records, even after an empty or zero-match scenario. The mode switch and empty-state demos are unchanged. See the [focused Chromium checks](docs/evidence/storybook.md#populated-server-example). Playground only; no runtime or release change.
+
+**Server request lifecycle — verified:** Server simulation delays fixture responses by five seconds for initial load and accepted page, search, filter, and sort changes. [Focused Chromium checks](docs/evidence/storybook.md#server-request-lifecycle) covered initial loading, retained rows and range, superseded search requests, and manual recovery. Playground only; no library or release changes.
+
+**Builder match selector outline — verified:** In Chromium, the Select trigger matched the adjacent rule’s border and radius at desktop and narrow RTL widths. Selecting Match any updated the accepted query, and Escape returned focus to the trigger.
+
+**Paged choice button width — implemented:** **Load more** uses the stock full-width Button prop in the shared choice picker. Paging and focus logic are unchanged; no separate browser check was run.
+
+**Consistent builder choice picker — verified:** Local and app-loaded rules share the searchable picker in the styled library. Multiple-choice options show leading checkboxes without adding a focus target; single-choice options keep a checkmark. Typecheck and focused Chromium checks passed for local search, keyboard and pointer selection, retention of hidden selections, remote paging, and narrow Arabic RTL. No public configuration, query semantics, or Playground fixture changes.
+
+**Builder checkbox appearance — verified:** The shared rule picker uses HeroUI's secondary Checkbox visuals instead of custom styling. Typecheck and focused Chromium checks for **Labels → contains any of** confirmed checked and unchecked styles on white, keyboard and pointer selection, search retention, and Escape focus return. Narrow Arabic RTL preserved leading alignment without overflow. No changes to presets or filter semantics.
+
+**Radio group surface variants — verified:** The Boolean filter editor now uses HeroUI's secondary variant, matching the existing Load limit group. Typecheck and a focused Chromium check confirmed secondary styling on all radio slots in both groups, selection, and Escape focus return.
+
+**Radio option hover — verified:** The Boolean editor and Load limit share a subtle full-row hover. A focused Chromium check confirmed the highlight clears without changing selection, keyboard selection and Escape still work, and reduced motion skips the transition.
+
 **UI worktree integration:** The old standalone pages remain removed. The single workspace shows the new date and timestamp formatters and exposes the new styled controls in the live table. See the [integration checks](docs/evidence/storybook.md#ui-worktree-integration).
 
 **Playground preset repair — verified:** Both date calendars show their configured shortcuts and open in the fixture's month. [Chromium checks](docs/evidence/storybook.md#preset-repair) confirmed that shortcuts apply, combine, and clear independently.

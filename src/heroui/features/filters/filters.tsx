@@ -77,7 +77,7 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
           <Select aria-label={copy.match} selectedKey={query.join} onSelectionChange={(key) => {
             if (key === "all" || key === "any") apply({ ...query, join: key });
           }}>
-            <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+            <Select.Trigger className="tw-filters-match"><Select.Value /><Select.Indicator /></Select.Trigger>
             <Select.Popover><ListBox><ListBox.Item id="all">{copy.all}</ListBox.Item><ListBox.Item id="any">{copy.any}</ListBox.Item></ListBox></Select.Popover>
           </Select>
           {query.rules.map((rule, index) => {

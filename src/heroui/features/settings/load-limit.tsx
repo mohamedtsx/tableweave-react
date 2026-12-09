@@ -14,7 +14,7 @@ export function LoadLimit<T>({ table, pageSize }: { table: Table<T>; pageSize: n
     }}>
       {pageSizes.map((size) => (
         <Radio key={size} value={String(size)}>
-          <Radio.Content className="tw-settings-option">
+          <Radio.Content className="tw-editor-radio-row">
             <Radio.Control><Radio.Indicator /></Radio.Control>
             <Label>{size}</Label>
             {size === pageSize && <Icon name="check" className="tw-limit-check" />}
