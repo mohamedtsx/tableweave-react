@@ -1,0 +1,22 @@
+{
+  "components": {
+    "playground": {
+      "id": "playground",
+      "name": "Playground",
+      "path": "./stories/playground/playground.stories.tsx",
+      "import": "import { Playground } from 'tableweave';",
+      "stories": {
+        "playground--workspace": {
+          "id": "playground--workspace",
+          "name": "Workspace",
+          "snippet": "const Workspace = function WorkspaceStory(_visibleArgs, { unmappedArgs }) {\n  const [, updateArgs, resetArgs] = useArgs<Config>();\n  // Conditional Controls hide irrelevant inputs without discarding their configuration.\n  return <Playground args={unmappedArgs} restore={() => updateArgs({ recovery: \"ready\" })} resetArgs={resetArgs} />;\n};",
+          "template": [
+            "const Workspace = function WorkspaceStory(_visibleArgs, { unmappedArgs }) {\n  const [, updateArgs, resetArgs] = useArgs<Config>();\n  // Conditional Controls hide irrelevant inputs without discarding their configuration.\n  return <Playground args={unmappedArgs} restore={() => updateArgs({ recovery: \"ready\" })} resetArgs={resetArgs} />;\n};"
+          ],
+          "warning": "Incomplete snippet: `args: defaults` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,18 @@
+{
+  "components": {
+    "playground": {
+      "id": "playground",
+      "name": "playground",
+      "docs": {
+        "playground--start-here": {
+          "id": "playground--start-here",
+          "name": "Start here",
+          "path": "./stories/playground/start-here.mdx",
+          "title": "Playground",
+          "content": "import { Meta } from '@storybook/addon-docs/blocks';\nimport * as Playground from './playground.stories';\n\n<Meta of={Playground} name=\"Start here\" />\n\n# Explore Tableweave\n\nUse <a href=\"./?path=/story/playground--workspace\" target=\"_top\">the live workspace</a> to try a React data table on 48 synthetic work records. Search for **design**, pick a status tab, or open **Filters**. No setup or account is needed.\n\n## Try a starting state\n\n| Open in the workspace | What to try |\n| --- | --- |\n| <a href=\"./?path=/story/playground--workspace&args=mode:server\" target=\"_top\">Server paging</a> | Wait five seconds for the first page. Click **Next page** and notice that the old rows and page range stay together until the next response arrives. |\n| <a href=\"./?path=/story/playground--workspace&args=dataset:empty\" target=\"_top\">Empty dataset</a> | See what the table shows when the app has no records. |\n| <a href=\"./?path=/story/playground--workspace&args=startingSearch:no-matches\" target=\"_top\">No matches</a> | Clear the search to see that the underlying dataset is still there. |\n| <a href=\"./?path=/story/playground--workspace&args=mode:server;recovery:obsolete\" target=\"_top\">Retained results</a> | Inspect a previous page while newer results are pending. Row actions and paging are disabled. |\n\nServer mode simulates app-owned pages in the browser. It does not send API requests or implement authorization.\n\n## Configure and debug\n\nUse Storybook’s **Controls** panel to choose data, renderer, and language; configure filters, sorting, and actions; or simulate rejected queries, request failures, and async choices. Copy the address after changing Controls to share a starting configuration. Edits made in the live table aren’t included in that link.\n\nBelow the table, expand **State inspector** to compare a proposed query, the accepted query, and the rows and page actually displayed. It also lets you seed sample filter rules. **Reset playground** restores both the starting configuration and the live table.\n\n## Use it in your app\n\n- [Install Tableweave and try the styled or headless quickstart](https://github.com/mohamedtsx/tableweave-react#quickstart)\n- [Integrate a table in your own feature](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/usage.md)\n- [Supply your own server pages](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/server-recipe.md)\n",
+          "summary": "# Explore Tableweave Use the live workspace to try a React data table on 48 synthetic work..."
+        }
+      }
+    }
+  }
+}

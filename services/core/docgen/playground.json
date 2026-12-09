@@ -1,0 +1,106 @@
+{
+  "components": {
+    "playground": {
+      "id": "playground",
+      "path": "./stories/playground/playground.stories.tsx",
+      "name": "Playground",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Playground",
+        "exportName": "Playground",
+        "filePath": "stories/playground/playground.tsx",
+        "props": {
+          "args": {
+            "name": "args",
+            "required": true,
+            "type": {
+              "name": "Config"
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "stories/playground/playground.tsx"
+              }
+            ]
+          },
+          "restore": {
+            "name": "restore",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "stories/playground/playground.tsx"
+              }
+            ]
+          },
+          "resetArgs": {
+            "name": "resetArgs",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "stories/playground/playground.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "args": {
+          "name": "args",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "Config"
+          },
+          "table": {
+            "type": {
+              "summary": "Config"
+            }
+          }
+        },
+        "restore": {
+          "name": "restore",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        },
+        "resetArgs": {
+          "name": "resetArgs",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

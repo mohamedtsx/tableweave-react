@@ -1,0 +1,20 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{A as t,a as n,j as r,o as i}from"./blocks-IYstXYEc.js";import{t as a}from"./jsx-runtime-DclU3Yl9.js";import{n as o,t as s}from"./playground.stories-D68qdT9K.js";function c(e){let t={a:`a`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...r(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{of:o,name:`Start here`}),`
+`,(0,u.jsx)(t.h1,{id:`explore-tableweave`,children:`Explore Tableweave`}),`
+`,(0,u.jsxs)(t.p,{children:[`Use `,(0,u.jsx)(`a`,{href:`./?path=/story/playground--workspace`,target:`_top`,children:`the live workspace`}),` to try a React data table on 48 synthetic work records. Search for `,(0,u.jsx)(t.strong,{children:`design`}),`, pick a status tab, or open `,(0,u.jsx)(t.strong,{children:`Filters`}),`. No setup or account is needed.`]}),`
+`,(0,u.jsx)(t.h2,{id:`try-a-starting-state`,children:`Try a starting state`}),`
+`,(0,u.jsxs)(t.p,{children:[`| Open in the workspace | What to try |
+| --- | --- |
+| `,(0,u.jsx)(`a`,{href:`./?path=/story/playground--workspace&args=mode:server`,target:`_top`,children:`Server paging`}),` | Wait five seconds for the first page. Click `,(0,u.jsx)(t.strong,{children:`Next page`}),` and notice that the old rows and page range stay together until the next response arrives. |
+| `,(0,u.jsx)(`a`,{href:`./?path=/story/playground--workspace&args=dataset:empty`,target:`_top`,children:`Empty dataset`}),` | See what the table shows when the app has no records. |
+| `,(0,u.jsx)(`a`,{href:`./?path=/story/playground--workspace&args=startingSearch:no-matches`,target:`_top`,children:`No matches`}),` | Clear the search to see that the underlying dataset is still there. |
+| `,(0,u.jsx)(`a`,{href:`./?path=/story/playground--workspace&args=mode:server;recovery:obsolete`,target:`_top`,children:`Retained results`}),` | Inspect a previous page while newer results are pending. Row actions and paging are disabled. |`]}),`
+`,(0,u.jsx)(t.p,{children:`Server mode simulates app-owned pages in the browser. It does not send API requests or implement authorization.`}),`
+`,(0,u.jsx)(t.h2,{id:`configure-and-debug`,children:`Configure and debug`}),`
+`,(0,u.jsxs)(t.p,{children:[`Use Storybook’s `,(0,u.jsx)(t.strong,{children:`Controls`}),` panel to choose data, renderer, and language; configure filters, sorting, and actions; or simulate rejected queries, request failures, and async choices. Copy the address after changing Controls to share a starting configuration. Edits made in the live table aren’t included in that link.`]}),`
+`,(0,u.jsxs)(t.p,{children:[`Below the table, expand `,(0,u.jsx)(t.strong,{children:`State inspector`}),` to compare a proposed query, the accepted query, and the rows and page actually displayed. It also lets you seed sample filter rules. `,(0,u.jsx)(t.strong,{children:`Reset playground`}),` restores both the starting configuration and the live table.`]}),`
+`,(0,u.jsx)(t.h2,{id:`use-it-in-your-app`,children:`Use it in your app`}),`
+`,(0,u.jsxs)(t.ul,{children:[`
+`,(0,u.jsx)(t.li,{children:(0,u.jsx)(t.a,{href:`https://github.com/mohamedtsx/tableweave-react#quickstart`,rel:`nofollow`,children:`Install Tableweave and try the styled or headless quickstart`})}),`
+`,(0,u.jsx)(t.li,{children:(0,u.jsx)(t.a,{href:`https://github.com/mohamedtsx/tableweave-react/blob/main/docs/usage.md`,rel:`nofollow`,children:`Integrate a table in your own feature`})}),`
+`,(0,u.jsx)(t.li,{children:(0,u.jsx)(t.a,{href:`https://github.com/mohamedtsx/tableweave-react/blob/main/docs/server-recipe.md`,rel:`nofollow`,children:`Supply your own server pages`})}),`
+`]})]})}function l(e={}){let{wrapper:t}={...r(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=a(),t(),i(),s()})))()}d();export{l as default};

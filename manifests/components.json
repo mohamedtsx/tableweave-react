@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "components": {
+    "playground": {
+      "id": "playground",
+      "name": "Playground",
+      "docgen": {
+        "$ref": "../services/core/docgen/playground.json#/components/playground"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/playground.json#/components/playground"
+      },
+      "docs": {
+        "playground--start-here": {
+          "id": "playground--start-here",
+          "name": "Start here",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/playground.json#/components/playground/docs/playground--start-here"
+          },
+          "summary": "# Explore Tableweave Use the live workspace to try a React data table on 48 synthetic work..."
+        }
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}
