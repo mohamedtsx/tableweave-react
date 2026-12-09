@@ -1,6 +1,6 @@
 # Organize a Tableweave feature
 
-Tableweave fits into an existing React feature. Keep the app's routes, data fetching and caching, validation, authorization, localization, and theme. Colocate column definitions, table composition, and any adapters with the feature. The file trees below are examples, not required layouts. See the [quickstart](../README.md#quickstart) for the styled and headless setup requirements.
+Tableweave fits into an existing React feature. Keep the app's routes, data fetching and caching, validation, authorization, localization, and theme. Colocate column definitions, table composition, and any adapters with the feature. The file trees below are examples, not required layouts. See the [manual quickstart](quickstart.md) for the styled and headless setup requirements.
 
 Use an ordinary table or list for a small static display. Choose Tableweave when the workflow needs capabilities such as server paging, sorting, filters, selection, or record actions. There is no minimum row count: a server-paged history is still the same feature for a user with one record.
 
@@ -77,4 +77,4 @@ Expose only operations the endpoint implements across the full dataset. For exam
 
 ## Pilot on a local app checkout
 
-Use a pinned package version or local tarball in a non-deployed checkout with development data and accounts. For the styled entry, check the app's HeroUI peers and [stylesheet order](../README.md#styled-heroui-table). Reuse the app's theme, fonts, and locale provider. Retain the current UI as a rollback path. Before proposing rollout, verify paging, feature-specific controls, retry, and access loss. Check desktop and narrow layouts in the app's supported themes and locales, including RTL where applicable. This checklist does not establish production readiness or authorize rollout.
+Use a pinned package version or local tarball in a non-deployed checkout with development data and accounts. For the styled entry, check the app's HeroUI peers and [stylesheet order](quickstart.md#styled-heroui-table). Reuse the app's theme, fonts, and locale provider. Retain the current UI as a rollback path. Before proposing rollout, verify paging, feature-specific controls, retry, and access loss. Check desktop and narrow layouts in the app's supported themes and locales, including RTL where applicable. This checklist does not establish production readiness or authorize rollout.

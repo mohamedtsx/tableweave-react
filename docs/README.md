@@ -8,6 +8,7 @@ Use the smallest relevant set of documents.
 | What can be started, and what blocks it? | [Tasks](../TASKS.md) |
 | How do we work before and during a slice? | [Contributor workflow](../AGENTS.md) and [task-specific skills](../AGENTS.md#repository-skills) |
 | Where should code go, and how do package and state ownership work? | [Source layout](architecture.md#source-layout) and [architecture](architecture.md) |
+| How do I install Tableweave and render my first table? | [Manual quickstart](quickstart.md) |
 | How should an app organize a styled table inside a feature? | [Consumer usage](usage.md) |
 | What should happen when someone uses the toolkit? | [Behavior contract](behavior.md) |
 | How does an app own server-paged results? | [Server recipe](server-recipe.md) |
