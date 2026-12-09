@@ -7,7 +7,6 @@ import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tablewe
 import { DataTable } from "tableweave/heroui";
 import type { TableRecovery } from "tableweave/heroui";
 import type { Config } from "./config.js";
-import { Select } from "./controls.js";
 import { canSelect, hiddenColumns } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { EditorControl } from "./editors.js";
@@ -104,7 +103,7 @@ function NativeTable({ table, recovery, showVisibility }: { table: Table<RecordR
       <input type="checkbox" checked={col.getIsVisible()} disabled={!col.getCanHide()} onChange={col.getToggleVisibilityHandler()} /> {String(col.columnDef.header)}</label>)}</div>}
     {!blocked && <div className="lab-native-scroll"><table aria-label="Native project work">
       <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>{table.options.enableRowSelection && <th scope="col">Select</th>}
-        {group.headers.map((header) => <th scope="col" key={header.id}>{header.column.getCanSort() ? <button type="button" onClick={() => header.column.toggleSorting()}
+      {group.headers.map((header) => <th scope="col" key={header.id}>{header.column.getCanSort() ? <button type="button" onClick={header.column.getToggleSortingHandler()}
           title="Toggle sort">{flexRender(header.column.columnDef.header, header.getContext())} {header.column.getIsSorted() === "asc" ? "↑" : header.column.getIsSorted() ? "↓" : ""}</button>
           : flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr>)}</thead>
       <tbody>{table.getRowModel().rows.map((row) => <tr key={row.id}>{table.options.enableRowSelection && <td><input type="checkbox" aria-label={`Select ${row.id}`}
@@ -142,28 +141,8 @@ function Preview({ table, config, query, proposal, restore, changeRow, restoreRo
   const selected = Object.keys(table.getState().rowSelection).filter((id) => table.getState().rowSelection[id]);
   const builder = getTableweaveBuilder(table);
   const accepted: TableweaveQuery = { builder: builder?.query ?? query.builder, presets: builder?.values ?? {}, sorting: table.getState().sorting, pagination: table.getState().pagination };
-  const eligible = rows.find((row) => row.getCanSelect());
   const obsolete = Boolean(recovery && "obsolete" in recovery && recovery.obsolete);
   return <>
-    <details className="lab-inspector">
-      <summary>State inspector <span>{rows.length} shown · {selected.length} selected</span></summary>
-      <div className="lab-inspector-body">
-        <div className="lab-inline">
-          <Button size="sm" variant="secondary" isDisabled={!eligible || obsolete} onPress={() => eligible?.toggleSelected(true)}>Select first eligible</Button>
-          <Button size="sm" variant="secondary" isDisabled={!selected.length} onPress={() => table.resetRowSelection(true)}>Clear selection</Button>
-          {config.pagination && <Select label="Requested page size" value={String(accepted.pagination.pageSize)}
-            options={["10", "25", "50", "100"].map((size) => [size, size] as const)} onChange={(size) => table.setPageSize(Number(size))} />}
-          {builder?.enabled && <EditorControl builder={builder} />}
-        </div>
-        <div className="lab-inspector-grid">
-          <div><h3>Accepted query</h3><pre aria-label="Accepted query">{JSON.stringify(accepted, null, 2)}</pre></div>
-          <div><h3>Last proposal {proposal && <small>{proposal.accepted ? "Accepted" : "Rejected"}</small>}</h3>
-            <pre aria-label="Last proposal">{proposal ? JSON.stringify(proposal.query, null, 2) : "No changes proposed yet."}</pre></div>
-          <div><h3>Displayed state</h3><pre aria-label="Displayed state">{JSON.stringify({ page: displayed ?? null, rows: rows.map(({ id }) => id), selected,
-            visibleColumns: table.getVisibleLeafColumns().map(({ id }) => id), obsolete }, null, 2)}</pre></div>
-        </div>
-      </div>
-    </details>
     <section className="lab-preview" aria-label="Live table" dir={config.locale === "ar-EG" ? "rtl" : "ltr"}>
       <I18nProvider locale={config.locale}>
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
@@ -184,5 +163,18 @@ function Preview({ table, config, query, proposal, restore, changeRow, restoreRo
       </I18nProvider>
     </section>
     {notice && <p role="status" className="lab-notice">{notice}</p>}
+    <details className="lab-inspector">
+      <summary>State inspector</summary>
+      <div className="lab-inspector-body">
+        {config.renderer === "styled" && builder?.enabled && <EditorControl builder={builder} />}
+        <div className="lab-inspector-grid">
+          <div><h2>Accepted query</h2><pre aria-label="Accepted query">{JSON.stringify(accepted, null, 2)}</pre></div>
+          <div><h2>Last proposal {proposal && <small>{proposal.accepted ? "Accepted" : "Rejected"}</small>}</h2>
+            <pre aria-label="Last proposal">{proposal ? JSON.stringify(proposal.query, null, 2) : "No changes proposed yet."}</pre></div>
+          <div><h2>Displayed state</h2><pre aria-label="Displayed state">{JSON.stringify({ page: displayed ?? null, rows: rows.map(({ id }) => id), selected,
+            visibleColumns: table.getVisibleLeafColumns().map(({ id }) => id), obsolete }, null, 2)}</pre></div>
+        </div>
+      </div>
+    </details>
   </>;
 }

@@ -7,7 +7,10 @@ const publicCss = fileURLToPath(new URL("../src/heroui/styles.css", import.meta.
 
 const config: StorybookConfig = {
   framework: { name: "@storybook/react-vite", options: { strictMode: true } },
-  stories: ["../stories/playground/playground.stories.tsx"],
+  stories: ["../stories/playground/playground.stories.tsx", "../stories/playground/start-here.mdx"],
+  addons: ["@storybook/addon-docs"],
+  // Controls describe the example's configuration, not its private component props.
+  typescript: { reactDocgen: false },
   viteFinal(config) {
     return mergeConfig(config, {
       resolve: { tsconfigPaths: true, alias: { "tableweave/heroui.css": publicCss } },

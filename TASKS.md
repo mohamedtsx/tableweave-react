@@ -4,6 +4,8 @@
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.
 
+**Public Storybook preparation — implemented and verified:** The [table-first workspace](docs/architecture.md#storybook-playground) uses native Controls and a Start here guide with shareable scenarios. [Static subpath checks](docs/evidence/storybook.md#public-storybook-preparation) passed for manager and canvas behavior, narrow RTL, and representative contrast. Stock package styling is unchanged; the static build is ready for host approval, not deployed.
+
 **Unified Storybook playground — implemented and checked:** One [live workspace](docs/architecture.md#storybook-playground) replaces the previous examples and stories. [Static build and Chromium checks](docs/evidence/storybook.md#unified-workspace) passed; stock HeroUI contrast is still open. Server mode simulates pages in the browser. No Tableweave runtime or release change.
 
 **Populated server example — verified:** The Playground shortcut opens server simulation with the first ten of 48 sample records, even after an empty or zero-match scenario. The mode switch and empty-state demos are unchanged. See the [focused Chromium checks](docs/evidence/storybook.md#populated-server-example). Playground only; no runtime or release change.

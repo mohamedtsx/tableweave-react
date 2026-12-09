@@ -95,9 +95,9 @@ pnpm install --frozen-lockfile
 pnpm storybook
 ```
 
-Use Node 22.12+ on the Node 22 line or Node 24+, with pnpm 10.13.1. Open [Playground → Workspace](http://localhost:6006/?path=/story/playground--workspace). Use **Controls** to combine features, change data or language, and set recovery states. Open **State inspector** to seed any of the 12 filter editors or compare accepted query, proposals, and displayed rows. **Reset playground** restores the starting state.
+Use Node 22.12+ on the Node 22 line or Node 24+, with pnpm 10.13.1. Open [Playground → Workspace](http://localhost:6006/?path=/story/playground--workspace) to try the live table. Use the Storybook **Controls** panel to configure it, or open [Start here](http://localhost:6006/?path=/docs/playground--start-here) for shareable examples and tips. Below the table, **State inspector** shows what the app accepted and what the table displays; **Reset playground** restores the default configuration and live state.
 
-`pnpm dev` also starts Storybook. `pnpm build-storybook` creates `storybook-static/` for static hosting. Server mode simulates an app-owned page provider in the browser in both builds; it does not call an HTTP backend.
+`pnpm dev` also starts Storybook. `pnpm build-storybook` creates `storybook-static/` for static hosting. After building, run `pnpm check:renderer` to check that output under a subpath in Chromium. Server mode simulates an app-owned page provider in the browser; it does not call an HTTP backend.
 
 ## Contribute
 

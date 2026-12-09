@@ -2,6 +2,9 @@ import { addons } from "storybook/manager-api";
 import { create } from "storybook/theming";
 
 addons.setConfig({
+  showOnboarding: false,
+  panelPosition: "bottom",
+  selectedPanel: "storybook/controls/panel",
   theme: create({
     base: "light",
     brandTitle: "Tableweave",

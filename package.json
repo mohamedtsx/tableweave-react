@@ -53,6 +53,7 @@
     "@heroui/react": "3.2.8",
     "@heroui/styles": "3.2.8",
     "@playwright/test": "1.65.2",
+    "@storybook/addon-docs": "11.0.3",
     "@storybook/react-vite": "11.0.3",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.4",

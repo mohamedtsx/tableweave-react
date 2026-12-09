@@ -10,17 +10,30 @@ export type Config = {
   pagination: boolean; filters: boolean; settings: boolean; details: boolean;
   toolbarActions: boolean; rowActions: boolean; bulkActions: boolean; customCells: boolean;
   presets: readonly PresetId[]; directory: DirectoryMode; recovery: Recovery;
+  startingSearch: "none" | "no-matches";
 };
 
 export const defaults: Config = {
-  mode: "client", renderer: "styled", dataset: "full", locale: "en", policy: "accept",
-  selection: "eligible", sort: "single", pagination: true, filters: true, settings: true, details: true,
-  toolbarActions: true, rowActions: true, bulkActions: true, customCells: true,
-  presets: presets.map(({ id }) => id), directory: "normal", recovery: "ready",
+  mode: "client", dataset: "full", renderer: "styled", locale: "en",
+  presets: presets.map(({ id }) => id), filters: true, sort: "single", pagination: true,
+  settings: true, customCells: true, selection: "eligible", details: true, toolbarActions: true, rowActions: true, bulkActions: true,
+  policy: "accept", startingSearch: "none", recovery: "ready", directory: "normal",
 };
+
+export function effectiveConfig(args: Config): Config {
+  return args.mode === "server" ? { ...args, pagination: true, policy: args.policy === "local" ? "accept" : args.policy } : args;
+}
 
 export function freshQuery(config = defaults): TableweaveQuery {
   return { builder: { join: "all", rules: [] }, presets: config.presets.includes("status") ? { status: "all" } : {}, sorting: [], pagination: { pageIndex: 0, pageSize: 10 } };
+}
+
+export function startingQuery(config: Config): TableweaveQuery {
+  const query = freshQuery(config);
+  if (config.startingSearch === "no-matches" && config.presets.includes("search") && config.policy !== "local") {
+    query.presets = { ...query.presets, search: "unmatched-work-item" };
+  }
+  return query;
 }
 
 export function compatibleQuery(query: TableweaveQuery, config: Config): TableweaveQuery {
