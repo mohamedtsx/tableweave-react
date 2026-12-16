@@ -6,6 +6,7 @@ For a real app, keep its existing routing and data layer and follow the [feature
 
 ## Query and page contract
 
+- Keep rule IDs and duplicate rules in the controlled query through direct links and history navigation. Strip IDs and collapse equivalent clauses only when deriving the request and cache key. See the [URL-backed example](url-filters.md).
 - The app owns a controlled Tableweave query and requests data with its own cache or fetch layer. The request identity includes a scope generation, normalized record search, effective builder clauses, ordered sorts, and pagination. It excludes drafts, presentation-only rule IDs, and equivalent duplicate clauses. Abort page requests on key changes; never accept an earlier response as the active snapshot.
 - Validate request JSON against the app's supported operations. Empty groups are neutral; missing values cannot match negative comparisons and zero is a valid effort. Record search stays outside the builder. Apply filters before ordered sort and a stable-ID tie-breaker, then paginate. Keep the allowlist narrow rather than assuming the backend implements all client operators.
 - The response includes rows, matching count, actual page coordinates and whether the authorized dataset has records. Validate it before putting it in the cache. A malformed success follows the ordinary failure path and cannot replace a valid snapshot. A past-end request clamps to the final page in the same response. The app adopts the corrected index without sending a duplicate request.

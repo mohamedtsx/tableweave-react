@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[URL-controlled filters (#9)](https://github.com/mohamedtsx/tableweave-react/issues/9) — verified locally:** The [browser example](docs/url-filters.md) was extracted from Markdown and typechecked against the local build. Chromium confirmed first-rule opening and focus, cancellation, rejection, independent duplicate edits and removal, unchanged request criteria for duplicates, direct links and Back/Forward with synthetic pages.
+
 **[Issue #4](https://github.com/mohamedtsx/tableweave-react/issues/4) — verified locally:** [Migration guide](docs/usage.md#migrate-from-details-to-rowactions) and read-only Playground drawer via `rowActions`. Typecheck, package lint and static Storybook build passed. The generated grid, drawer and styled entry matched the local 0.1.2 tarball except for declaration comments. Chromium confirmed Escape and Close focus return at 1440 px LTR and 390 px RTL, and fallback to Live table on switching to an empty dataset.
 
 **[Server filter feedback (#6)](https://github.com/mohamedtsx/tableweave-react/issues/6) — verified locally:** In the static Playground, Chromium showed North and the spinner together at the first animation-frame check after acceptance for keyboard, mouse and emulated touch. A keyboard trace counted 160 HeroUI cell renders before the change and zero for the retained page afterward. Rejection, obsolete controls, fresh rows and range, same-ID replacement and column visibility passed. Typecheck, package lint, Storybook build and three focused Playwright journeys passed.
