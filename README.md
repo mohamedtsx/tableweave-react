@@ -25,13 +25,13 @@ The skill checks your installed version and asks about decisions that affect the
 
 [![Tableweave showing six project work items with status tabs, filters, row selection, and details actions](https://raw.githubusercontent.com/mohamedtsx/tableweave-react/develop/docs/images/tableweave-playground.png)][playground]
 
-Select **Blocked** to narrow the table, then open **Details** on a matching row. If that’s the workflow you want, ask the skill for status tabs and a details drawer. Use **Controls** to try Arabic right-to-left layout or compare local data with simulated server paging.
+Select **Blocked** to narrow the table, then choose **Open** on a matching row. The Playground uses `rowActions` to open its own HeroUI drawer. Use **Controls** to try Arabic right-to-left layout or compare local data with simulated server paging.
 
 ## Choose a renderer
 
 | | Use it when… | What you get |
 | --- | --- | --- |
-| **Styled** · `tableweave/heroui` | You want a ready-made table for your app. | HeroUI controls for search, filter rules, sorting, selection, bulk actions, and record details. Built-in labels support English and Arabic. |
+| **Styled** · `tableweave/heroui` | You want a ready-made table for your app. | HeroUI controls for search, filter rules, sorting and selection, with slots for row and bulk actions. Built-in labels support English and Arabic. |
 | **Headless** · `tableweave` | You already have table components or a design system. | A typed `useTableweave` hook that returns a TanStack Table model. You supply the markup; no HeroUI, Tailwind, or stylesheet is required. |
 
 Both paths support local rows and app-managed server pages. Tableweave is in public preview; its API may change.
@@ -42,6 +42,7 @@ For the styled renderer, follow the [HeroUI and Tailwind setup][styled]. If you 
 
 - [Playground scenarios](https://mohamedtsx.github.io/tableweave-react/?path=/docs/playground--start-here) — compare renderers, data modes, and recovery states.
 - [Feature integration](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/usage.md) — organize columns, actions, and table state alongside an app feature.
+- [Migrate from `details` to `rowActions`](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/usage.md#migrate-from-details-to-rowactions) — open your app’s drawer, dialog or page.
 - [Server paging](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/server-recipe.md) — connect query changes to your own endpoint and handle pending pages and stale responses.
 - [Skill workflow](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/usage.md#agent-assisted-integration-internal-preview) — see how the integration preview handles feature choices, version checks, and plan approval.
 
