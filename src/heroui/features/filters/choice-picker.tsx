@@ -6,10 +6,11 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 
-export function ChoicePicker({ source, selected, showSingleSelection, onMultipleChange, multipleIndicator, choose, labels }: {
+export function ChoicePicker({ source, selected, showSingleSelection, neutral, onMultipleChange, multipleIndicator, choose, labels }: {
   source?: ChoiceSource;
   selected: readonly string[];
   showSingleSelection?: boolean;
+  neutral?: { label: string; choose: () => void };
   onMultipleChange?: (ids: string[]) => void;
   multipleIndicator?: "checkbox";
   choose: (id: string) => void;
@@ -52,7 +53,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
   return (
     <SearchablePicker label={copy.searchOptions} listLabel={copy.optionsList} items={items}
       selection={onMultipleChange ? { mode: "multiple", ids: selected, onChange: change, indicator: multipleIndicator }
-        : showSingleSelection ? { mode: "single", ids: selected } : undefined}
+        : showSingleSelection || neutral ? { mode: "single", ids: selected, neutral } : undefined}
       onChoose={(id) => {
         const item = items.find((entry) => entry.id === id);
         if (!item) return;

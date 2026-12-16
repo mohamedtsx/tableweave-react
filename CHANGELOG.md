@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Single-select presets replace **Clear selection** with a localized **All** option. [Configure `neutralLabel` and `defaultValue`](docs/usage.md#configure-a-single-select-preset) and remove any synthetic reset choice from your options.
+
 ## 0.1.0 — public preview
 
 - One ESM package with a typed, CSS-free controller and opt-in HeroUI renderer and CSS.

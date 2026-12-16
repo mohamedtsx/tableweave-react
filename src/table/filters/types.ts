@@ -29,7 +29,8 @@ type PresetBase = { id: string; label: string };
 export type TableweavePreset<T> = PresetBase & (
   | { kind: "search"; fields: readonly string[]; debounce?: number; matches?: (value: unknown, term: string, row: T) => boolean }
   | { kind: "tabs"; field: string; options: readonly TabOption<T>[]; defaultValue?: string }
-  | { kind: "select" | "multi-select"; field: string; choices: ChoiceSource }
+  | { kind: "select"; field: string; choices: ChoiceSource; neutralLabel?: string; defaultValue?: string }
+  | { kind: "multi-select"; field: string; choices: ChoiceSource }
   | { kind: "date" | "date-range"; field: string; min?: string; max?: string; shortcuts?: readonly { id: string; label: string; value: string | readonly [string, string] }[] }
 );
 export type TableweaveQuery = {

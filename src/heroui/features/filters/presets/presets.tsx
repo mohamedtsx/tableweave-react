@@ -39,7 +39,7 @@ function Preset<T>({ preset, resultsId, summaryCounts, ...valueProps }: PresetVa
   switch (preset.kind) {
     case "search": return <SearchPreset label={preset.label} delay={preset.debounce ?? 300} {...valueProps} />;
     case "tabs": return <TabsPreset preset={preset} resultsId={resultsId} {...valueProps} />;
-    case "select": return <SelectPreset label={preset.label} choices={preset.choices} showLabel={summaryCounts[preset.kind] > 1} {...valueProps} />;
+    case "select": return <SelectPreset label={preset.label} neutralLabel={preset.neutralLabel} choices={preset.choices} showLabel={summaryCounts[preset.kind] > 1} {...valueProps} />;
     case "multi-select": return <MultiSelectPreset label={preset.label} choices={preset.choices} showLabel={summaryCounts[preset.kind] > 1} {...valueProps} />;
     case "date": return <DatePreset preset={preset} showLabel={summaryCounts[preset.kind] > 1} {...valueProps} />;
     case "date-range": return <DateRangePreset preset={preset} showLabel={summaryCounts[preset.kind] > 1} {...valueProps} />;

@@ -57,6 +57,26 @@ const createdColumn = {
 
 The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
+## Configure a single-select preset
+
+Single-select presets include a neutral **All** option instead of a **Clear selection** button. Customize the label with `neutralLabel`. Set `defaultValue` to a choice ID to start an uncontrolled table filtered, or omit it to start unfiltered.
+
+```tsx
+const status = {
+  id: "status", kind: "select", field: "status", label: "Status",
+  neutralLabel: "All statuses",
+  defaultValue: "active",
+  choices: { items: [
+    { id: "active", label: "Active" },
+    { id: "inactive", label: "Inactive" },
+  ] },
+} as const;
+```
+
+Choosing **All statuses** removes `status` from `query.presets` while keeping search and other filters. It does not reapply the default. In controlled or server mode, set the initial ID in `query.presets` yourself. Omit the ID for unfiltered results.
+
+If you previously added a synthetic “All” choice, remove it from your items or loader and use `neutralLabel` instead. Real option IDs such as `"all"` still filter normally. The neutral option stays available while searching or loading choices.
+
 ## Add an adapter for server paging
 
 Add a feature-local `table/query.ts` when you need to translate between the app's URL or API and Tableweave's query and page types. For example, an orders feature can add a table without moving its route, data code, or domain components:

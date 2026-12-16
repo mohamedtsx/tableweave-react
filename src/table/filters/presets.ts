@@ -20,7 +20,8 @@ export function presetOwnership<T>(presets: readonly TableweavePreset<T>[], colu
 }
 
 export function defaultPresetValues<T>(presets: readonly TableweavePreset<T>[]) {
-  return Object.fromEntries(presets.flatMap((preset) => preset.kind === "tabs" && preset.defaultValue !== undefined ? [[preset.id, preset.defaultValue]] : []));
+  return Object.fromEntries(presets.flatMap((preset) =>
+    (preset.kind === "tabs" || preset.kind === "select") && preset.defaultValue !== undefined ? [[preset.id, preset.defaultValue]] : []));
 }
 
 // `null` means neutral, `undefined` means invalid input.

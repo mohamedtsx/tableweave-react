@@ -34,7 +34,9 @@ Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups co
 
 The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
 
-Select and multi-select presets show a checkmark on each visible option in the accepted selection. Both menus have a **Clear selection** button, disabled when the preset is neutral. It proposes a neutral value for that preset only, including choices hidden by the current search. On acceptance, the menu dismisses, focus returns to its trigger, and the usual criteria-change rules apply. On rejection, the menu stays open and the accepted choices and selected rows stay unchanged.
+Single-select presets start with a neutral **All** option (**الكل** in Arabic), customizable with `neutralLabel`. It remains available during picker search, loading and errors. Choosing it removes only that preset from the query. A `defaultValue` seeds an uncontrolled table once; clearing never reapplies it. Controlled queries own their starting values. The neutral trigger shows the preset name.
+
+Both choice menus check the accepted choice or choices. Only multi-select has a **Clear selection** footer, disabled when neutral. It clears even choices hidden by search. After an accepted reset the menu dismisses and focus returns to the trigger. Rejection keeps the menu open and preserves the accepted choices and row selection.
 
 Date and date-range presets show their configured shortcuts in the calendar popover. Show only shortcuts with a valid operand of the right kind and within the preset's bounds. When no value is active, the first valid shortcut supplies the initial calendar month without applying a filter. A shortcut proposes the same value as choosing that day or range in the calendar, leaving other preset values untouched.
 
