@@ -6,10 +6,11 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 
-export function ChoicePicker({ source, selected, showSingleSelection, onMultipleChange, multipleIndicator, choose, labels }: {
-  source?: ChoiceSource;
+export function ChoicePicker({ source, selected, showSingleSelection, onNeutral, onMultipleChange, multipleIndicator, choose, labels }: {
+  source?: ChoiceSource<string | null>;
   selected: readonly string[];
   showSingleSelection?: boolean;
+  onNeutral?: () => void;
   onMultipleChange?: (ids: string[]) => void;
   multipleIndicator?: "checkbox";
   choose: (id: string) => void;
@@ -17,7 +18,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
 }) {
   const { messages: { filters: copy, common } } = useMessages();
   const [request, setRequest] = useState<{ search: string; cursor?: string }>({ search: "" });
-  const [result, setResult] = useState<{ request: typeof request; items: readonly Choice[]; nextCursor?: string; failed?: boolean; load: NonNullable<ChoiceSource["load"]> }>();
+  const [result, setResult] = useState<{ request: typeof request; items: readonly Choice<string | null>[]; nextCursor?: string; failed?: boolean; load: NonNullable<ChoiceSource<string | null>["load"]> }>();
   const load = source?.load;
   const current = result?.load === load && result?.request === request ? result : undefined;
   useEffect(() => {
@@ -40,7 +41,10 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
     return () => controller.abort();
   }, [load, request]);
 
-  const items = load ? current?.items ?? noItems : source?.items ?? noItems;
+  const choices = load ? current?.items ?? noItems : source?.items ?? noItems;
+  // Valid select IDs are nonempty strings. Use an empty key only inside the list.
+  const neutral = onNeutral && choices.some(({ id }) => id === null);
+  const items = choices.map(({ id, label }) => ({ id: id ?? "", label }));
   const unavailable = selected.filter((id) => !items.some((item) => item.id === id));
   function change(ids: string[]) {
     for (const item of items) if (ids.includes(item.id)) labels.set(item.id, item.label);
@@ -52,8 +56,9 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
   return (
     <SearchablePicker label={copy.searchOptions} listLabel={copy.optionsList} items={items}
       selection={onMultipleChange ? { mode: "multiple", ids: selected, onChange: change, indicator: multipleIndicator }
-        : showSingleSelection ? { mode: "single", ids: selected } : undefined}
+        : showSingleSelection ? { mode: "single", ids: neutral && !selected.length ? [""] : selected } : undefined}
       onChoose={(id) => {
+        if (neutral && id === "") return onNeutral();
         const item = items.find((entry) => entry.id === id);
         if (!item) return;
         if (onMultipleChange) change(selected.includes(id) ? selected.filter((key) => key !== id) : [...selected, id]);
@@ -72,7 +77,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onMultiple
   );
 }
 
-export function displayValue(value: unknown, labels: ReadonlyMap<string, string>, source?: ChoiceSource) {
+export function displayValue(value: unknown, labels: ReadonlyMap<string, string>, source?: ChoiceSource<string | null>) {
   const display = (entry: unknown) => {
     if (typeof entry === "string" && source) return labels.get(entry) ?? source.items?.find(({ id }) => id === entry)?.label ?? entry;
     return typeof entry === "object" && entry !== null ? JSON.stringify(entry) : String(entry);

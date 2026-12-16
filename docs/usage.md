@@ -57,6 +57,26 @@ const createdColumn = {
 
 The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
+## Configure a single-select preset
+
+Single-select presets show only the choices you supply. To let users reset the filter from the menu, include one option with `id: null` anywhere in the list. You choose and translate its label. Set `defaultValue` to a choice ID to start an uncontrolled table filtered, or omit it to start unfiltered.
+
+```tsx
+const status = {
+  id: "status", kind: "select", field: "status", label: "Status",
+  defaultValue: "active",
+  choices: { items: [
+    { id: null, label: "All statuses" },
+    { id: "active", label: "Active" },
+    { id: "inactive", label: "Inactive" },
+  ] },
+} as const;
+```
+
+Choosing **All statuses** removes `status` from `query.presets` while keeping search and other filters. It does not reapply the default. In controlled or server mode, set the initial ID in `query.presets` yourself. Omit the ID for unfiltered results.
+
+Use `null` for a reset even if the label is “None”. A string ID such as `"none"` filters for that actual value. A loader can return the same `null` choice in its results. Without it, the menu offers no reset action. Multi-select presets and builder choices require string IDs.
+
 ## Migrate from details to rowActions
 
 `DataTable`’s `details` prop and the `RecordDetails<T>` and `DetailsContext<T>` types are deprecated. Existing integrations still work. The built-in drawer and its dedicated API will be removed in a future breaking release. `RowContext<T>` remains supported.
