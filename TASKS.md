@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[URL-controlled filters (#9)](https://github.com/mohamedtsx/tableweave-react/issues/9) — verified locally:** The [browser example](docs/url-filters.md) was extracted from Markdown and typechecked against the local build. Chromium confirmed first-rule opening and focus, cancellation, rejection, independent duplicate edits and removal, unchanged request criteria for duplicates, direct links and Back/Forward with synthetic pages.
+
 **Current handoff — 0.1.0 public preview:** [Tableweave on GitHub](https://github.com/mohamedtsx/tableweave-react) is the new MIT-licensed home. The [verified package](docs/evidence/0.1.0-preview.md) is intended for the [GitHub prerelease](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) and the npm `preview` tag. npm publication requires authenticated access; visual acceptance and the real-app pilot remain open for supported rollout.
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.

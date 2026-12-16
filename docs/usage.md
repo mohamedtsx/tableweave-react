@@ -59,6 +59,8 @@ The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset
 
 ## Add an adapter for server paging
 
+For a URL-backed builder, [preserve the generated rule IDs](url-filters.md) when accepting proposals and restoring history. The example separates route state from the page request.
+
 Add a feature-local `table/query.ts` when you need to translate between the app's URL or API and Tableweave's query and page types. For example, an orders feature can add a table without moving its route, data code, or domain components:
 
 ```text

@@ -23,6 +23,8 @@ Don't add an accepted-query store unless needed; the hook can own client intent.
 
 ## Known-total server page
 
+For controlled builders, round-trip `next.builder.rules` with each proposed `id` through URL validation, direct links and Back/Forward. Never regenerate IDs by index or match by criteria. Keep duplicate rules independently editable in the UI; strip IDs and collapse equivalent clauses only in the API payload and cache key. Check first-rule focus on acceptance, cancellation and rejection.
+
 ```text
 features/bookings/
 ├── page.tsx            [modify] keep links, auth and recovery; hand off intent and snapshot
