@@ -71,8 +71,8 @@ export function Playground({ args, restore, resetArgs }: { args: Config; restore
     setProposal({ query: next, accepted, pending });
     if (accepted) setQuery(next);
   }
-  function changeRow(id: string, action: "replace" | "remove") {
-    setRows((before) => action === "remove" ? before.filter((row) => row.id !== id) : before.map((row): RecordRow => row.id === id
+  function replaceRow(id: string) {
+    setRows((before) => before.map((row): RecordRow => row.id === id
       ? { ...row, name: row.name.endsWith(" (updated)") ? row.name.slice(0, -10) : `${row.name} (updated)` } : row));
   }
   const View = config.mode === "server" ? ServerTable : ClientTable;
@@ -81,7 +81,7 @@ export function Playground({ args, restore, resetArgs }: { args: Config; restore
       <Button size="sm" variant="secondary" onPress={restore}>Restore table access</Button></section>
       : <View key={epoch} config={config} options={{ columns, selectable: selectionFor(config.selection), presets: activePresets, multiSort: config.sort === "multi", dates }}
         rows={rows} query={query} proposal={proposal} onQuery={onQuery} correctPage={correctPage} restore={restore}
-        changeRow={changeRow} restoreRows={() => setRows(records[config.dataset])} />}
+        replaceRow={replaceRow} restoreRows={() => setRows(records[config.dataset])} />}
     <footer className="lab-footer">
       {config.mode === "server" && <p>Browser simulation · Responses take five seconds.</p>}
       <Button size="sm" variant="secondary" onPress={reset}>Reset playground</Button>

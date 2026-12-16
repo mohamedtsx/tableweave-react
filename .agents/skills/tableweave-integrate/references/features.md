@@ -49,9 +49,9 @@ Tableweave
 │  ├─ [Styled] Eligible-page select-all and mixed state; off-page IDs survive paging
 │  ├─ [Styled] Floating selected count and Clear selection
 │  └─ [App] Toolbar, row, and bulk actions; bulk gets IDs plus loaded rows only
-├─ 09 Responsive record details [Styled]
-│  ├─ Independent Details button; logical-end drawer or full-screen on narrow views
-│  ├─ [App] Title, content, and optional actions; existing route as an alternative
+├─ 09 Record views [App]
+│  ├─ [Styled] rowActions supplies id, row and busy
+│  ├─ App-owned trigger, drawer, dialog or existing route
 │  └─ Follow latest loaded row by ID; close when absent or obsolete; restore focus
 ├─ 10 Data states, freshness, and recovery
 │  ├─ [Styled] Loading, blocking error, empty dataset, and no matches
@@ -106,7 +106,7 @@ Declare `filter` on a column as a semantic kind or `{ kind, operators?, customOp
 
 ## Actions, recovery, and language
 
-- `selectable: true` or an eligibility predicate opts in. Header select-all touches only eligible displayed rows; off-page IDs remain. `bulkActions({ ids, rows, busy, clear })` supplies IDs plus only loaded selected objects. `rowActions({ id, row, busy })`, `toolbarActions`, and `details: { title?, render, actions? }` are app slots, not permissions. Details is an explicit button, a logical-end desktop drawer, fullscreen narrow, and closes when the record disappears or becomes obsolete. Use `label` and, where helpful, `getRowLabel` for meaningful names.
+- `selectable: true` or an eligibility predicate opts in. Header select-all touches only eligible displayed rows; off-page IDs remain. `bulkActions({ ids, rows, busy, clear })` supplies IDs plus only loaded selected objects. `rowActions({ id, row, busy })` and `toolbarActions` are app slots, not permissions. Prefer `rowActions` for record views; the built-in `details` drawer is deprecated. Use `label` and, where helpful, `getRowLabel` for meaningful names.
 - `recovery` supports `loading`, `error`, `empty`, `no-results`, `refreshing`, and `refresh-error`; errors/empty variants can have an app callback where its type permits. Blocking recovery hides stale rows and totals. Retained obsolete pages keep their range but block paging and record actions and don't allow changing row selection; explicit Clear selection can remain. The app must withhold private data and discard scoped UI on access loss, not merely disable controls.
 - Styled controls inherit app theme/font and HeroUI/React Aria `I18nProvider`; layout follows document `dir`. Arabic tags use Arabic; all other tags use English. Built-in digits are `0–9`, including dates. App owns labels, cells, choice names and custom messages/formatting. Locale changes alone should not alter request identity or reset query or selection. No custom catalog or per-table locale prop.
 

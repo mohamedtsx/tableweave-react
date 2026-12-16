@@ -77,6 +77,28 @@ Choosing **All statuses** removes `status` from `query.presets` while keeping se
 
 Use `null` for a reset even if the label is “None”. A string ID such as `"none"` filters for that actual value. A loader can return the same `null` choice in its results. Without it, the menu offers no reset action. Multi-select presets and builder choices require string IDs.
 
+## Migrate from details to rowActions
+
+`DataTable`’s `details` prop and the `RecordDetails<T>` and `DetailsContext<T>` types are deprecated. Existing integrations still work. The built-in drawer and its dedicated API will be removed in a future breaking release. `RowContext<T>` remains supported.
+
+Replace `details` with a button in `rowActions`. If you already render other actions, return them alongside the button. Pass the stable ID to your app’s drawer, dialog or route:
+
+```tsx
+<DataTable
+  table={table}
+  label="Projects"
+  rowActions={({ id, row, busy }) => (
+    <Button aria-label={`Open ${row.name}`} isDisabled={busy} onPress={() => openProject(id)}>
+      Open
+    </Button>
+  )}
+/>
+```
+
+Move `title`, `render` and `actions` into the app’s view. Your app now loads the record and handles errors and dismissal, including the old `close()` callback’s job. Keep the open ID separate from the table query. For a view based on displayed rows, resolve the ID against fresh data and dismiss if the record disappears or results become obsolete.
+
+The [Playground source](../stories/playground/table.tsx) shows a read-only HeroUI drawer. After Escape or Close, it focuses the original button if available, otherwise the **Live table** region.
+
 ## Add an adapter for server paging
 
 Add a feature-local `table/query.ts` when you need to translate between the app's URL or API and Tableweave's query and page types. For example, an orders feature can add a table without moving its route, data code, or domain components:

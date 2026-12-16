@@ -9,10 +9,12 @@ export interface RowContext<T> {
   busy: boolean;
 }
 
+/** @deprecated Use `RowContext` from `rowActions` and manage dismissal in the app. */
 export interface DetailsContext<T> extends RowContext<T> {
   close: () => void;
 }
 
+/** @deprecated Use `rowActions` to open an app-owned record view. */
 export interface RecordDetails<T> {
   title?: (row: T) => string;
   render: (context: DetailsContext<T>) => ReactNode;
