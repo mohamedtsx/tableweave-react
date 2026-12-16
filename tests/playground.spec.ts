@@ -1,10 +1,28 @@
 import { expect, test } from "./fixtures.js";
 import type { Page } from "@playwright/test";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { useTableweave } from "tableweave";
+import { DataTable } from "tableweave/heroui";
 
 const manager = "?path=/story/playground--workspace";
 const canvas = "iframe.html?id=playground--workspace&viewMode=story";
 const preview = (page: Page) => page.frameLocator("#storybook-preview-iframe");
 const control = (page: Page, name: string) => page.locator(`#control-${name}`);
+
+test("server HTML includes the required column but omits initially hidden headers and cells", async ({ page }) => {
+  const rows = [{ id: "A1", language: "French" }];
+  function Articles() {
+    const table = useTableweave({ rows, initialColumnVisibility: { id: false, language: false }, columns: [
+      { id: "id", header: "Reference", accessor: row => row.id },
+      { id: "language", header: "Language", accessor: row => row.language },
+    ] });
+    return createElement(DataTable<typeof rows[number]>, { table, label: "Articles" });
+  }
+  await page.setContent(renderToString(createElement(Articles)));
+  await expect(page.getByRole("columnheader")).toHaveText(["Reference"]);
+  await expect(page.locator("tbody td")).toHaveText(["A1"]);
+});
 
 test("the public manager opens its guide and reproduces a shared scenario", async ({ page }) => {
   const failures: string[] = [];

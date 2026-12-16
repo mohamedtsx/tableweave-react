@@ -57,6 +57,20 @@ const createdColumn = {
 
 The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
+## Start with some columns hidden
+
+Pass `initialColumnVisibility` to `useTableweave` with either client rows or a server page. Use column IDs as keys. Omitted columns start visible, and the first data column always starts visible.
+
+```tsx
+const table = useTableweave({
+  rows, columns,
+  initialColumnVisibility: { sourceLanguage: false, publishedLanguages: false },
+});
+return <DataTable table={table} label="Articles" showSettings />;
+```
+
+For SSR, supply the same initial values on the server and client. An effect runs too late to change the server HTML. Users can reveal columns in **Settings → Shown columns**. The hook reads the map once per mount; to remember choices across reloads, supply saved preferences on the next mount. Hiding a column does not restrict access to the row data.
+
 ## Configure a single-select preset
 
 Single-select presets show only the choices you supply. To let users reset the filter from the menu, include one option with `id: null` anywhere in the list. You choose and translate its label. Set `defaultValue` to a choice ID to start an uncontrolled table filtered, or omit it to start unfiltered.

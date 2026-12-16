@@ -100,4 +100,7 @@ export const presets = [
 ] as const satisfies readonly TableweavePreset<RecordRow>[];
 
 export type PresetId = typeof presets[number]["id"];
-export const hiddenColumns = ["team", "urgent", "updated", "labels", "tags", "region", "planned", "window", "code"];
+export const initialColumnVisibility = {
+  team: false, urgent: false, updated: false, labels: false, tags: false,
+  region: false, planned: false, window: false, code: false,
+};
