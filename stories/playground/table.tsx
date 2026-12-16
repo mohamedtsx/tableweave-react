@@ -7,7 +7,7 @@ import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tablewe
 import { DataTable } from "tableweave/heroui";
 import type { TableRecovery } from "tableweave/heroui";
 import type { Config } from "./config.js";
-import { canSelect, hiddenColumns } from "./data.js";
+import { canSelect, initialColumnVisibility } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { EditorControl } from "./editors.js";
 
@@ -34,7 +34,7 @@ function fixturePage(matching: Row<RecordRow>[], pageIndex: number, pageSize: nu
 
 export function ClientTable(props: Props) {
   const { config, options, rows, query, onQuery, correctPage } = props;
-  const table = useTableweave({ ...options, rows, query: config.policy === "local" ? undefined : query,
+  const table = useTableweave({ ...options, rows, initialColumnVisibility, query: config.policy === "local" ? undefined : query,
     initialPageSize: config.pagination ? query.pagination.pageSize : undefined, onQueryChange: onQuery });
   const last = Math.max(0, table.getPageCount() - 1);
   useLayoutEffect(() => {
@@ -72,7 +72,7 @@ export function ServerTable(props: Props) {
     ? (!response || pending === "body" ? "loading" : current ? "refreshing" : "obsolete")
     : retains(config.recovery) && !response ? (config.recovery.endsWith("-error") ? "error" : "loading") : config.recovery;
   const page = recovery === "ready" || retains(recovery) ? response?.page : undefined;
-  const table = useTableweave({ ...options, query, onQueryChange: onQuery, server: { page } });
+  const table = useTableweave({ ...options, initialColumnVisibility, query, onQueryChange: onQuery, server: { page } });
   const empty = page?.rowCount === 0 && recovery === "ready" ? (rows.length ? "no-results" : "empty") : undefined;
   return <Preview {...props} table={table} recoveryState={recovery} pending={pending === "body" ? undefined : pending}
     automaticallyObsolete={!current} empty={empty} restore={() => {
@@ -122,9 +122,6 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
   table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: Pending; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
 }) {
   const [notice, setNotice] = useState("");
-  useLayoutEffect(() => {
-    table.setColumnVisibility(Object.fromEntries(hiddenColumns.map((id) => [id, false])));
-  }, [table]);
   useLayoutEffect(() => {
     if (config.selection === "none" || config.selection === "off") table.resetRowSelection(true);
     if (config.selection === "eligible") table.setRowSelection((before) => Object.fromEntries(Object.entries(before).filter(([id]) => {

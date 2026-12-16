@@ -75,6 +75,8 @@ Only explicitly sortable columns appear, independently of visibility. A field ch
 
 ## Settings and client pagination
 
+`initialColumnVisibility` sets starting visibility by column ID once per table mount in both data modes. Only `false` hides a column. The first data column stays visible. With matching options, server HTML and the first hydrated render include the same headers and cells. Settings reflects that initial state and lets users reveal hidden columns. Renders, sorting, filtering and paging preserve their choices. Visibility stays outside the query; the app owns persistence across mounts.
+
 Settings opens one anchored popover. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. **Layout** is available whenever Settings is shown. Choosing an entry replaces the menu with its titled editor in the same popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
 
 Shown columns uses a checkbox group with visible columns checked and required columns checked and disabled. Changes apply immediately without changing the page or selection. Load limit uses a radio group for 10, 25, 50, and 100, with a trailing check on the selected option. A different size applies immediately and returns to page one while preserving selection. The editors stay open for further changes and have no Apply button.

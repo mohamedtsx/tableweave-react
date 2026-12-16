@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `useTableweave` accepts [`initialColumnVisibility`](docs/usage.md#start-with-some-columns-hidden) for client and server data, including server-rendered HTML.
 - Single-select presets no longer include **Clear selection**. [Supply an optional `id: null` reset choice and a `defaultValue`](docs/usage.md#configure-a-single-select-preset).
 - Deprecated `DataTable`’s `details` prop, `RecordDetails` and `DetailsContext`. Existing integrations keep working until a future breaking release. [Use `rowActions` for app-owned record views](docs/usage.md#migrate-from-details-to-rowactions).
 

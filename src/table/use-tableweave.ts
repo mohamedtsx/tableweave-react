@@ -21,6 +21,8 @@ export interface TableweaveColumn<T> {
 
 interface TableweaveConfig<T> {
   columns: readonly TableweaveColumn<T>[];
+  /** Set optional column IDs to false to hide them on the first render. Read once per mount. */
+  initialColumnVisibility?: Record<string, boolean>;
   selectable?: boolean | ((row: T) => boolean);
   multiSort?: boolean;
   presets?: readonly TableweavePreset<T>[];
@@ -62,6 +64,7 @@ export function useTableweave<T>({
   rows,
   columns,
   getRowId,
+  initialColumnVisibility,
   selectable = false,
   initialPageSize,
   multiSort = false,
@@ -89,6 +92,15 @@ export function useTableweave<T>({
     })),
     [columns],
   );
+  const [initialState] = useState(() => {
+    if (!initialColumnVisibility) return;
+    // TanStack enforces enableHiding on toggles, but not on initial visibility.
+    const columnVisibility: Record<string, boolean> = {};
+    for (const { id, enableHiding } of definitions) {
+      if (id && enableHiding && initialColumnVisibility[id] === false) columnVisibility[id] = false;
+    }
+    return { columnVisibility };
+  });
 
   const { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone, now = clock, relative = relativeDates } = dateOptions ?? {};
   const dates = useMemo(() => ({ timeZone, now, relative }), [timeZone, now, relative]);
@@ -128,6 +140,7 @@ export function useTableweave<T>({
   const table = useReactTable<T>({
     data: (manual ? page?.rows : rows) ?? noRows,
     columns: definitions,
+    initialState,
     getRowId: (row) => {
       const id = getRowId ? getRowId(row) : defaultId(row);
       if (typeof id !== "string" || !id.trim()) throw new Error("Tableweave requires a nonblank string row ID. Provide row.id or getRowId.");
