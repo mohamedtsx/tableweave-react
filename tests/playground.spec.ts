@@ -287,7 +287,10 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await choose.press("Space");
   const region = view.getByRole("button", { name: "Region", exact: true });
   await region.press("Enter");
-  await expect(view.getByRole("option", { name: "All", exact: true })).toHaveAttribute("aria-selected", "true");
+  const menu = view.getByRole("dialog", { name: "Region" });
+  const allRegions = menu.getByRole("option", { name: "All regions", exact: true });
+  await expect(menu.getByRole("option")).toHaveText(["North", "South", "All regions"]);
+  await expect(allRegions).toHaveAttribute("aria-selected", "true");
   await view.getByRole("option", { name: "North", exact: true }).click();
   const activeRegion = view.getByRole("button", { name: "Region: North", exact: true });
   const updates = control(page, "policy");
@@ -297,9 +300,7 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await updates.selectOption({ label: "App rejects changes" });
   await activeRegion.click();
   await expect(view.getByRole("option", { name: "North", exact: true })).toHaveAttribute("aria-selected", "true");
-  const menu = view.getByRole("dialog", { name: "Region" });
   await expect(menu.getByRole("button", { name: "Clear selection" })).toHaveCount(0);
-  const allRegions = menu.getByRole("option", { name: "All", exact: true });
   await allRegions.press("Enter");
   await expect(activeRegion).toHaveAttribute("aria-expanded", "true");
   await expect(view.getByRole("option", { name: "North", exact: true })).toHaveAttribute("aria-selected", "true");

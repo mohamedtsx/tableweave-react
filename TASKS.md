@@ -70,7 +70,7 @@
 
 **Table layout settings — verified:** The two [presentation-only toggles](docs/behavior.md#settings-and-client-pagination) are available in English and Arabic. `pnpm typecheck` and focused Chromium checks on the working tree passed: keyboard and focus return, independent toggles, connected borders, and preserved page and selection on Project Work at 1440 px LTR; actual wrapping and horizontal scrolling in the Filter playground at 390 px LTR and RTL. No dependency, API, or release changes.
 
-**[Single-select neutral option (#8)](https://github.com/mohamedtsx/tableweave-react/issues/8) — verified locally:** The [neutral option](docs/usage.md#configure-a-single-select-preset) replaces the single-select footer. Typecheck, package lint, Storybook build and focused Chromium checks passed for controlled acceptance and rejection, keyboard focus, narrow Arabic RTL, a custom label, local default, async loading and failure, a real `all` ID and independent multi-select clearing.
+**[Single-select neutral option (#8)](https://github.com/mohamedtsx/tableweave-react/issues/8) — verified locally:** Apps supply the [optional reset choice](docs/usage.md#configure-a-single-select-preset) in their own list. Typecheck, package lint, Storybook build and the Playwright selection journey passed. A Chromium fixture confirmed omission, local defaults, async ordering and search, literal `none` filtering and reset without losing a second filter.
 
 | Slice | Status | Outcome and exit check |
 | --- | --- | --- |

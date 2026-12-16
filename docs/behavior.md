@@ -34,7 +34,7 @@ Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups co
 
 The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
 
-Single-select presets start with a neutral **All** option (**الكل** in Arabic), customizable with `neutralLabel`. It remains available during picker search, loading and errors. Choosing it removes only that preset from the query. A `defaultValue` seeds an uncontrolled table once; clearing never reapplies it. Controlled queries own their starting values. The neutral trigger shows the preset name.
+Single-select presets show only app-supplied choices, in the supplied order. An optional choice with `id: null` resets that preset and is checked when unfiltered. Its label, localization, search and paging follow the same rules as other choices. Nonempty string IDs, including `"none"` and `"all"`, always filter. A `defaultValue` seeds an uncontrolled table once; clearing never reapplies it. Controlled queries own their starting values. The neutral trigger shows the preset name.
 
 Both choice menus check the accepted choice or choices. Only multi-select has a **Clear selection** footer, disabled when neutral. It clears even choices hidden by search. After an accepted reset the menu dismisses and focus returns to the trigger. Rejection keeps the menu open and preserves the accepted choices and row selection.
 

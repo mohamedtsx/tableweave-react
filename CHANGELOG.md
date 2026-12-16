@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Single-select presets replace **Clear selection** with a localized **All** option. [Configure `neutralLabel` and `defaultValue`](docs/usage.md#configure-a-single-select-preset) and remove any synthetic reset choice from your options.
+- Single-select presets no longer include **Clear selection**. [Supply an optional `id: null` reset choice and a `defaultValue`](docs/usage.md#configure-a-single-select-preset).
 
 ## 0.1.0 — public preview
 

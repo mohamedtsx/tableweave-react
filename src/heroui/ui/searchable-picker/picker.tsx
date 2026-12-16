@@ -3,17 +3,13 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMessages } from "@/locales/use-messages.js";
 
-// App option IDs are strings. This list-only key never enters a query or a loader.
-const neutralKey = -1;
-
 export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, selection, empty, footer }: {
   label: string;
   listLabel: string;
   items: readonly { id: string; label: string }[];
   onChoose: (id: string) => void;
   onSearch?: (term: string) => void;
-  selection?: { mode: "single"; ids: readonly string[]; neutral?: { label: string; choose: () => void } }
-    | { mode: "multiple"; ids: readonly string[]; onChange: (ids: string[]) => void; indicator?: "checkbox" };
+  selection?: { mode: "single"; ids: readonly string[] } | { mode: "multiple"; ids: readonly string[]; onChange: (ids: string[]) => void; indicator?: "checkbox" };
   empty?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -22,7 +18,6 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
   const termKey = term.trim().toLocaleLowerCase();
   const matches = onSearch ? items : items.filter((item) => item.label.toLocaleLowerCase().includes(termKey));
   const checkboxes = selection?.mode === "multiple" && selection.indicator === "checkbox";
-  const neutral = selection?.mode === "single" ? selection.neutral : undefined;
   return (
     <div className="tw-picker">
       <SearchField aria-label={label} variant="secondary" value={term} onChange={(value) => { setTerm(value); onSearch?.(value); }}
@@ -33,14 +28,13 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
           <SearchField.ClearButton aria-label={common.clearSearch} />
         </SearchField.Group>
       </SearchField>
-      {(neutral || matches.length > 0 || empty === undefined) && (
+      {matches.length > 0 || empty === undefined ? (
         <ListBox aria-label={listLabel} onAction={selection ? undefined : (key) => onChoose(String(key))}
           renderEmptyState={() => items.length ? common.noMatches : common.noFields}
-          selectionMode={selection?.mode ?? "none"} selectedKeys={neutral && !selection?.ids.length ? [neutralKey] : selection?.ids}
+          selectionMode={selection?.mode ?? "none"} selectedKeys={selection?.ids}
           disallowEmptySelection={selection?.mode === "single"}
           onSelectionChange={selection ? (keys) => {
             if (selection.mode === "single") {
-              if (neutral && keys !== "all" && keys.has(neutralKey)) return neutral.choose();
               const match = keys === "all" ? undefined : matches.find(({ id }) => keys.has(id));
               if (match) onChoose(match.id);
               return;
@@ -51,7 +45,6 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
               ...matches.filter(({ id }) => keys === "all" || keys.has(id)).map(({ id }) => id),
             ]);
           } : undefined}>
-          {neutral && <ListBox.Item id={neutralKey} textValue={neutral.label}>{neutral.label}<ListBox.ItemIndicator /></ListBox.Item>}
           {matches.map(({ id, label }) => <ListBox.Item key={id} id={id} textValue={label}>
             {({ isSelected }) => <>
               {/* Omit Checkbox.Content so the option is the only interactive control. */}
@@ -65,8 +58,7 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
             </>}
           </ListBox.Item>)}
         </ListBox>
-      )}
-      {!matches.length && empty}
+      ) : empty}
       {footer}
     </div>
   );

@@ -115,7 +115,6 @@ export const ar: Messages = {
     optionsList: "الخيارات",
     noOptions: "لا توجد خيارات مطابقة",
     loadMore: "عرض المزيد",
-    allChoices: "الكل",
     clearChoiceSelection: "إلغاء التحديد",
     unavailable: (s) => `${isolate(s)} · غير متاح`,
   },

@@ -8,11 +8,11 @@ import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker, displayValue } from "../choice-picker.js";
 import type { PresetValueProps } from "./types.js";
 
-export type ChoicePresetProps = PresetValueProps & { label: string; choices: ChoiceSource; showLabel: boolean };
+export type ChoicePresetProps = PresetValueProps & { label: string; choices: ChoiceSource<string | null>; showLabel: boolean };
 
 const triggerStyles = selectVariants({ variant: "secondary" });
 
-export function ChoiceEditor({ label, choices, showLabel, multiple, neutralLabel, value, setValue, pending }: ChoicePresetProps & { multiple?: boolean; neutralLabel?: string }) {
+export function ChoiceEditor({ label, choices, showLabel, multiple, value, setValue, pending }: ChoicePresetProps & { multiple?: boolean }) {
   const { messages: { filters } } = useMessages();
   const [open, setOpen] = useState(false);
   // A valid proposal can still be rejected by a controlled table.
@@ -42,9 +42,8 @@ export function ChoiceEditor({ label, choices, showLabel, multiple, neutralLabel
             : <Select.Indicator className={triggerStyles.indicator()} data-open={open || undefined} aria-hidden="true" />}
         </AriaButton>
       </div>}>
-      <ChoicePicker source={choices} labels={labels} selected={selected} onMultipleChange={multiple ? setValue : undefined}
-        neutral={multiple ? undefined : { label: neutralLabel?.trim() || filters.allChoices, choose: () => setValue(undefined) }}
-        choose={setValue} />
+      <ChoicePicker source={choices} labels={labels} selected={selected} showSingleSelection={!multiple}
+        onMultipleChange={multiple ? setValue : undefined} onNeutral={() => setValue(undefined)} choose={setValue} />
     </ValueEditorPopover>
   );
 }
