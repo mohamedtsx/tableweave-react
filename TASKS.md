@@ -18,6 +18,8 @@
 
 **Server request lifecycle — verified:** Server simulation delays fixture responses by five seconds for initial load and accepted page, search, filter, and sort changes. [Focused Chromium checks](docs/evidence/storybook.md#server-request-lifecycle) covered initial loading, retained rows and range, superseded search requests, and manual recovery. Playground only; no library or release changes.
 
+**[Popover header alignment (#5)](https://github.com/mohamedtsx/tableweave-react/issues/5) — verified:** The shared editor header reserves space for Back. Chromium on the static Playground measured no title or Close shift through Settings → Shown columns → Back at 1440, 768, 767 and 390 px LTR and 390 px RTL. The 16 px top inset and Back/Escape focus return were preserved.
+
 **Builder match selector outline — verified:** In Chromium, the Select trigger matched the adjacent rule’s border and radius at desktop and narrow RTL widths. Selecting Match any updated the accepted query, and Escape returned focus to the trigger.
 
 **Paged choice button width — implemented:** **Load more** uses the stock full-width Button prop in the shared choice picker. Paging and focus logic are unchanged; no separate browser check was run.
