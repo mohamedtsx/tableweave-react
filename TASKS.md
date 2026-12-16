@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[Issue #4](https://github.com/mohamedtsx/tableweave-react/issues/4) — verified locally:** [Migration guide](docs/usage.md#migrate-from-details-to-rowactions) and read-only Playground drawer via `rowActions`. Typecheck, package lint and static Storybook build passed. The generated grid, drawer and styled entry matched the local 0.1.2 tarball except for declaration comments. Chromium confirmed Escape and Close focus return at 1440 px LTR and 390 px RTL, and fallback to Live table on switching to an empty dataset.
+
 **Current handoff — 0.1.0 public preview:** [Tableweave on GitHub](https://github.com/mohamedtsx/tableweave-react) is the new MIT-licensed home. The [verified package](docs/evidence/0.1.0-preview.md) is intended for the [GitHub prerelease](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) and the npm `preview` tag. npm publication requires authenticated access; visual acceptance and the real-app pilot remain open for supported rollout.
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.

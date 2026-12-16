@@ -49,6 +49,9 @@
 .lab-footer button { margin-inline-start: auto; }
 .lab-record { display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 0.85rem; padding-block: 0.75rem; }
 .lab-record dt { font-weight: 650; }
+@media (max-width: 40rem) {
+  .lab-record-drawer { width: 100%; max-width: 100%; }
+}
 .lab-notice { padding-block: 0.3rem; }
 .lab-native { display: grid; gap: 0.7rem; padding: 0.8rem; }
 .lab-native-scroll { overflow-x: auto; }

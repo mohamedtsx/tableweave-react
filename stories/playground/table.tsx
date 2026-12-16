@@ -1,7 +1,7 @@
-import { Button, I18nProvider } from "@heroui/react";
+import { Button, Drawer, I18nProvider } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Row, Table } from "@tanstack/react-table";
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { getTableweaveBuilder, getTableweavePage, useTableweave } from "tableweave";
 import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tableweave";
 import { DataTable } from "tableweave/heroui";
@@ -17,7 +17,7 @@ export type Proposal = { query: TableweaveQuery; accepted: boolean; pending?: "b
 interface Props {
   config: Config; options: Options; rows: RecordRow[]; query: TableweaveQuery; proposal?: Proposal;
   onQuery: (query: TableweaveQuery) => void; correctPage: (pageIndex: number) => void; restore: () => void;
-  changeRow: (id: string, action: "replace" | "remove") => void; restoreRows: () => void;
+  replaceRow: (id: string) => void; restoreRows: () => void;
 }
 
 export const selectionFor = (value: Config["selection"]) => value === "eligible" ? canSelect : value === "none" ? () => false : value === "all";
@@ -118,7 +118,7 @@ function NativeTable({ table, recovery, showVisibility }: { table: Table<RecordR
   </div>;
 }
 
-function Preview({ table, config, query, proposal, restore, changeRow, restoreRows, recoveryState = config.recovery, pending, automaticallyObsolete = false, empty }: Props & {
+function Preview({ table, config, query, proposal, restore, replaceRow, restoreRows, recoveryState = config.recovery, pending, automaticallyObsolete = false, empty }: Props & {
   table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: Pending; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
 }) {
   const [notice, setNotice] = useState("");
@@ -142,24 +142,56 @@ function Preview({ table, config, query, proposal, restore, changeRow, restoreRo
   const builder = getTableweaveBuilder(table);
   const accepted: TableweaveQuery = { builder: builder?.query ?? query.builder, presets: builder?.values ?? {}, sorting: table.getState().sorting, pagination: table.getState().pagination };
   const obsolete = Boolean(recovery && "obsolete" in recovery && recovery.obsolete);
+  const [openId, setOpenId] = useState<string>();
+  const opener = useRef<HTMLElement>(null);
+  const preview = useRef<HTMLElement>(null);
+  const record = config.renderer === "styled" && config.details && !obsolete && openId !== undefined
+    ? rows.find(({ id }) => id === openId)?.original : undefined;
+  useLayoutEffect(() => {
+    if (!record) setOpenId(undefined);
+  }, [record]);
+
+  // Let the drawer restore grid focus first, then move from the row to the action.
+  const restoreOnExit = useCallback((backdrop: HTMLElement | null) => {
+    if (backdrop) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const button = opener.current;
+      const target = button?.isConnected && !button.matches(':disabled,[aria-disabled="true"]') ? button : preview.current;
+      target?.focus({ preventScroll: true });
+    }));
+  }, []);
+
   return <>
-    <section className="lab-preview" aria-label="Live table" dir={config.locale === "ar-EG" ? "rtl" : "ltr"}>
+    <section className="lab-preview" aria-label="Live table" ref={preview} tabIndex={-1} dir={config.locale === "ar-EG" ? "rtl" : "ltr"}>
       <I18nProvider locale={config.locale}>
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
           : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery} showSettings={config.settings}
             toolbarActions={config.toolbarActions ? <Button size="sm" variant="primary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
-            rowActions={config.rowActions ? ({ row, busy }) => <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Replace ${row.id}`}
-              onPress={() => changeRow(row.id, "replace")}>Replace</Button> : undefined}
+            rowActions={config.details || config.rowActions ? ({ id, row, busy }) => <>
+              {config.details && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Open ${row.name}`}
+                aria-haspopup="dialog" onPress={({ target }) => {
+                  if (target instanceof HTMLElement) opener.current = target;
+                  setOpenId(id);
+                }}>Open</Button>}
+              {config.rowActions && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Replace ${id}`}
+                onPress={() => replaceRow(id)}>Replace</Button>}
+            </> : undefined}
             bulkActions={config.bulkActions ? ({ ids, rows: loaded, busy, clear }) => <>
               <Button size="sm" variant="secondary" isDisabled={busy} onPress={() => setNotice(`${ids.length} selected · ${loaded.length} currently loaded.`)}>Review selected</Button>
               <Button size="sm" variant="ghost" onPress={clear}>Clear</Button>
-            </> : undefined}
-            details={config.details ? { title: (row) => row.name, render: ({ row }) => <dl className="lab-record">
-              <dt>Reference</dt><dd>{row.id}</dd><dt>Status</dt><dd>{row.status}</dd><dt>Effort</dt><dd>{row.effort ?? "Not set"}</dd><dt>Due date</dt><dd>{row.due ?? "Not set"}</dd>
-            </dl>, actions: ({ row, busy }) => <>
-              <Button size="sm" variant="secondary" isDisabled={busy} onPress={() => changeRow(row.id, "replace")}>Replace record</Button>
-              <Button size="sm" variant="danger" isDisabled={busy} onPress={() => changeRow(row.id, "remove")}>Remove record</Button>
-            </> } : undefined} />}
+            </> : undefined} />}
+        <Drawer.Backdrop ref={restoreOnExit} isOpen={!!record} onOpenChange={(open) => { if (!open) setOpenId(undefined); }}>
+          <Drawer.Content placement="right">
+            <Drawer.Dialog className="lab-record-drawer">
+              <Drawer.CloseTrigger aria-label="Close record" autoFocus />
+              <Drawer.Header><Drawer.Heading>{record?.name ?? "Record"}</Drawer.Heading></Drawer.Header>
+              {record && <Drawer.Body><dl className="lab-record">
+                <dt>Reference</dt><dd>{record.id}</dd><dt>Status</dt><dd>{record.status}</dd>
+                <dt>Effort</dt><dd>{record.effort ?? "Not set"}</dd><dt>Due date</dt><dd>{record.due ?? "Not set"}</dd>
+              </dl></Drawer.Body>}
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
       </I18nProvider>
     </section>
     {notice && <p role="status" className="lab-notice">{notice}</p>}
