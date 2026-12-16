@@ -57,6 +57,28 @@ const createdColumn = {
 
 The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
+## Migrate from details to rowActions
+
+`DataTable`’s `details` prop and the `RecordDetails<T>` and `DetailsContext<T>` types are deprecated. Existing integrations still work. The built-in drawer and its dedicated API will be removed in a future breaking release. `RowContext<T>` remains supported.
+
+Replace `details` with a button in `rowActions`. If you already render other actions, return them alongside the button. Pass the stable ID to your app’s drawer, dialog or route:
+
+```tsx
+<DataTable
+  table={table}
+  label="Projects"
+  rowActions={({ id, row, busy }) => (
+    <Button aria-label={`Open ${row.name}`} isDisabled={busy} onPress={() => openProject(id)}>
+      Open
+    </Button>
+  )}
+/>
+```
+
+Move `title`, `render` and `actions` into the app’s view. Your app now loads the record and handles errors and dismissal, including the old `close()` callback’s job. Keep the open ID separate from the table query. For a view based on displayed rows, resolve the ID against fresh data and dismiss if the record disappears or results become obsolete.
+
+The [Playground source](../stories/playground/table.tsx) shows a read-only HeroUI drawer. After Escape or Close, it focuses the original button if available, otherwise the **Live table** region.
+
 ## Add an adapter for server paging
 
 For a URL-backed builder, [preserve the generated rule IDs](url-filters.md) when accepting proposals and restoring history. The example separates route state from the page request.

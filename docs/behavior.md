@@ -89,7 +89,11 @@ The floating selection bar counts all selected IDs, including off-page IDs. App-
 
 ## Record details
 
-The independent Details button opens an app-rendered record by stable ID, not by position or by clicking a row. Checkboxes and app-supplied row actions never open it. On desktop, the drawer is at the logical end; it occupies the viewport on narrow screens. Escape and Close return focus to the opener when it remains available, otherwise to the table. The drawer reads the latest loaded object for that ID. If the record is removed, the table starts blocking recovery, or results become obsolete, dismiss the drawer and stop rendering its content. App code owns detail-specific loading, failures, mutations and confirmation; none change selection as a side effect of opening or closing details.
+`rowActions` supplies the stable `id`, current `row` and `busy` flag. Apps own the trigger, drawer, dialog or route, including loading, failures, mutations and dismissal. Opening or closing a view must not implicitly change selection or query state.
+
+In the Playground, **Open** shows the latest displayed object for that ID in a read-only [responsive drawer](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=209-2595). Disable Open during refresh. Dismiss and discard the ID if the record disappears, recovery blocks the table or results become obsolete. Escape and Close restore focus to the enabled opener, otherwise to the **Live table** region. The drawer sits at logical end on desktop and fills narrow screens.
+
+The deprecated `details` prop still renders its independent Details button and responsive drawer. Other row actions and checkboxes never open it. It retains the same record invalidation and focus behavior, falling back to the table frame.
 
 ## Recovery and server boundary
 
