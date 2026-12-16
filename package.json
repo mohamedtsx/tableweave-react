@@ -1,6 +1,6 @@
 {
   "name": "tableweave",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "React data table toolkit with headless and HeroUI entries",
   "license": "MIT",
   "repository": {
@@ -8,16 +8,40 @@
     "url": "git+https://github.com/mohamedtsx/tableweave-react.git"
   },
   "homepage": "https://github.com/mohamedtsx/tableweave-react#readme",
-  "bugs": { "url": "https://github.com/mohamedtsx/tableweave-react/issues" },
-  "keywords": ["react", "data-table", "typescript", "tanstack-table", "heroui"],
-  "publishConfig": { "access": "public", "tag": "preview" },
+  "bugs": {
+    "url": "https://github.com/mohamedtsx/tableweave-react/issues"
+  },
+  "keywords": [
+    "react",
+    "data-table",
+    "typescript",
+    "tanstack-table",
+    "heroui"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "preview"
+  },
   "type": "module",
   "packageManager": "pnpm@10.13.1",
-  "engines": { "node": "^22.12.0 || >=24.0.0" },
-  "files": ["dist", "src/heroui/**/*.css", "src/heroui/ui/icons/*.svg", "src/heroui/ui/icons/LICENSE.txt"],
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "files": [
+    "dist",
+    "src/heroui/**/*.css",
+    "src/heroui/ui/icons/*.svg",
+    "src/heroui/ui/icons/LICENSE.txt"
+  ],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./heroui": { "types": "./dist/heroui/index.d.ts", "import": "./dist/heroui/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./heroui": {
+      "types": "./dist/heroui/index.d.ts",
+      "import": "./dist/heroui/index.js"
+    },
     "./heroui.css": "./src/heroui/styles.css"
   },
   "scripts": {
@@ -37,9 +61,15 @@
     "tailwindcss": "^4.0.0"
   },
   "peerDependenciesMeta": {
-    "@heroui/react": { "optional": true },
-    "@heroui/styles": { "optional": true },
-    "tailwindcss": { "optional": true }
+    "@heroui/react": {
+      "optional": true
+    },
+    "@heroui/styles": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
