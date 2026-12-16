@@ -16,6 +16,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  /* Reserve the responsive height of HeroUI's small Back button. */
+  min-block-size: 2.25rem;
+}
+
+@media (min-width: 48rem) {
+  .tw-value-editor-header { min-block-size: 2rem; }
 }
 
 .tw-value-editor-heading {
