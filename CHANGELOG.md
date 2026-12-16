@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Deprecated `DataTable`’s `details` prop, `RecordDetails` and `DetailsContext`. Existing integrations keep working until a future breaking release. [Use `rowActions` for app-owned record views](docs/usage.md#migrate-from-details-to-rowactions).
+
 ## 0.1.0 — public preview
 
 - One ESM package with a typed, CSS-free controller and opt-in HeroUI renderer and CSS.

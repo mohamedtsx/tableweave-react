@@ -29,7 +29,9 @@ export interface DataTableProps<T> {
   recovery?: TableRecovery;
   bulkActions?: (selection: BulkSelection<T>) => ReactNode;
   toolbarActions?: ReactNode;
+  /** Render app actions, such as opening a drawer or navigating to a record by ID. */
   rowActions?: (context: RowContext<T>) => ReactNode;
+  /** @deprecated Use `rowActions` to open an app-owned record view. */
   details?: RecordDetails<T>;
 }
 
