@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[Server filter feedback (#6)](https://github.com/mohamedtsx/tableweave-react/issues/6) — verified locally:** In the static Playground, Chromium showed North and the spinner together at the first animation-frame check after acceptance for keyboard, mouse and emulated touch. A keyboard trace counted 160 HeroUI cell renders before the change and zero for the retained page afterward. Rejection, obsolete controls, fresh rows and range, same-ID replacement and column visibility passed. Typecheck, package lint, Storybook build and three focused Playwright journeys passed.
+
 **Current handoff — 0.1.0 public preview:** [Tableweave on GitHub](https://github.com/mohamedtsx/tableweave-react) is the new MIT-licensed home. The [verified package](docs/evidence/0.1.0-preview.md) is intended for the [GitHub prerelease](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) and the npm `preview` tag. npm publication requires authenticated access; visual acceptance and the real-app pilot remain open for supported rollout.
 
 **API follow-up verified:** Stable string `row.id` is the default, and server mode accepts one page snapshot. [API checks](docs/evidence/slice-5-server-preview.md#api-follow-up) covered compile-time options, pending and retained pages, response validation, query transitions, and fresh packed installs.

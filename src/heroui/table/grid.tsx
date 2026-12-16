@@ -1,7 +1,7 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Table as TableModel } from "@tanstack/react-table";
-import { useCallback, useId, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
@@ -31,6 +31,15 @@ export interface DataTableProps<T> {
   toolbarActions?: ReactNode;
   rowActions?: (context: RowContext<T>) => ReactNode;
   details?: RecordDetails<T>;
+}
+
+// The collection caches row content by identity. Keep controls live even when
+// the displayed page is retained across changes to the accepted query.
+type Control = "selection" | "actions";
+const RowControls = createContext<((id: string, kind: Control) => ReactNode) | null>(null);
+
+function RowControl({ id, kind }: { id: string; kind: Control }) {
+  return useContext(RowControls)?.(id, kind);
 }
 
 function SelectionBox({ label, disabled, variant = "secondary" }: { label: string; disabled?: boolean; variant?: "primary" | "secondary" }) {
@@ -63,7 +72,8 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     : status;
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
   const blocked = Boolean(recovery && !retained);
-  const rows = blocked ? [] : table.getRowModel().rows;
+  const model = blocked ? undefined : table.getRowModel();
+  const rows = model?.rows ?? [];
   const selection = table.options.enableRowSelection;
   const selectable = !blocked && (selection === true || typeof selection === "function");
   const obsolete = retained?.obsolete === true;
@@ -87,6 +97,19 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     if (Object.hasOwn(loaded, id)) return loaded[id].original;
   }, busy, frame);
   const hasRowTools = Boolean(details || rowActions);
+  const controls = (id: string, kind: Control) => {
+    // A collection can still have mounted cells from the outgoing page.
+    if (!model || !Object.hasOwn(model.rowsById, id)) return null;
+    const row = model.rowsById[id].original;
+    if (kind === "selection") return <SelectionBox label={messages.selection.row(getRowLabel?.(row) ?? id)} disabled={obsolete || !eligibleIds.has(id)} />;
+    return <div className="tw-row-tools">
+      {details && <Button size="sm" variant="ghost" aria-label={messages.details.forRow(getRowLabel?.(row) ?? id)}
+        aria-haspopup="dialog" isDisabled={obsolete} onPress={(event) => {
+          if (event.target instanceof HTMLElement) record.open(id, event.target);
+        }}>{messages.details.label}</Button>}
+      {!obsolete && rowActions?.({ id, row, busy })}
+    </div>;
+  };
   const pending = recovery?.kind === "refreshing" ? recovery.pending : undefined;
   const toolbar = (filter?: ReactNode) => {
     const hasQuery = Boolean(filter || sortable);
@@ -104,10 +127,8 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
       actions={toolbarActions} />;
   };
 
-  return (
-    <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
-      {retained?.kind === "refresh-error" && <Recovery state={retained} />}
+  const grid = (
+    <RowControls.Provider value={controls}>
       <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
         aria-label={hasTabs ? label : undefined}>
         <Table.ScrollContainer className="tw-table-scroll">
@@ -163,34 +184,32 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
               })}
               {hasRowTools && <Table.Column id="actions" className="tw-table-heading">{messages.details.actions}</Table.Column>}
             </Table.Header>
-            <Table.Body renderEmptyState={empty ? () => (
+            <Table.Body items={rows} dependencies={[table.getVisibleLeafColumns(), selectable, hasRowTools]} renderEmptyState={empty ? () => (
               <div className="tw-table-body-state"><Recovery state={empty} /></div>
             ) : undefined}>
-              {rows.map((row) => (
-                <Table.Row key={row.id} id={row.id}>
-                  {selectable && (
-                    <Table.Cell><SelectionBox label={messages.selection.row(getRowLabel?.(row.original) ?? row.id)} disabled={obsolete || !eligibleIds.has(row.id)} /></Table.Cell>
-                  )}
+              {(row) => (
+                <Table.Row id={row.id}>
+                  {selectable && <Table.Cell><RowControl id={row.id} kind="selection" /></Table.Cell>}
                   {row.getVisibleCells().map((cell) => (
                     <Table.Cell key={cell.id} className="tw-table-data-cell">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </Table.Cell>
                   ))}
-                  {hasRowTools && <Table.Cell>
-                    <div className="tw-row-tools">
-                      {details && <Button size="sm" variant="ghost" aria-label={messages.details.forRow(getRowLabel?.(row.original) ?? row.id)}
-                        aria-haspopup="dialog" isDisabled={obsolete} onPress={(event) => {
-                          if (event.target instanceof HTMLElement) record.open(row.id, event.target);
-                        }}>{messages.details.label}</Button>}
-                      {!obsolete && rowActions?.({ id: row.id, row: row.original, busy })}
-                    </div>
-                  </Table.Cell>}
+                  {hasRowTools && <Table.Cell><RowControl id={row.id} kind="actions" /></Table.Cell>}
                 </Table.Row>
-              ))}
+              )}
             </Table.Body>
           </Table.Content>
         </Table.ScrollContainer>
       </Table>
+    </RowControls.Provider>
+  );
+
+  return (
+    <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
+      {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
+      {retained?.kind === "refresh-error" && <Recovery state={retained} />}
+      {grid}
       {showPager && <Pagination table={table} page={page} disabled={!!table.options.manualPagination && obsolete} />}
       {details && record.panel}
     </div>
