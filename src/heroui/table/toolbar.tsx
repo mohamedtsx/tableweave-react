@@ -63,7 +63,8 @@ export function Toolbar({ presets, refresh, selectable, bulk, query, settings, a
       }
     };
 
-    update();
+    // The previous effect clears inert slots when the bar disappears.
+    if (bar) update();
     if (restore.current && !bar) {
       restore.current = false;
       const first = region.querySelector<HTMLElement>(

@@ -32,6 +32,8 @@ Derive ownership before the builder's field picker, including neutral presets an
 
 Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups control the same mounted results panel, keeping each preset independent. Arrow keys move focus; Enter, Space, or a click proposes the focused option. Only an accepted query marks an option selected; an unset or rejected value must not imply a filter that has not been applied.
 
+When the app accepts a choice and marks that preset pending, show the accepted label and replace its chevron with a spinner together on the next paint. Retain the displayed rows and range until the response arrives, with obsolete controls disabled. A rejected proposal keeps the accepted label and does not start loading.
+
 The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
 
 Select and multi-select presets show a checkmark on each visible option in the accepted selection. Both menus have a **Clear selection** button, disabled when the preset is neutral. It proposes a neutral value for that preset only, including choices hidden by the current search. On acceptance, the menu dismisses, focus returns to its trigger, and the usual criteria-change rules apply. On rejection, the menu stays open and the accepted choices and selected rows stay unchanged.

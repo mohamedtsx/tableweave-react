@@ -162,7 +162,7 @@ export function useTableweave<T>({
   useLayoutEffect(() => {
     if (previous.current !== criteria) {
       previous.current = criteria;
-      table.setRowSelection({});
+      if (Object.keys(table.getState().rowSelection).length) table.setRowSelection({});
     }
     if (initialPageSize !== undefined && !controlled) {
       const last = Math.max(0, table.getPageCount() - 1);
