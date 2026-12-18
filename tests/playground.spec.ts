@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures.js";
 import type { Page } from "@playwright/test";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { useTableweave } from "tableweave";
+import { deserializeBuilder, serializeBuilder, useTableweave } from "tableweave";
 import { DataTable } from "tableweave/heroui";
 
 const manager = "?path=/story/playground--workspace";
@@ -36,6 +36,24 @@ test("late search acceptance preserves newer typing but an external reset cancel
   await expect(input).toHaveValue("");
   await page.clock.runFor(700);
   await expect(proposals).toHaveText("ca,cairo");
+});
+
+test("stored builder separates duplicate rule identities and rejects invalid links", () => {
+  const empty = { fieldId: "category", operator: "empty" };
+  const query = { join: "any", rules: [
+    { ...empty, id: "a" }, { ...empty, id: "b" },
+    { id: "c", fieldId: "score", operator: "custom", value: { bounds: [0, null], active: false } },
+  ] } as const;
+  const stored = serializeBuilder(query);
+  expect(stored.rules.slice(0, 2)).toStrictEqual([empty, empty]);
+  expect(deserializeBuilder(JSON.parse(JSON.stringify(stored)))).toStrictEqual(query);
+  expect(deserializeBuilder(stored, { validateRule: rule => rule.fieldId === "category" })).toBeUndefined();
+  for (const ids of [undefined, ["a"], ["a", " ", "c"], ["a", "a", "c"]]) {
+    expect(deserializeBuilder({ ...stored, ids })).toBeUndefined();
+  }
+  for (const rule of [null, {}, { ...empty, id: "other" }, { ...empty, value: [Infinity] }]) {
+    expect(deserializeBuilder({ join: "all", ids: ["a"], rules: [rule] })).toBeUndefined();
+  }
 });
 
 test("server HTML includes the required column but omits initially hidden headers and cells", async ({ page }) => {

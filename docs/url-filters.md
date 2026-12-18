@@ -4,14 +4,20 @@
 
 If the first filter works but the rules bar stays closed, compare the proposed ID with the one your URL parser returns. The editor waits for that exact ID before opening the bar and returning focus. Generating `rule-0` from the position loses that signal. Two identical rules can also have different IDs, so comparing criteria cannot reliably identify them.
 
+## Store and restore a builder
+
+`serializeBuilder(next.builder)` returns a JSON-compatible object with `join`, `ids` and `rules`. The ID at each index belongs to the rule at that index. Keep the arrays together, including duplicate criteria. Operands retain their JSON values, including `null`; rules without an operand omit `value`.
+
+Pass the decoded object to `deserializeBuilder(stored, { validateRule })`. It returns a `BuilderQuery` or `undefined` for invalid structure, extra keys, blank or repeated IDs, mismatched lengths, invalid JSON operands or a rejected criterion. Operand nesting is limited to 64 containers. The optional predicate receives a criterion without its ID and its zero-based index. Use a non-throwing schema check for your fields, operators and values. Enforce application size limits before decoding and handle older links explicitly. The helpers do not read history or accept proposals.
+
 ## Browser example
 
 After the [styled setup](quickstart.md#styled-heroui-table), render `<WorkTable />` in a client-side React app. This example uses the browser URL as the accepted query and a synthetic server page. It supports one field, two operators without operands, and a fixed page size. With a router, use its validated search parameters and navigation instead of the History API below.
 
 ```tsx
 import { useSyncExternalStore } from "react";
-import { useTableweave } from "tableweave";
-import type { FilterRule, TableweaveColumn, TableweaveQuery } from "tableweave";
+import { deserializeBuilder, serializeBuilder, useTableweave } from "tableweave";
+import type { TableweaveColumn, TableweaveQuery } from "tableweave";
 import { DataTable } from "tableweave/heroui";
 
 type Work = { id: string; category: string };
@@ -26,20 +32,16 @@ const initial: TableweaveQuery = {
 
 function readQuery(search: string): TableweaveQuery {
   const raw = new URLSearchParams(search).get("work");
-  if (!raw) return initial;
+  if (!raw || raw.length > 8192) return initial;
   try {
-    const { builder: { join, rules }, pageIndex } = JSON.parse(raw);
-    if ((join !== "all" && join !== "any") || !Array.isArray(rules) ||
-        !Number.isSafeInteger(pageIndex) || pageIndex < 0) return initial;
-    const seen = new Set<string>();
-    const accepted: FilterRule[] = [];
-    for (const { id, fieldId, operator, value } of rules) {
-      if (typeof id !== "string" || !id.trim() || seen.has(id) || fieldId !== "category" ||
-          (operator !== "empty" && operator !== "not-empty") || value !== undefined) return initial;
-      seen.add(id);
-      accepted.push({ id, fieldId, operator });
-    }
-    return { ...initial, builder: { join, rules: accepted }, pagination: { pageIndex, pageSize: 10 } };
+    const { builder: stored, pageIndex } = JSON.parse(raw);
+    if (!Number.isSafeInteger(pageIndex) || pageIndex < 0) return initial;
+    const builder = deserializeBuilder(stored, {
+      validateRule: ({ fieldId, operator, value }) => fieldId === "category" &&
+        (operator === "empty" || operator === "not-empty") && value === undefined,
+    });
+    if (!builder) return initial;
+    return { ...initial, builder, pagination: { pageIndex, pageSize: 10 } };
   } catch {
     return initial;
   }
@@ -56,7 +58,9 @@ function subscribe(notify: () => void) {
 
 function accept(next: TableweaveQuery) {
   const url = new URL(location.href);
-  url.searchParams.set("work", JSON.stringify({ builder: next.builder, pageIndex: next.pagination.pageIndex }));
+  const raw = JSON.stringify({ builder: serializeBuilder(next.builder), pageIndex: next.pagination.pageIndex });
+  if (raw.length > 8192) return;
+  url.searchParams.set("work", raw);
   history.pushState(history.state, "", url);
   window.dispatchEvent(new Event("work-query")); // pushState does not fire popstate.
 }

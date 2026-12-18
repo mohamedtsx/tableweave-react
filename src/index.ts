@@ -5,5 +5,7 @@ export type { TableweavePage, TableweavePageInfo } from "./table/page.js";
 export { formatDate, formatDateRange, formatTimestamp } from "./table/format-date.js";
 export { getTableweaveBuilder } from "./table/filters/builder.js";
 export type { TableweaveBuilder } from "./table/filters/builder.js";
+export { serializeBuilder, deserializeBuilder } from "./table/filters/serialization.js";
+export type { SerializedBuilder } from "./table/filters/serialization.js";
 export type { RelativeDateOption } from "./table/filters/dates.js";
 export type { BuilderQuery, Choice, ChoiceSource, CustomOperator, FilterDefinition, FilterDates, FilterRule, FilterValue, TableweavePreset, TableweaveQuery } from "./table/filters/types.js";

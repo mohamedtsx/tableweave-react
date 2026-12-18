@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — preview
+
+- [#17](https://github.com/mohamedtsx/tableweave-react/issues/17): [Store and restore builder rules](docs/url-filters.md) with `serializeBuilder` and `deserializeBuilder` from the headless entry.
 
 - [#18](https://github.com/mohamedtsx/tableweave-react/issues/18): Accepting a controlled record search no longer erases newer typing or cancels its pending debounce.
 

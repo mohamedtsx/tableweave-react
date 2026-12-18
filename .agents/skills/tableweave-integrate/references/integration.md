@@ -25,6 +25,8 @@ Don't add an accepted-query store unless needed; the hook can own client intent.
 
 For controlled builders, round-trip `next.builder.rules` with each proposed `id` through URL validation, direct links and Back/Forward. Never regenerate IDs by index or match by criteria. Keep duplicate rules independently editable in the UI; strip IDs and collapse equivalent clauses only in the API payload and cache key. Check first-rule focus on acceptance, cancellation and rejection.
 
+When the installed root exports `serializeBuilder` and `deserializeBuilder`, use them for a `{ join, ids, rules }` URL format. Validate the ID-free criteria against the app schema and handle `undefined` on restoration. Keep migration of older URLs in the app.
+
 ```text
 features/bookings/
 ├── page.tsx            [modify] keep links, auth and recovery; hand off intent and snapshot
