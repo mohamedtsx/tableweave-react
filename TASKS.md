@@ -1,5 +1,17 @@
 # Delivery queue
 
+**Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
+
+**Data-cell pulse preview — verified locally:** Pulse fades only content inside data cells. **Watch the pulse** holds a tab refresh with its spinner after the last preset. Typecheck, the static build, four focused Playwright checks, and [direct opacity and spinner checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
+
+**Playground pulse visibility — verified locally:** **Watch the pulse** opens the retained page already refreshing. Pulse fades from 100% to 88% and back; Dim and the reduced-motion fallback hold at 90%. Typecheck, the static Storybook build, three focused Playwright journeys, and [desktop and narrow preview checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed. GitHub Pages still serves the earlier build.
+
+**Retained-row opacity and Load limit follow-up — verified locally:** Dim holds rows at 97% opacity, and Pulse fades from 100% to 97% and back over two seconds. Load limit reuses the trailing preset slot when available, otherwise the pager. Typecheck, the static Playground build, two focused Playwright journeys, and [Chromium checks for all treatments and the fallback](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
+
+**Loading indicator placement follow-up — verified locally:** Both query icons stay visible and both rule pickers open during refresh. Filter progress appears after **+ Filter** or before the closed Filters trigger; Sort progress appears before Sort; tab progress appears after the last preset. Typecheck, Storybook build, and three focused Playwright checks passed, with [additional layout checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) in desktop LTR and narrow RTL.
+
+**[Retained-row treatment (#21)](https://github.com/mohamedtsx/tableweave-react/issues/21) and [loading placement (#22)](https://github.com/mohamedtsx/tableweave-react/issues/22) — verified locally:** The styled renderer and Playground implement the [recovery contract](docs/behavior.md#recovery-and-server-boundary). Typecheck, package lint, static Storybook build, and [focused Chromium checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed. No public deploy or package release.
+
 **[Controlled record search (#18)](https://github.com/mohamedtsx/tableweave-react/issues/18) — verified locally:** The controlled Chromium fixture reproduced the lost input before the fix. Afterward, `cairo` survived acceptance of `ca`, fired once on its original deadline and a reset canceled the next draft. Typecheck and package lint passed. The 0.1.4 preview also requires #17.
 
 **[Initial column visibility (#15)](https://github.com/mohamedtsx/tableweave-react/issues/15) — verified locally:** With [initialColumnVisibility](docs/usage.md#start-with-some-columns-hidden), React SSR and Chromium hydration showed six of eight columns at identical header widths and positions for client rows and synthetic server pages. Omitting the option showed eight. Confirmed Settings count, first-column lock, query isolation and user choices through sorting, filtering and paging. Typecheck, package lint, Storybook build and three focused Playwright checks passed, including the new SSR regression test.

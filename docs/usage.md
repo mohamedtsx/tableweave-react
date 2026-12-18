@@ -133,6 +133,20 @@ Pass accepted intent as `query`, handle proposals in `onQueryChange`, and pass t
 
 Expose only operations the endpoint implements across the full dataset. For example, if it accepts only `status` and `page` with a fixed page size, omit builder filters, sorting, and page-size changes. Use one pager. Never locally filter, sort, or repaginate a server snapshot. The app owns authorization, validation before caching, request identity, retry, and whether older results may be shown. After access loss, do not show the previous scope's rows, totals, or actions. See the [recovery contract](behavior.md#recovery-and-server-boundary) and the [server paging contract](server-recipe.md).
 
+### Show progress for retained server rows
+
+Derive `recovery` from the app's current request and displayed snapshot. For example, after accepting a page change, keep the old snapshot in `server.page` and render:
+
+```tsx
+<DataTable label="Orders" table={table}
+  recovery={{ kind: "refreshing", obsolete: true, pending: "page" }}
+  refreshEffect="none" />
+```
+
+Set `obsolete` when the snapshot belongs to a different query. A background refresh of the displayed query can omit both `obsolete` and `pending`. For a query change, `pending` can point to `"filter"`, `"sort"`, `"page"`, `"page-size"`, or `{ presetId: "your-preset-id" }`; existing `"query"` callers keep the shared slot by Filters and Sort. Omit `recovery` when fresh data is ready, or supply `"empty"` or `"no-results"` if the app knows why a successful response has no rows. For a failed update, use `kind: "refresh-error"` with the same `obsolete` value and an optional `action: { label: "Retry", onPress: retry }`.
+
+Omit `refreshEffect` for a steady reduction in data-cell content opacity, opt into `"pulse"` to fade the content out and back in, or use `"none"` as above to keep it at full opacity. Cell backgrounds, dividers, and selection and action columns stay unchanged. All three show the same progress and accessible status. Apps still own request timing, caching, retries and replacement of `server.page`.
+
 ## Pilot on a local app checkout
 
 Use a pinned package version or local tarball in a non-deployed checkout with development data and accounts. For the styled entry, check the app's HeroUI peers and [stylesheet order](quickstart.md#styled-heroui-table). Reuse the app's theme, fonts, and locale provider. Retain the current UI as a rollback path. Before proposing rollout, verify paging, feature-specific controls, retry, and access loss. Check desktop and narrow layouts in the app's supported themes and locales, including RTL where applicable. This checklist does not establish production readiness or authorize rollout.

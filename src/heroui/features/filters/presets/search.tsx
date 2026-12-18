@@ -32,10 +32,9 @@ export function SearchPreset({ label, value, delay, setValue, pending }: PresetV
         else send(term);
       }}>
       <SearchField.Group>
-        <SearchField.SearchIcon />
+        <SearchField.SearchIcon>{pending ? <Spinner size="sm" aria-hidden="true" /> : undefined}</SearchField.SearchIcon>
         <SearchField.Input className="tw-record-search-input" placeholder={`${label}…`} />
-        {pending ? <span className="tw-search-pending"><Spinner size="sm" aria-hidden="true" /></span>
-          : <SearchField.ClearButton aria-label={common.clearSearch} />}
+        <SearchField.ClearButton aria-label={common.clearSearch} />
       </SearchField.Group>
     </SearchField>
   );
