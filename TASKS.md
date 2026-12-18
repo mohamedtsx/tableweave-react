@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[Controlled record search (#18)](https://github.com/mohamedtsx/tableweave-react/issues/18) — verified locally:** The controlled Chromium fixture reproduced the lost input before the fix. Afterward, `cairo` survived acceptance of `ca`, fired once on its original deadline and a reset canceled the next draft. Typecheck and package lint passed. The 0.1.4 preview also requires #17.
+
 **[Initial column visibility (#15)](https://github.com/mohamedtsx/tableweave-react/issues/15) — verified locally:** With [initialColumnVisibility](docs/usage.md#start-with-some-columns-hidden), React SSR and Chromium hydration showed six of eight columns at identical header widths and positions for client rows and synthetic server pages. Omitting the option showed eight. Confirmed Settings count, first-column lock, query isolation and user choices through sorting, filtering and paging. Typecheck, package lint, Storybook build and three focused Playwright checks passed, including the new SSR regression test.
 
 **[URL-controlled filters (#9)](https://github.com/mohamedtsx/tableweave-react/issues/9) — verified locally:** The [browser example](docs/url-filters.md) was extracted from Markdown and typechecked against the local build. Chromium confirmed first-rule opening and focus, cancellation, rejection, independent duplicate edits and removal, unchanged request criteria for duplicates, direct links and Back/Forward with synthetic pages.
