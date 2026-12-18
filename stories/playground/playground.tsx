@@ -1,7 +1,8 @@
 import { Button } from "@heroui/react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TableweaveQuery } from "tableweave";
-import { compatibleQuery, defaults, effectiveConfig, freshQuery, startingQuery } from "./config.js";
+import type { TablePendingTarget } from "tableweave/heroui";
+import { compatibleQuery, defaults, effectiveConfig, freshQuery, serverCriteria, startingQuery } from "./config.js";
 import type { Config } from "./config.js";
 import { makeColumns, makeDirectory, presets, records, timeZone } from "./data.js";
 import type { RecordRow } from "./data.js";
@@ -9,11 +10,12 @@ import { ClientTable, selectionFor, ServerTable } from "./table.js";
 import type { Proposal } from "./table.js";
 
 const dates = { timeZone, now: () => new Date("2026-11-09T17:00:00Z") };
+type Accepted = { query: TableweaveQuery; target?: TablePendingTarget };
 
 export function Playground({ args, restore, resetArgs }: { args: Config; restore: () => void; resetArgs: () => void }) {
   const config = effectiveConfig(args);
   const [previousArgs, setPreviousArgs] = useState(args);
-  const [query, setQuery] = useState(() => startingQuery(config));
+  const [{ query, target }, setAccepted] = useState<Accepted>(() => ({ query: startingQuery(config) }));
   const [proposal, setProposal] = useState<Proposal>();
   const [rows, setRows] = useState(() => records[config.dataset]);
   const [epoch, setEpoch] = useState(0);
@@ -47,29 +49,42 @@ export function Playground({ args, restore, resetArgs }: { args: Config; restore
     if (datasetChanged || scopeChanged) setRows(records[config.dataset]);
     if (before.mode !== config.mode || localChanged || scopeChanged || resetLocal || seedChanged) setEpoch((value) => value + 1);
     if (config.recovery === "denied" || resetLocal || seedChanged) {
-      setQuery(seedChanged && config.recovery !== "denied" ? startingQuery(config) : freshQuery(config));
+      setAccepted({ query: seedChanged && config.recovery !== "denied" ? startingQuery(config) : freshQuery(config) });
       setProposal(undefined);
     } else if (queryFeaturesChanged) {
-      setQuery((previous) => compatibleQuery(previous, config));
+      setAccepted((previous) => ({ query: compatibleQuery(previous.query, config) }));
     }
   }
 
   function reset() {
     resetArgs();
-    setQuery(freshQuery());
+    setAccepted({ query: freshQuery() });
     setRows(records[defaults.dataset]);
     setProposal(undefined);
     setEpoch((value) => value + 1);
   }
 
-  const correctPage = useCallback((pageIndex: number) => setQuery((before) => ({ ...before, pagination: { ...before.pagination, pageIndex } })), []);
+  const correctPage = useCallback((pageIndex: number) => setAccepted(({ query }) => ({
+    query: { ...query, pagination: { ...query.pagination, pageIndex } },
+  })), []);
   function onQuery(next: TableweaveQuery) {
     const accepted = config.policy !== "reject";
-    const changedPreset = activePresets.find(({ id }) => JSON.stringify(query.presets[id]) !== JSON.stringify(next.presets[id]));
-    const pending = changedPreset?.kind === "tabs" ? "body" : changedPreset ? { presetId: changedPreset.id }
-      : JSON.stringify(query.builder) !== JSON.stringify(next.builder) || JSON.stringify(query.sorting) !== JSON.stringify(next.sorting) ? "query" : undefined;
-    setProposal({ query: next, accepted, pending });
-    if (accepted) setQuery(next);
+    setProposal({ query: next, accepted });
+    if (accepted) {
+      if (serverCriteria(query) === serverCriteria(next) && query.pagination.pageSize === next.pagination.pageSize
+        && query.pagination.pageIndex === next.pagination.pageIndex) {
+        setAccepted({ query: next, target });
+        return;
+      }
+      const preset = activePresets.find(({ id }) => JSON.stringify(query.presets[id]) !== JSON.stringify(next.presets[id]));
+      const nextTarget = preset ? { presetId: preset.id }
+        : JSON.stringify(query.builder) !== JSON.stringify(next.builder) ? "filter"
+        : JSON.stringify(query.sorting) !== JSON.stringify(next.sorting) ? "sort"
+        : query.pagination.pageSize !== next.pagination.pageSize ? "page-size"
+        : query.pagination.pageIndex !== next.pagination.pageIndex ? "page" : undefined;
+      setAccepted({ query: next, target: nextTarget });
+      if (config.recovery === "tab-refresh") restore();
+    }
   }
   function replaceRow(id: string) {
     setRows((before) => before.map((row): RecordRow => row.id === id
@@ -80,10 +95,11 @@ export function Playground({ args, restore, resetArgs }: { args: Config; restore
     {config.recovery === "denied" ? <section className="lab-scope"><p role="alert">Project work access ended. No rows or page facts are retained.</p>
       <Button size="sm" variant="secondary" onPress={restore}>Restore table access</Button></section>
       : <View key={epoch} config={config} options={{ columns, selectable: selectionFor(config.selection), presets: activePresets, multiSort: config.sort === "multi", dates }}
-        rows={rows} query={query} proposal={proposal} onQuery={onQuery} correctPage={correctPage} restore={restore}
+        rows={rows} query={query} target={target} proposal={proposal} onQuery={onQuery} correctPage={correctPage} restore={restore}
         replaceRow={replaceRow} restoreRows={() => setRows(records[config.dataset])} />}
     <footer className="lab-footer">
-      {config.mode === "server" && <p>Browser simulation · Responses take five seconds.</p>}
+      {config.mode === "server" && <p>Browser simulation · {config.recovery !== "ready" ? "Showing the selected results state."
+        : config.responses === "immediate" ? "Responses are immediate." : "Responses take five seconds."}</p>}
       <Button size="sm" variant="secondary" onPress={reset}>Reset playground</Button>
     </footer>
   </main>;

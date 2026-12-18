@@ -10,6 +10,15 @@
   white-space: nowrap;
 }
 
+.tw-table-content[data-obsolete] .tw-table-actions-heading {
+  inline-size: var(--tw-actions-width, auto);
+  min-inline-size: var(--tw-actions-width, 0);
+}
+
+.tw-table-content[data-obsolete] .tw-row-tools {
+  min-block-size: var(--tw-actions-height, 0);
+}
+
 .tw-table-content[data-single-line] > tbody > tr > .tw-table-data-cell {
   white-space: nowrap;
 }
@@ -25,14 +34,20 @@
 
 .tw-table-scroll {
   --tw-table-body-min-height: 12rem;
+  container-type: inline-size;
   min-block-size: calc(var(--tw-table-header-height, 3rem) + var(--tw-table-body-min-height));
 }
 
 .tw-table-body-state {
+  position: sticky;
+  inset-inline-start: 0;
   display: grid;
   place-items: center;
+  inline-size: 100cqi;
   min-block-size: var(--tw-table-body-min-height);
 }
+
+.tw-table-results { position: relative; }
 
 .tw-table-tools {
   position: relative;

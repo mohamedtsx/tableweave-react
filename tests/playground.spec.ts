@@ -154,7 +154,7 @@ test("a preset taking ownership removes an incompatible builder rule", async ({ 
 
 test("simulated server delays page and search responses and discards superseded requests", async ({ page }) => {
   await page.clock.install();
-  await page.goto(`${manager}&args=mode:server`);
+  await page.goto(`${manager}&args=mode:server;sort:multi`);
   const view = preview(page);
   const table = view.getByRole("grid", { name: "Project work" });
   const pager = view.getByRole("navigation", { name: "Table pages" });
@@ -165,17 +165,19 @@ test("simulated server delays page and search responses and discards superseded 
   await page.clock.fastForward(5_000);
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
-  const updating = view.getByText("Updating records. Showing previous results.", { exact: true });
-  const toolbarSpinner = view.locator(".tw-presets .tw-refresh-slot .spinner");
+  const status = view.getByRole("status").filter({ hasText: "Updating records. Showing previous results." });
+  const sharedSpinner = view.locator(".tw-refresh-label .spinner:visible");
   const next = pager.getByRole("button", { name: "Next page" });
-  await next.click();
-  await expect(updating).toBeVisible();
-  await expect(toolbarSpinner).toBeVisible();
+  await next.press("Enter");
+  await expect(status).toHaveCount(1);
+  await expect(pager.locator(".spinner")).toBeVisible();
+  await expect(next).toBeFocused();
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await expect(next).toBeDisabled();
   await page.clock.fastForward(5_000);
   await expect(pager).toContainText("11–20 of 48");
+  await expect(next).toBeFocused();
 
   await view.getByText("State inspector", { exact: true }).click();
   const accepted = view.getByLabel("Accepted query");
@@ -183,16 +185,17 @@ test("simulated server delays page and search responses and discards superseded 
   await search.fill("documentation");
   await search.press("Enter");
   await expect(accepted).toContainText('"search": "documentation"');
-  await expect(updating).toBeVisible();
+  await expect(status).toHaveCount(1);
   await expect(view.locator(".tw-record-search .spinner")).toBeVisible();
-  await expect(view.getByRole("button", { name: "Clear search", exact: true })).toHaveCount(0);
-  await expect(toolbarSpinner).toHaveCount(0);
+  await expect(view.getByRole("button", { name: "Clear search", exact: true })).toBeEnabled();
+  await expect(search).toBeFocused();
+  await expect(sharedSpinner).toHaveCount(0);
   await page.clock.fastForward(3_000);
   await search.fill("design");
   await search.press("Enter");
   await expect(accepted).toContainText('"search": "design"');
   await page.clock.fastForward(2_500);
-  await expect(updating).toBeVisible();
+  await expect(status).toHaveCount(1);
   await expect(table.getByRole("rowheader", { name: "TW-011" })).toBeVisible();
   await expect(table.getByRole("row", { name: "TW-011" }).getByRole("checkbox")).toBeDisabled();
   await expect(pager).toContainText("11–20 of 48");
@@ -203,25 +206,29 @@ test("simulated server delays page and search responses and discards superseded 
   await expect(view.getByRole("button", { name: "Clear search", exact: true })).toBeVisible();
 
   await view.getByRole("tab", { name: "Ready", exact: true }).click();
-  await expect(table.getByText("Loading records…", { exact: true })).toBeVisible();
-  await expect(pager).toHaveCount(0);
+  await expect(view.getByRole("tab", { name: "Ready", exact: true })).toHaveAttribute("aria-selected", "true");
+  const presets = view.locator(".tw-presets [data-tw-preset]");
+  await expect(presets.last().locator(".spinner")).toBeVisible();
+  await expect(presets.first().locator(".spinner")).toHaveCount(0);
+  await expect(pager).toContainText("1–4 of 4");
   await view.getByRole("tab", { name: "All work" }).click();
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
 
   const tableState = control(page, "recovery");
   await tableState.selectOption({ label: "Refresh current results" });
-  await expect(toolbarSpinner).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
+  await expect(view.getByRole("status").filter({ hasText: "Refreshing the displayed results." })).toHaveCount(1);
   await expect(pager).toContainText("1–4 of 4");
   await tableState.selectOption({ label: "Refresh failed" });
   const retry = view.getByRole("button", { name: "Retry update" });
-  await expect(view.locator('[data-tone="warning"]').getByRole("alert")).toContainText("Records could not be updated");
+  await expect(view.locator('[data-tone="warning"]').getByRole("alert")).toContainText("Records could not be refreshed");
   await retry.click();
-  await expect(toolbarSpinner).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await page.clock.fastForward(5_000);
-  await expect(toolbarSpinner).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
 
   await tableState.selectOption({ label: "Retain previous results" });
-  await expect(toolbarSpinner).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await search.fill("billing");
   await search.press("Enter");
   await expect(accepted).toContainText('"search": "billing"');
@@ -230,7 +237,7 @@ test("simulated server delays page and search responses and discards superseded 
   await tableState.selectOption({ label: "Update failed · retain previous results" });
   await expect(view.locator('[data-tone="danger"]').getByRole("alert")).toContainText("Records could not be updated");
   await retry.click();
-  await expect(updating).toBeVisible();
+  await expect(status).toHaveCount(1);
   await page.clock.fastForward(5_000);
   await expect(table.getByRole("rowheader", { name: "TW-011" })).toBeVisible();
   await tableState.selectOption({ label: "Access revoked" });
@@ -241,28 +248,130 @@ test("simulated server delays page and search responses and discards superseded 
   await page.clock.fastForward(5_000);
   await expect(pager).toContainText("1–10 of 48");
 
-  const querySpinner = view.locator(".tw-toolbar-controls .tw-refresh-slot .spinner");
   await view.getByRole("button", { name: "Sort", exact: true }).click();
   await view.getByRole("option", { name: "Effort", exact: true }).click();
   await view.getByRole("option", { name: "Descending", exact: true }).click();
   await page.keyboard.press("Escape");
-  await expect(querySpinner).toBeVisible();
-  await expect(toolbarSpinner).toHaveCount(0);
+  const sort = view.getByRole("button", { name: "Sort, 1 applied" });
+  const sortProgress = view.locator(".tw-refresh-control").filter({ has: sort }).locator(".spinner");
+  await expect(sortProgress).toBeVisible();
+  await expect(sort.locator(".tw-icon-sort")).toBeVisible();
+  await expect(sort).toBeFocused();
+  await expect(sharedSpinner).toHaveCount(0);
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
+  await sort.press("Enter");
+  await view.getByRole("button", { name: "+ Add sort", exact: true }).press("Enter");
+  await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.clock.fastForward(5_000);
-  await expect(querySpinner).toHaveCount(0);
+  await expect(sortProgress).toHaveCount(0);
 
   await view.getByRole("button", { name: "Filters", exact: true }).click();
   await view.getByRole("option", { name: "Effort", exact: true }).click();
   await view.getByRole("option", { name: "greater than", exact: true }).click();
   await view.getByRole("textbox", { name: "Filter number" }).fill("10");
   await view.getByRole("button", { name: "Apply", exact: true }).click();
-  await expect(querySpinner).toBeVisible();
-  await expect(toolbarSpinner).toHaveCount(0);
+  const filters = view.getByRole("button", { name: "Filters, 1 applied" });
+  const addFilter = view.getByRole("button", { name: "+ Filter", exact: true });
+  const rulesProgress = view.locator(".tw-filters-band .tw-refresh-control").locator(".spinner");
+  const filterTriggerProgress = view.locator(".tw-refresh-control").filter({ has: filters }).locator(".spinner");
+  await expect(rulesProgress).toBeVisible();
+  await expect(filters.locator(".tw-icon-filter")).toBeVisible();
+  await expect(filterTriggerProgress).toHaveCount(0);
+  await addFilter.press("Enter");
+  await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(addFilter).toBeFocused();
+  await filters.press("Enter");
+  await expect(filterTriggerProgress).toBeVisible();
+  await expect(rulesProgress).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
   await expect(pager).toContainText("1–10 of 48");
   await page.clock.fastForward(5_000);
-  await expect(querySpinner).toHaveCount(0);
+  await expect(filterTriggerProgress).toHaveCount(0);
+
+  await filters.press("Enter");
+  await view.getByRole("region", { name: "Filter builder" }).getByRole("button", { name: "Clear", exact: true }).press("Enter");
+  await page.clock.fastForward(5_000);
+  await expect(pager).toContainText("1–10 of 48");
+  const settings = view.getByRole("button", { name: "Settings", exact: true });
+  await settings.press("Enter");
+  await view.getByRole("button", { name: /Load limit/ }).press("Enter");
+  await view.getByRole("radio", { name: "25", exact: true }).press("Space");
+  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toBeVisible();
+  await expect(pager.locator(".spinner")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeFocused();
+  await expect(pager).toContainText("1–10 of 48");
+  await page.clock.fastForward(5_000);
+  await expect(pager).toContainText("1–25 of 48");
+  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toHaveCount(0);
+});
+
+test("a failed page request keeps the narrow RTL pager stable and retries the same request", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto(`${canvas}&args=mode:server;locale:ar-EG;responses:fail-once;refreshEffect:pulse`);
+  const pager = page.getByRole("navigation", { name: "صفحات الجدول" });
+  await expect(page.getByRole("status")).toContainText("جارٍ تحميل السجلات");
+  await page.clock.fastForward(5_000);
+  await expect(page.getByRole("alert")).toContainText("تعذّر تحميل السجلات");
+  await expect(pager).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry", exact: true }).press("Enter");
+  await page.clock.runFor(50);
+  await expect(page.getByRole("region", { name: "Project work", exact: true })).toBeFocused();
+  await page.clock.fastForward(5_000);
+
+  const next = pager.getByRole("button", { name: "التالي" });
+  await next.scrollIntoViewIfNeeded();
+  const pagerTop = () => pager.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+  const before = await pagerTop();
+  await next.press("Enter");
+  await expect(next).toBeFocused();
+  await expect(next).toBeDisabled();
+  await expect(pager.locator(".spinner")).toBeVisible();
+  expect(await pagerTop()).toBeCloseTo(before, 0);
+  const body = page.locator(".tw-table-body");
+  const content = body.locator(".tw-table-cell-content").first();
+  await expect(content).toHaveCSS("opacity", "0.9");
+  await expect(body).toHaveCSS("opacity", "1");
+  await expect(body).toHaveCSS("animation-name", "none");
+  await page.clock.fastForward(5_000);
+  await expect(page.getByRole("alert")).toContainText("النتائج السابقة");
+  await expect(content).toHaveCSS("opacity", "1");
+  await expect(pager.locator(".spinner")).toHaveCount(0);
+  await expect(page.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
+
+  const retry = page.getByRole("button", { name: "Retry update" });
+  await expect(retry).toBeInViewport();
+  await retry.press("Enter");
+  await expect(pager.locator(".spinner")).toBeVisible();
+  await page.clock.fastForward(5_000);
+  await expect(page.getByRole("rowheader", { name: "TW-011" })).toBeVisible();
+  await expect(pager.locator(".spinner")).toHaveCount(0);
+});
+
+test("changing a tab in the pulse preview resumes server responses", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("?path=/docs/playground--start-here");
+  const view = preview(page);
+  await view.getByRole("link", { name: "Watch the pulse" }).click();
+  const pager = view.getByRole("navigation", { name: "Table pages" });
+  const resume = view.getByRole("button", { name: "Resume results" });
+  const spinner = view.locator(".tw-presets [data-tw-preset]").last().locator(".spinner");
+  await expect(resume).toBeVisible();
+  await expect(spinner).toBeVisible();
+  await expect(pager).toContainText("1–10 of 48");
+
+  await view.getByRole("tab", { name: "Ready", exact: true }).click();
+  await expect(resume).toHaveCount(0);
+  await expect(spinner).toBeVisible();
+  await expect(pager).toContainText("1–10 of 48");
+  await page.clock.fastForward(5_000);
+  await expect(pager).toContainText("1–10 of 16");
+  await expect(spinner).toHaveCount(0);
 });
 
 test("the standalone narrow canvas opens table-first in RTL, fallback, or native markup", async ({ page, axe }) => {

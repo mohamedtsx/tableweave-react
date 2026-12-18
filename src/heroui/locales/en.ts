@@ -27,7 +27,13 @@ export const en: Messages = {
   date: { range: "Date range", value: "Date value", openRange: "Open date range calendar", open: "Open date calendar", chooseRange: "Choose date range", choose: "Choose date", previous: "Previous month", next: "Next month" },
   selection: { all: "Select all rows", page: "Select all rows on this page", row: (s) => `Select ${s}`, bulk: "Bulk selection", clear: "Clear selection", selected: (_, badge) => [badge, " selected"] },
   details: { actions: "Actions", label: "Details", close: "Close details", forRow: (s) => `Details for ${s}` },
-  recovery: { loading: "Loading records…", error: "Records could not be loaded.", empty: "No records available for this view.", "no-results": "No matching records.", refreshing: "Updating records. Showing previous results.", "refresh-error": "Records could not be updated. Showing previous results." },
+  recovery: {
+    loading: "Loading records…", error: "Records could not be loaded.", empty: "No records available for this view.",
+    "no-results": "No matching records.", refreshing: "Updating records. Showing previous results.",
+    "refresh-error": "Records could not be updated. Showing previous results.",
+    refreshCurrent: "Refreshing the displayed results.", refreshFailed: "Records could not be refreshed. Showing the last available results.",
+    updating: "Refreshing results", ready: "Records ready.",
+  },
   operators: {
     contains: "contains", "not-contains": "does not contain", is: "is", "is-not": "is not", starts: "starts with", "not-starts": "does not start with", ends: "ends with", "not-ends": "does not end with",
     eq: "equals", neq: "does not equal", gt: "greater than", lte: "less than or equal", gte: "greater than or equal", lt: "less than", between: "between", "not-between": "not between",

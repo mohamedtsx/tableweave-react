@@ -35,6 +35,9 @@ const argTypes = {
   pagination: { ...toggle(find, "Client pagination", "Show pages for client data. Server simulation always uses paging."), if: { arg: "mode", eq: "client" } },
   settings: toggle(actions, "Table settings", "Show the settings menu in HeroUI or column visibility in the HTML example."),
   customCells: { ...toggle(actions, "Custom cells", "Use the example's custom cell and date formatting."), if: onlyStyled },
+  refreshEffect: { ...select<"refreshEffect">(actions, "Retained row treatment", "Fades the content inside data cells during refresh. To preview it, set Results state to Hold tab refresh. Pulse uses steady dimming if your system requests reduced motion.", {
+    dim: "Dim", pulse: "Pulse", none: "None",
+  }), if: onlyStyled },
   selection: select<"selection">(actions, "Row selection", "Choose which rows can be selected.", { eligible: "Exclude blocked rows", all: "All rows", none: "No rows eligible", off: "Off" }),
   details: { ...toggle(actions, "Record details", "Show Open in rowActions for the app-owned drawer."), if: onlyStyled },
   toolbarActions: { ...toggle(actions, "Toolbar actions", "Show the example action that restores the sample records."), if: onlyStyled },
@@ -43,9 +46,12 @@ const argTypes = {
   policy: select<"policy">(simulation, "Query updates", "Try accepted or rejected changes. Controller-owned queries are client-only; server simulation accepts them instead.", { accept: "App accepts changes", reject: "App rejects changes", local: "Controller owns query (client only)" }),
   startingSearch: { ...select<"startingSearch">(simulation, "Starting search", "Seed a zero-match search on a fresh query. Requires the Search work quick filter.", { none: "None", "no-matches": "No matches" }), if: onlyStyled },
   recovery: select<"recovery">(simulation, "Results state", "Override normal loading to inspect retries, retained rows, or loss of access.", {
-    ready: "Normal behavior", loading: "Initial loading", error: "Initial error", refreshing: "Refresh current results",
+    ready: "Normal behavior", loading: "Initial loading", error: "Initial error", refreshing: "Refresh current results", "tab-refresh": "Hold tab refresh",
     "refresh-error": "Refresh failed", obsolete: "Retain previous results", "obsolete-error": "Update failed · retain previous results", denied: "Access revoked",
   }),
+  responses: { ...select<"responses">(simulation, "Server responses", "Success after five seconds, fail the first attempt for each request, or show fresh results immediately.", {
+    delayed: "Delayed success", "fail-once": "Fail before retry", immediate: "Immediate success",
+  }), if: { arg: "mode", eq: "server" } },
   directory: { ...select<"directory">(simulation, "Assignee choices", "Simulate the async picker in Filters → Assignee → is.", { normal: "Paged results", slow: "Slow response", fail: "Fail until changed", empty: "No choices", race: "Out-of-order responses" }), if: onlyStyled },
 } satisfies ArgTypes;
 

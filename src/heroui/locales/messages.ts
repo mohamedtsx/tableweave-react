@@ -20,7 +20,7 @@ export interface Messages {
   date: Text<"range" | "value" | "openRange" | "open" | "chooseRange" | "choose" | "previous" | "next">;
   selection: Text<"all" | "page" | "bulk" | "clear"> & { row: Phrase; selected: (count: number, badge: ReactNode) => ReactNode };
   details: Text<"actions" | "label" | "close"> & { forRow: Phrase };
-  recovery: Text<"loading" | "error" | "empty" | "no-results" | "refreshing" | "refresh-error">;
+  recovery: Text<"loading" | "error" | "empty" | "no-results" | "refreshing" | "refresh-error" | "refreshCurrent" | "refreshFailed" | "updating" | "ready">;
   operators: Text<"contains" | "not-contains" | "is" | "is-not" | "starts" | "not-starts" | "ends" | "not-ends" | "eq" | "neq" | "gt" | "lte" | "gte" | "lt" | "between" | "not-between" | "any-of" | "none-of" | "contains-any" | "contains-none" | "all-of" | "not-all" | "on" | "not-on" | "before" | "on-or-before" | "after" | "on-or-after" | "relative" | "true" | "false" | "empty" | "not-empty">;
   relativeDates: Text<"today" | "yesterday" | "tomorrow" | "this-week" | "last-week" | "this-month" | "last-month" | "this-year" | "last-7-days">;
 }

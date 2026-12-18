@@ -5,12 +5,15 @@ import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import { normalizeOperand } from "@/table/filters/operators.js";
 import { operatorLabel, relativeLabel, useMessages } from "@/locales/use-messages.js";
 import { Icon } from "@/ui/icons/icon.js";
+import { RefreshIndicator } from "../recovery/recovery.js";
 import { RuleEditor } from "./rule-editor.js";
 import type { Draft } from "./rule-editor.js";
 import { displayValue } from "./choice-picker.js";
 import { displayDateValue } from "./date-input.js";
 
-export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode) => ReactNode }) {
+export function Filters<T>({ builder, toolbar, pending }: {
+  builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode, pendingBesideTrigger: boolean) => ReactNode; pending: boolean;
+}) {
   const { messages, inputLocale } = useMessages();
   const { filters: copy, common } = messages;
   const { query, fields, apply, dates } = builder;
@@ -22,6 +25,7 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
   const pendingId = useRef<string>(undefined);
   const labels = useRef(new Map<string, Map<string, string>>());
   const active = query.rules.length > 0;
+  const icon = <Icon name="filter" className={active ? "tw-filters-active" : undefined} />;
 
   function fieldLabels(id: string) {
     if (!labels.current.has(id)) labels.current.set(id, new Map());
@@ -63,15 +67,19 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
     return apply({ ...query, rules: query.rules.filter((rule) => rule.id !== id) });
   }
 
+  const trigger = open || active ? (
+    <Button ref={toggle} isIconOnly size="sm" variant="secondary" aria-label={active ? copy.applied(query.rules.length) : copy.label}
+      aria-expanded={open} aria-controls={open ? bandId : undefined} onPress={() => setOpen(!open)}>
+      {icon}
+    </Button>
+  ) : (
+    <RuleEditor fields={fields} rules={query.rules} initial={{ kind: "field" }} onAccept={save} dates={dates} fieldLabels={fieldLabels} onRemove={remove}
+      trigger={<Button isIconOnly size="sm" variant="secondary" aria-label={copy.label}>{icon}</Button>} />
+  );
+
   return (
     <>
-      {toolbar(builder.enabled && (open || active ? (
-          <Button ref={toggle} isIconOnly size="sm" variant="secondary" aria-label={active ? copy.applied(query.rules.length) : copy.label}
-            aria-expanded={open} aria-controls={open ? bandId : undefined} onPress={() => setOpen(!open)}>
-            <Icon name="filter" className={active ? "tw-filters-active" : undefined} />
-          </Button>
-        ) : <RuleEditor fields={fields} rules={query.rules} initial={{ kind: "field" }} onAccept={save} dates={dates} fieldLabels={fieldLabels} onRemove={remove}
-          trigger={<Button isIconOnly size="sm" variant="secondary" aria-label={copy.label}><Icon name="filter" /></Button>} />))}
+      {toolbar(builder.enabled ? trigger : undefined, pending && !open)}
       {open && (
         <section className="tw-filters-band" id={bandId} aria-label={copy.builder}>
           <Select aria-label={copy.match} selectedKey={query.join} onSelectionChange={(key) => {
@@ -124,8 +132,11 @@ export function Filters<T>({ builder, toolbar }: { builder: TableweaveBuilder<T>
               </div>
             );
           })}
-          <RuleEditor fields={fields} rules={query.rules} initial={{ kind: "field" }} onAccept={save} dates={dates} fieldLabels={fieldLabels} onRemove={remove}
-            trigger={<Button variant="secondary" size="sm">{copy.add}</Button>} />
+          <div className="tw-refresh-control">
+            <RuleEditor fields={fields} rules={query.rules} initial={{ kind: "field" }} onAccept={save} dates={dates} fieldLabels={fieldLabels} onRemove={remove}
+              trigger={<Button variant="secondary" size="sm">{copy.add}</Button>} />
+            <RefreshIndicator active={pending} />
+          </div>
           {active && <Button className="tw-filters-clear" variant="secondary" size="sm" onPress={() => apply({ ...query, rules: [] })}>{copy.clear}</Button>}
         </section>
       )}

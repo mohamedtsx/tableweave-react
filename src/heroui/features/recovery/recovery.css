@@ -14,31 +14,117 @@
 }
 
 .tw-recovery[data-tone] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
   margin: 0 1rem 0.75rem;
   justify-content: space-between;
   padding: 0.625rem 0.75rem;
   border-inline-start: 0.25rem solid var(--tw-recovery-tone);
   border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--tw-recovery-tone) 12%, transparent);
+  background: color-mix(in oklab, var(--tw-recovery-tone) 12%, var(--surface));
 }
 
 .tw-recovery[data-tone="warning"] { --tw-recovery-tone: var(--warning); }
 .tw-recovery[data-tone="danger"] { --tw-recovery-tone: var(--danger); }
 .tw-recovery[data-tone] > button { margin-inline-start: auto; }
 
+.tw-refresh-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .tw-refresh-slot {
-  position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 1rem;
+  inline-size: 1rem;
   block-size: 1rem;
 }
 
-.tw-refresh-description {
+.tw-refresh-label {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 1rem;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0.375rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  pointer-events: none;
+}
+
+.tw-refresh-label:not([data-shared]) .tw-refresh-slot { display: none; }
+
+/* When the initiating preset or the trailing preset slot is covered, use the grid indicator. */
+.tw-presets :is([data-pending], [data-preset-end-progress])[inert] .spinner,
+.tw-presets:has([data-pending][inert]) [data-preset-end-progress] > .tw-refresh-slot .spinner {
+  visibility: hidden;
+}
+.tw-table-frame:has(> .tw-table-tools :is([data-pending], [data-preset-end-progress])[inert]) > .tw-table-results > .tw-refresh-label .tw-refresh-slot {
+  display: grid;
+}
+
+.tw-recovery-status {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@property --tw-refresh-strength {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --tw-refresh-pulse {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.tw-table-body[data-has-rows] {
+  --tw-refresh-strength: 0%;
+  --tw-refresh-pulse: 1;
+  /* Use one timing source for the data cells and ease out independently of the pulse. */
+  transition: --tw-refresh-strength 150ms ease-out;
+}
+
+.tw-table-cell-content {
+  opacity: calc(100% - var(--tw-refresh-strength, 0%) * var(--tw-refresh-pulse, 1));
+}
+
+.tw-table-body[data-refreshing][data-refresh-effect="dim"] {
+  --tw-refresh-strength: 10%;
+}
+
+.tw-table-body[data-refresh-effect="pulse"] {
+  /* Hold the current opacity when refresh ends so the return can ease out. */
+  animation: tw-row-refresh 2s cubic-bezier(0.4, 0, 0.6, 1) infinite paused;
+}
+
+.tw-table-body[data-refreshing][data-refresh-effect="pulse"] {
+  --tw-refresh-strength: 30%;
+  animation-play-state: running;
+}
+
+@keyframes tw-row-refresh {
+  0%, 100% { --tw-refresh-pulse: 0; }
+  50% { --tw-refresh-pulse: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-table-body[data-has-rows] { transition: none; }
+  .tw-table-body[data-refresh-effect="pulse"] { animation: none; }
+  .tw-table-body[data-refreshing][data-refresh-effect="pulse"] { --tw-refresh-strength: 10%; }
 }

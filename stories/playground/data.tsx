@@ -61,7 +61,8 @@ export function makeColumns(directory: ChoiceSource, customCells: boolean): Tabl
     { id: "id", header: "Reference", accessor: (row) => row.id, sortable: true, filter: "text" },
     { id: "name", header: "Work item", accessor: (row) => row.name, sortable: true, filter: "text" },
     { id: "status", header: "Status", accessor: (row) => row.status, sortable: true, filter: "choice", cell: customCells ? (row) =>
-      <Chip size="sm" variant="soft" color={row.status === "Blocked" ? "warning" : row.status === "Ready" ? "success" : "accent"}>{row.status}</Chip> : undefined },
+      <Chip className="lab-status-chip" size="sm" variant="soft"
+        color={row.status === "Blocked" ? "warning" : row.status === "Ready" ? "success" : "accent"}>{row.status}</Chip> : undefined },
     { id: "effort", header: "Effort", accessor: (row) => row.effort, sortable: true, filter: "number" },
     { id: "due", header: "Due date", accessor: (row) => row.due, sortable: true, filter: "date",
       cell: customCells ? (row) => <DateCell value={row.due} /> : undefined },

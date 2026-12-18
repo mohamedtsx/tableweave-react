@@ -5,24 +5,26 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { getTableweaveBuilder, getTableweavePage, useTableweave } from "tableweave";
 import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tableweave";
 import { DataTable } from "tableweave/heroui";
-import type { TableRecovery } from "tableweave/heroui";
+import type { TablePendingTarget, TableRecovery } from "tableweave/heroui";
+import { serverCriteria } from "./config.js";
 import type { Config } from "./config.js";
 import { canSelect, initialColumnVisibility } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { EditorControl } from "./editors.js";
 
 type Options = Pick<TableweaveOptions<RecordRow>, "columns" | "selectable" | "presets" | "multiSort" | "dates">;
-type Pending = Extract<TableRecovery, { kind: "refreshing" }>["pending"];
-export type Proposal = { query: TableweaveQuery; accepted: boolean; pending?: "body" | Pending };
+export type Proposal = { query: TableweaveQuery; accepted: boolean };
 interface Props {
   config: Config; options: Options; rows: RecordRow[]; query: TableweaveQuery; proposal?: Proposal;
+  target?: TablePendingTarget;
   onQuery: (query: TableweaveQuery) => void; correctPage: (pageIndex: number) => void; restore: () => void;
   replaceRow: (id: string) => void; restoreRows: () => void;
 }
 
 export const selectionFor = (value: Config["selection"]) => value === "eligible" ? canSelect : value === "none" ? () => false : value === "all";
 
-const retains = (state: Config["recovery"]) => state === "refreshing" || state === "refresh-error" || state === "obsolete" || state === "obsolete-error";
+const retains = (state: Config["recovery"]) => state === "refreshing" || state === "tab-refresh" || state === "refresh-error"
+  || state === "obsolete" || state === "obsolete-error";
 const hidesRows = (state?: TableRecovery) => Boolean(state && state.kind !== "refreshing" && state.kind !== "refresh-error");
 const responseDelay = 5_000;
 
@@ -44,48 +46,70 @@ export function ClientTable(props: Props) {
 }
 
 export function ServerTable(props: Props) {
-  const { options, rows, query, config, onQuery, correctPage, proposal, restore } = props;
+  const { options, rows, query, config, onQuery, correctPage, target, restore } = props;
   const source = useTableweave({ ...options, selectable: false, rows, query });
   const matching = source.getRowModel().rows;
   const { pageSize, pageIndex } = query.pagination;
-  const criteria = JSON.stringify({ sorting: query.sorting, presets: query.presets,
-    builder: { join: query.builder.join, rules: query.builder.rules.map(({ id: _id, ...rule }) => rule) } });
+  const criteria = serverCriteria(query);
+  const request = JSON.stringify([criteria, pageIndex, pageSize]);
   const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<{ sourceRows: RecordRow[]; request: string; attempt: number }>();
   // Manual hold can start with a seeded prior response; normal requests never do.
   const [response, setResponse] = useState(() => retains(config.recovery)
     ? { sourceRows: rows, criteria, attempt: 0, page: fixturePage(matching, pageIndex, pageSize) } : undefined);
   const current = response?.sourceRows === rows && response.criteria === criteria
     && response.page.pagination.pageIndex === pageIndex && response.page.pagination.pageSize === pageSize;
   const ready = current && response.attempt === attempt;
+  const immediate = config.recovery === "ready" && config.responses === "immediate";
+  const failedRequest = config.responses === "fail-once" && failure?.sourceRows === rows && failure.request === request;
+  const failed = failedRequest && failure.attempt === attempt;
   useLayoutEffect(() => {
-    if (config.recovery !== "ready" || ready) return;
-    const timer = window.setTimeout(() => {
+    if (config.recovery !== "ready" || ready || failed) return;
+    const complete = () => {
+      if (config.responses === "fail-once" && !failedRequest) {
+        setFailure({ sourceRows: rows, request, attempt });
+        return;
+      }
       const page = fixturePage(matching, pageIndex, pageSize);
+      setFailure(undefined);
       setResponse({ sourceRows: rows, criteria, attempt, page });
       if (page.pagination.pageIndex !== pageIndex) correctPage(page.pagination.pageIndex);
-    }, responseDelay);
+    };
+    if (immediate) {
+      complete();
+      return;
+    }
+    const timer = window.setTimeout(complete, responseDelay);
     return () => window.clearTimeout(timer);
-  }, [config.recovery, ready, matching, rows, criteria, attempt, pageIndex, pageSize, correctPage]);
+  }, [config.recovery, config.responses, ready, failed, failedRequest, immediate, matching, rows, criteria, request, attempt, pageIndex, pageSize, correctPage]);
 
-  const pending = config.recovery === "ready" && !current && proposal?.accepted && proposal.query === query ? proposal.pending : undefined;
-  const recovery = config.recovery === "ready" && !ready
-    ? (!response || pending === "body" ? "loading" : current ? "refreshing" : "obsolete")
-    : retains(config.recovery) && !response ? (config.recovery.endsWith("-error") ? "error" : "loading") : config.recovery;
-  const page = recovery === "ready" || retains(recovery) ? response?.page : undefined;
+  let recovery = config.recovery;
+  if (recovery === "ready" && !ready && !immediate) {
+    recovery = failed ? (response ? "refresh-error" : "error")
+      : response ? "refreshing" : "loading";
+  } else if (retains(recovery) && !response) {
+    recovery = recovery.endsWith("-error") ? "error" : "loading";
+  }
+  const pending = (config.recovery === "ready" || config.recovery === "tab-refresh") && !current ? target : undefined;
+  const page = immediate && !ready ? fixturePage(matching, pageIndex, pageSize)
+    : recovery === "ready" || retains(recovery) ? response?.page : undefined;
   const table = useTableweave({ ...options, initialColumnVisibility, query, onQueryChange: onQuery, server: { page } });
   const empty = page?.rowCount === 0 && recovery === "ready" ? (rows.length ? "no-results" : "empty") : undefined;
-  return <Preview {...props} table={table} recoveryState={recovery} pending={pending === "body" ? undefined : pending}
+  return <Preview {...props} table={table} recoveryState={recovery} pending={pending}
     automaticallyObsolete={!current} empty={empty} restore={() => {
-      if (recovery === "error") setResponse(undefined);
-      setAttempt((value) => value + 1);
+      if (config.recovery !== "tab-refresh") {
+        if (recovery === "error") setResponse(undefined);
+        setAttempt((value) => value + 1);
+      }
       restore();
     }} />;
 }
 
-function recoveryFor(state: Config["recovery"], obsolete: boolean, restore: () => void, pending?: Pending): TableRecovery | undefined {
+function recoveryFor(state: Config["recovery"], obsolete: boolean, restore: () => void, pending?: TablePendingTarget): TableRecovery | undefined {
   switch (state) {
     case "loading": return { kind: "loading" };
     case "error": return { kind: "error", action: { label: "Retry", onPress: restore } };
+    case "tab-refresh": return { kind: "refreshing", obsolete, pending: pending ?? { presetId: "status" } };
     case "refreshing": case "obsolete": return { kind: "refreshing", obsolete: obsolete || state === "obsolete", pending };
     case "refresh-error": case "obsolete-error": return { kind: "refresh-error", obsolete: obsolete || state === "obsolete-error", action: { label: "Retry update", onPress: restore } };
   }
@@ -119,7 +143,7 @@ function NativeTable({ table, recovery, showVisibility }: { table: Table<RecordR
 }
 
 function Preview({ table, config, query, proposal, restore, replaceRow, restoreRows, recoveryState = config.recovery, pending, automaticallyObsolete = false, empty }: Props & {
-  table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: Pending; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
+  table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: TablePendingTarget; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
 }) {
   const [notice, setNotice] = useState("");
   useLayoutEffect(() => {
@@ -160,9 +184,17 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
 
   return <>
     <section className="lab-preview" aria-label="Live table" ref={preview} tabIndex={-1} dir={config.locale === "ar-EG" ? "rtl" : "ltr"}>
+      {config.recovery === "tab-refresh" && <div className="lab-inline lab-pulse-preview">
+        <p><strong>Pulse preview</strong> · Change a filter or page to load new results.</p>
+        <Button size="sm" variant="secondary" onPress={() => {
+          preview.current?.focus({ preventScroll: true });
+          restore();
+        }}>Resume results</Button>
+      </div>}
       <I18nProvider locale={config.locale}>
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
-          : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery} showSettings={config.settings}
+          : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery}
+            refreshEffect={config.refreshEffect} showSettings={config.settings}
             toolbarActions={config.toolbarActions ? <Button size="sm" variant="primary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
             rowActions={config.details || config.rowActions ? ({ id, row, busy }) => <>
               {config.details && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Open ${row.name}`}
@@ -200,7 +232,8 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
           <div><h2>Accepted query</h2><pre aria-label="Accepted query">{JSON.stringify(accepted, null, 2)}</pre></div>
           <div><h2>Last proposal {proposal && <small>{proposal.accepted ? "Accepted" : "Rejected"}</small>}</h2>
             <pre aria-label="Last proposal">{proposal ? JSON.stringify(proposal.query, null, 2) : "No changes proposed yet."}</pre></div>
-          <div><h2>Displayed state</h2><pre aria-label="Displayed state">{JSON.stringify({ page: displayed ?? null, rows: rows.map(({ id }) => id), selected,
+          <div><h2>Displayed state</h2><pre aria-label="Displayed state">{JSON.stringify({ recovery: recovery?.kind ?? "ready", pending: recovery?.kind === "refreshing" ? recovery.pending : undefined,
+            page: displayed ?? null, rows: rows.map(({ id }) => id), selected,
             visibleColumns: table.getVisibleLeafColumns().map(({ id }) => id), obsolete }, null, 2)}</pre></div>
         </div>
       </div>
