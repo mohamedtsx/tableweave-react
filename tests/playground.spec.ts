@@ -10,6 +10,34 @@ const canvas = "iframe.html?id=playground--workspace&viewMode=story";
 const preview = (page: Page) => page.frameLocator("#storybook-preview-iframe");
 const control = (page: Page, name: string) => page.locator(`#control-${name}`);
 
+test("late search acceptance preserves newer typing but an external reset cancels it", async ({ page }) => {
+  const { build } = await import("vite");
+  const result = await build({
+    configFile: false, logLevel: "error", resolve: { tsconfigPaths: true },
+    build: { write: false, rollupOptions: { input: "tests/controlled-search.tsx", output: { format: "iife" } } },
+  });
+  if (!("output" in result)) throw new Error("Expected a single browser bundle");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  await page.addScriptTag({ content: result.output[0].code });
+  const input = page.getByRole("searchbox", { name: "Search" });
+  const proposals = page.locator("output");
+  await input.fill(" ca ");
+  await input.press("Enter");
+  await expect(proposals).toHaveText("ca");
+  await input.fill("cairo");
+  await page.clock.runFor(200);
+  await page.getByText("Accept first").click();
+  await expect(input).toHaveValue("cairo");
+  await page.clock.runFor(150);
+  await expect(proposals).toHaveText("ca,cairo");
+  await input.fill("cairo city");
+  await page.getByText("Reset", { exact: true }).click();
+  await expect(input).toHaveValue("");
+  await page.clock.runFor(700);
+  await expect(proposals).toHaveText("ca,cairo");
+});
+
 test("server HTML includes the required column but omits initially hidden headers and cells", async ({ page }) => {
   const rows = [{ id: "A1", language: "French" }];
   function Articles() {

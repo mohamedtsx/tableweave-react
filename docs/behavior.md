@@ -36,6 +36,8 @@ When the app accepts a choice and marks that preset pending, show the accepted l
 
 The record search preset keeps its clear button visible and usable as soon as the input has text, including before the debounce commits and at narrow widths. Clearing cancels the pending search and proposes an empty value immediately.
 
+In controlled search, accepting the last proposed term while a newer draft is waiting for its debounce preserves that draft and its timer. For example, after submitting `ca` and typing `cairo`, accepting `ca` leaves `cairo` visible and proposes it once at the original deadline. A different external search value (including a reset) cancels the pending draft and replaces the input. The parent still owns the applied search.
+
 Single-select presets show only app-supplied choices, in the supplied order. An optional choice with `id: null` resets that preset and is checked when unfiltered. Its label, localization, search and paging follow the same rules as other choices. Nonempty string IDs, including `"none"` and `"all"`, always filter. A `defaultValue` seeds an uncontrolled table once; clearing never reapplies it. Controlled queries own their starting values. The neutral trigger shows the preset name.
 
 Both choice menus check the accepted choice or choices. Only multi-select has a **Clear selection** footer, disabled when neutral. It clears even choices hidden by search. After an accepted reset the menu dismisses and focus returns to the trigger. Rejection keeps the menu open and preserves the accepted choices and row selection.
