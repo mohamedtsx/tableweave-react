@@ -1,5 +1,7 @@
 # Delivery queue
 
+**0.1.5 npm public preview — verified for publication:** The owner requested `latest` for default installs. Keep `preview` aligned. The [checked tarball](docs/evidence/0.1.5-preview.md) passed package, renderer and isolated consumer checks. Compare registry integrity and both tags after publishing.
+
 **PR #28 stability fixes — verified locally:** Gallery accounts for width gained when the grid scrollbar disappears. Preset and rule labels follow current app values and drop remembered names when the loader changes. [Chromium checks](docs/evidence/storybook.md#pr-28-stability-checks) covered the 646px scroll panel, normal breakpoint crossings and remote labels. Typecheck, package lint and the Storybook build passed.
 
 **Integration skill follow-up — updated locally:** The [skill](.agents/skills/tableweave-integrate/SKILL.md) covers responsive layouts, restoring remote labels and keeping open pickers stable. [Compared npm capabilities, typechecked the examples and checked the copied links](docs/evidence/tableweave-integrate.md#responsive-integration-follow-up). A live consumer interview remains unverified.

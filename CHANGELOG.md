@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 — public preview
+
+- [#25](https://github.com/mohamedtsx/tableweave-react/issues/25): The toolbar adapts to its container, keeps presets in app order and shows active filter and sort counts. On phones, Filters, Sort and Settings open in sheets. Bulk actions now open in an **Actions** sheet at every width.
+- [#26](https://github.com/mohamedtsx/tableweave-react/issues/26): Opt into [Gallery](docs/usage.md#show-records-as-cards) with `gallery.renderCard`. Cards share the table's selection, actions, query and pagination. Switching layouts stays stable when a scrollbar disappears.
+- [#21](https://github.com/mohamedtsx/tableweave-react/issues/21) and [#22](https://github.com/mohamedtsx/tableweave-react/issues/22): Set `refreshEffect` to dim, pulse or leave retained cells unchanged. Use `TableRecovery.pending` to show progress at the initiating control.
+- [#24](https://github.com/mohamedtsx/tableweave-react/issues/24): A field with one value-taking operator opens its value editor directly. Applied choice labels follow updated `ChoiceSource.items` and discard remembered names when the loader changes.
+
 ## 0.1.4 — preview
 
 - [#17](https://github.com/mohamedtsx/tableweave-react/issues/17): [Store and restore builder rules](docs/url-filters.md) with `serializeBuilder` and `deserializeBuilder` from the headless entry.
