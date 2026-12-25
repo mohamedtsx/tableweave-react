@@ -46,7 +46,7 @@ Date and date-range presets show their configured shortcuts in the calendar popo
 
 Use a flat All/Any group; zero rules is neutral in either mode. Each builder rule is independently addressable even when another uses the same field. Separate the field, operator and value controls from the **⋯ Rule options** menu. **Duplicate** assigns a fresh rule ID; **Negate** uses a configured inverse and retains only compatible operands; omit Negate without an eligible inverse. **Remove** targets one rule.
 
-In controlled mode, return each accepted rule with its proposed `id`. The first rule opens the bar and restores trigger focus when that ID appears in the accepted query. Cancellation or rejection leaves the bar closed. Matching by position, count or criteria cannot distinguish duplicates or unrelated navigation. See [URL-controlled filters](url-filters.md).
+In controlled mode, return each accepted rule with its proposed `id`. On desktop the first rule opens the bar and restores trigger focus when that ID appears in the accepted query. Cancellation or rejection leaves the bar closed. Matching by position, count or criteria cannot distinguish duplicates or unrelated navigation. See [URL-controlled filters](url-filters.md).
 
 The optional headless `serializeBuilder` and `deserializeBuilder` helpers preserve join, rule order, exact IDs, duplicate clauses and JSON operands. Stored criteria omit identity; an ordered `ids` array travels with them. Restoration rejects malformed data, missing, blank or repeated IDs and mismatched lengths. An optional `validateRule` predicate checks each criterion against the app's schema. The app owns size limits, migration of legacy links, navigation, request normalization and cache keys.
 
@@ -54,11 +54,19 @@ Use the [reviewed operator inventory](https://app.notion.com/p/42e61b5e626480758
 
 Typed values and complete ranges commit with Apply or Enter; complete choice, Boolean, relative and no-input interactions apply immediately where the reviewed editor does so. Invalid or half-entered edits leave accepted results intact. Removing the final membership value removes the rule. App-supplied option search and paging preserve committed IDs and labels across reloads and failures; discard obsolete responses and keep option-level errors and Retry inside the picker.
 
-Single- and multiple-choice rules use the same searchable value picker for local and app-loaded options. Local choices appear immediately and are filtered in the picker without fetching or paging. Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. The operator list supports keyboard typeahead without adding a second text input.
+Single- and multiple-choice rules use the same searchable value picker for local and app-loaded options. Local choices appear immediately and are filtered in the picker without fetching or paging. Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. Escape from the list dismisses the picker without clearing accepted choices. The operator list supports keyboard typeahead without adding a second text input.
 
 The field picker is independent of column visibility. In **Filter by**, all eligible fields are listed beneath the HeroUI SearchField; typing narrows that list without opening another popup. Distinguish no matching fields from no eligible fields. Picking a field and an operator has no effect until a valid operand is accepted; operand-free operators commit immediately. In Project Work, applying criteria on a later page returns to page one and clears selection; cancelling keeps the page, rows, and selection. A committed zero-match rule shows no matching records, distinct from an empty dataset.
 
 ## Builder visibility
+
+At viewport widths up to 40rem (the narrow drawer breakpoint), the styled **Filters** trigger toggles a bottom sheet. Start closed even with applied rules. Never expand a bar above the grid. With no rules, open **Filter by** directly. Dismissing an unfinished first rule leaves the builder closed. Show the rules view only after acceptance, or immediately when reopening with applied rules. Keep the applied count in the trigger's accessible name when closed.
+
+The rules view shows Match all/any, the accepted rules, **+ Filter** and, when populated, **Clear**. **+ Filter** and field, operator or value edits open a nested sheet using the same steps, commit rules and validation as desktop. Dismissing the child discards only unfinished edits and returns to the parent. Closing the parent restores focus to Filters. Clear and last removal leave the empty sheet open; closing and reopening starts at **Filter by** again. Resizing across the breakpoint dismisses transient editors without changing the accepted query or automatically opening a sheet.
+
+In the main sheet footer, stack full-width **+ Filter** above the primary **Show 24 results** action. Use the current filtered total across all pages, including zero. Pressing it closes the sheet and returns focus without submitting filters again. During loading or refresh, disable the action and replace the count with **Loading results…**. Never present a retained total as fresh. On failure, show **Results unavailable** until recovery; keep Close and the rule controls available.
+
+On wider screens:
 
 | State or action | Expected result |
 | --- | --- |
@@ -114,12 +122,14 @@ The styled renderer takes optional app-owned `TableRecovery`. Initial loading sh
 | `refreshing.pending` | Spinner placement while retaining a snapshot |
 | --- | --- |
 | `{ presetId }` | At the matching search, choice, or date control, without replacing editable text, the search Clear button, or an accepted label. For tabs, use a slot after the last preset so there is no extra space between the tabs and other presets. |
-| `"filter"` | After **+ Filter** in the open rules bar; before the Filters trigger when the bar is closed. The icon and rule controls stay available. |
-| `"sort"` | Before the Sort trigger. The icon, sort direction, and sort editor stay available. |
-| `"query"` | In the shared slot by Filters and Sort, for existing callers that do not distinguish the two. |
+| `"filter"` | Inside the disabled results button in the mobile rules sheet, after **+ Filter** in the desktop bar, or in the shared toolbar slot when closed. The icon and rule controls stay available. |
+| `"sort"` | In the shared toolbar slot. The icon, sort direction, and sort editor stay available. |
+| `"query"` | In the same toolbar slot for callers that do not distinguish filtering from sorting. |
 | `"page"` | By the page navigation. The range and total describe the displayed snapshot. |
 | `"page-size"` | Reuse the slot after the last preset when the table has a tabs preset. Otherwise show progress by the page navigation. The range and total continue to describe the displayed snapshot until the new page arrives. |
 | Omitted or target unavailable | In a shared results indicator at the top edge of the grid. This also covers a preset covered by the floating selection bar. |
+
+Reserve one progress slot before the first available Filters or Sort button. Keep the usual 0.5rem toolbar gap between the buttons and their positions stable as progress starts and stops.
 
 Retained refreshes show one spinner. The table status announcement distinguishes refreshing the current query from displaying previous results, without adding a visible label for previous results. Progress uses reserved slots, with one table announcement for each recovery transition. Same-query selection remains usable. Obsolete rows cannot change selection or expose record actions; the obsolete pager remains in place and cannot issue changes. A retained failure stops progress, restores row emphasis, and keeps a failure message with any supplied Retry visible above the rows while scrolling through the table. Fresh results clear progress; rejected proposals and fresh cache hits that never enter `refreshing` do not show it.
 

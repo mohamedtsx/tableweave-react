@@ -2,7 +2,7 @@
 
 **Save `next.builder` with its rule IDs.** The built-in editor generates each ID. Keep it when accepting a proposal, editing a rule, or restoring browser history. If you create a rule yourself, assign a unique ID once when creating it.
 
-If the first filter works but the rules bar stays closed, compare the proposed ID with the one your URL parser returns. The editor waits for that exact ID before opening the bar and returning focus. Generating `rule-0` from the position loses that signal. Two identical rules can also have different IDs, so comparing criteria cannot reliably identify them.
+If the first filter works but the desktop rules bar stays closed, compare the proposed ID with the one your URL parser returns. The editor waits for that exact ID before opening the bar and returning focus. Generating `rule-0` from the position loses that signal. Two identical rules can also have different IDs, so comparing criteria cannot reliably identify them.
 
 ## Store and restore a builder
 
@@ -97,6 +97,8 @@ export function WorkTable({ reject = false }: { reject?: boolean }) {
 For a real endpoint, send `JSON.stringify(request)` and use `JSON.stringify([scopeGeneration, request])` as the cache key. Include all supported fields, normalized operands, presets and ordered sorts when extending this example. Validate on the server and follow the [page and scope contract](server-recipe.md). Keep IDs out of both the payload and cache key even though they remain in the URL.
 
 ## Check the integration
+
+These steps describe desktop. On [small screens](behavior.md#builder-visibility), **Filters** opens the first rule picker directly. Reopen **Filters** to inspect restored rules or use **+ Filter** to add another.
 
 1. From a clean URL, dismiss **Filters** with Escape. The bar stays closed. With `<WorkTable reject />`, choosing **Category → is not empty** also leaves the URL and results unchanged.
 2. With `<WorkTable />`, accept the first rule. The bar opens and focus returns to **Filters**. Copy the URL into a new tab: the rule and its ID survive.

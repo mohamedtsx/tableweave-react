@@ -13,6 +13,7 @@ export interface Messages {
   };
   filters: Text<"label" | "builder" | "match" | "all" | "any" | "options" | "duplicate" | "negate" | "add" | "clear" | "by" | "operators" | "value" | "backFields" | "backOperators" | "search" | "fields" | "enterText" | "number" | "min" | "max" | "decrement" | "increment" | "choose" | "placeholder" | "chooseMany" | "boolean" | "true" | "false" | "relative" | "presets" | "loadingOptions" | "optionsFailed" | "searchOptions" | "noOptions" | "loadMore"> & {
     optionsList: string; clearChoiceSelection: string;
+    showResults: Count; loadingResults: string; resultsUnavailable: string;
     applied: Count; rule: (index: number, field: string) => string; ruleOptions: Count;
     fieldLabel: Phrase; operatorLabel: Phrase; valueLabel: Phrase; clearPreset: Phrase; unavailable: Phrase;
     title: (field: string, operator: string) => string;

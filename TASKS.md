@@ -1,5 +1,15 @@
 # Delivery queue
 
+**Shared toolbar progress — verified locally:** Filters and Sort share one leading progress slot. Chromium measured an 8px gap and unchanged button positions before, during and after a server sort at 1440px LTR and 390px LTR and RTL. Typecheck, the static build and the server and phone Playwright journeys passed.
+
+**Mobile filter spacing — verified locally:** Improved vertical spacing and tap targets in the main and nested sheets. The static build and phone Playwright journey passed. [Chromium checks](docs/evidence/storybook.md#phone-filters) covered short screens, long pickers and Arabic layout.
+
+**Filter rule wrapping — verified locally:** Long values shrink before wrapping with the options button. Typecheck, the static Playground build and the phone journey passed. In Chromium, **Effort greater than 10000000000000** fit at 390px, truncated at 320px and wrapped with the menu at 290px. At 1366px, short, long and operand-free rules stayed on one line.
+
+**Mobile result count — verified locally:** The main rules sheet shows a full-width results action below **+ Filter**. It uses the existing page total and recovery state. Try **Start here → Phone server results**. [Chromium checks](docs/evidence/storybook.md#phone-filters) covered client counts, server progress, failure and dismissal.
+
+**Small-screen filters — verified locally:** Up to 40rem, the styled [filter builder](docs/behavior.md#builder-visibility) opens **Filter by** directly for the first rule, then uses HeroUI nested sheets for additional rules and edits. The desktop bar and headless API remain in place. Try **Start here → Phone filters**. Typecheck, the static Playground build and [focused Chromium checks](docs/evidence/storybook.md#phone-filters) passed. No public deployment.
+
 **Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
 
 **Data-cell pulse preview — verified locally:** Pulse fades only content inside data cells. **Watch the pulse** holds a tab refresh with its spinner after the last preset. Typecheck, the static build, four focused Playwright checks, and [direct opacity and spinner checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
@@ -8,7 +18,7 @@
 
 **Retained-row opacity and Load limit follow-up — verified locally:** Dim holds rows at 97% opacity, and Pulse fades from 100% to 97% and back over two seconds. Load limit reuses the trailing preset slot when available, otherwise the pager. Typecheck, the static Playground build, two focused Playwright journeys, and [Chromium checks for all treatments and the fallback](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
 
-**Loading indicator placement follow-up — verified locally:** Both query icons stay visible and both rule pickers open during refresh. Filter progress appears after **+ Filter** or before the closed Filters trigger; Sort progress appears before Sort; tab progress appears after the last preset. Typecheck, Storybook build, and three focused Playwright checks passed, with [additional layout checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) in desktop LTR and narrow RTL.
+**Loading indicator placement follow-up — verified locally:** Both query icons stay visible and both rule pickers open during refresh. Tab progress appears after the last preset. Typecheck, Storybook build, and three focused Playwright checks passed, with [additional layout checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) in desktop LTR and narrow RTL.
 
 **[Retained-row treatment (#21)](https://github.com/mohamedtsx/tableweave-react/issues/21) and [loading placement (#22)](https://github.com/mohamedtsx/tableweave-react/issues/22) — verified locally:** The styled renderer and Playground implement the [recovery contract](docs/behavior.md#recovery-and-server-boundary). Typecheck, package lint, static Storybook build, and [focused Chromium checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed. No public deploy or package release.
 

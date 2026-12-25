@@ -17,6 +17,7 @@ export const en: Messages = {
   },
   filters: {
     label: "Filters", applied: (n) => `Filters, ${n} applied`, builder: "Filter builder", match: "Match rules", all: "Match all", any: "Match any",
+    showResults: (n) => `Show ${n} ${n === 1 ? "result" : "results"}`, loadingResults: "Loading results…", resultsUnavailable: "Results unavailable",
     rule: (n, field) => `Rule ${n}: ${field}`, ruleOptions: (n) => `Rule ${n} options`, options: "Rule options", duplicate: "Duplicate", negate: "Negate", add: "+ Filter", clear: "Clear",
     fieldLabel: (s) => `Field: ${s}`, operatorLabel: (s) => `Operator: ${s}`, valueLabel: (s) => `Value: ${s}`, title: (field, operator) => `${field} ${operator}`,
     by: "Filter by", operators: "Filter operators", value: "Filter value", backFields: "Back to fields", backOperators: "Back to operators", search: "Search fields", fields: "Filter fields",

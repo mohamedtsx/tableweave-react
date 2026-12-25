@@ -11,6 +11,11 @@
   padding: 0.75rem 1rem;
 }
 
+/* Server-rendered rules can arrive before the viewport is known. */
+@media (max-width: 40rem) {
+  .tw-filters-band { display: none; }
+}
+
 .tw-filters-rule,
 .tw-filters-match.select__trigger {
   border-radius: var(--radius-xl);
@@ -41,8 +46,125 @@
 
 .tw-rule-button { height: 28px; }
 
+.tw-rule-button:not(.tw-rule-value) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Reserve room for the menu when deciding whether the value fits on this line. */
+.tw-rule-end {
+  --value-basis: 4rem;
+  --menu-size: 2rem;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  flex-grow: 1;
+  min-inline-size: 0;
+}
+
+.tw-rule-end:has(.tw-rule-value) {
+  flex-basis: calc(var(--value-basis) + var(--menu-size) + 2px);
+}
+
+/* The desktop rule sizes to its contents, which can be shorter than the basis. */
+.tw-filters-band .tw-rule-end { max-inline-size: max-content; }
+
+.tw-rule-value {
+  flex: 1 1 var(--value-basis);
+  min-inline-size: 0;
+  max-inline-size: max-content;
+}
+
+.tw-rule-value span {
+  max-inline-size: 15rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .tw-filters-clear { margin-inline-start: auto; }
 .tw-filters-active { color: var(--accent); }
+
+.tw-filter-sheet {
+  --tap-size: 2.75rem;
+  --action-gap: 0.75rem;
+  max-block-size: min(85dvh, calc(100dvh - 2rem));
+  padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.tw-filter-sheet-header,
+.tw-filter-sheet-tools {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-filter-sheet-header { padding-block: 0 0.25rem; }
+.tw-filter-sheet-header .button { inline-size: var(--tap-size); }
+
+/* Keep the close glyph compact while giving it the same hit area as Back. */
+.tw-filter-sheet-close {
+  position: relative;
+  inset: auto;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-block: 0.375rem;
+  margin-inline-start: auto;
+}
+
+.tw-filter-sheet-close::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem;
+}
+
+.tw-filter-sheet :is(
+  .tw-filter-sheet-header .button,
+  .tw-filters-match,
+  .tw-filters-clear,
+  .tw-rule-button,
+  .tw-editor-radio-row,
+  [data-slot="list-box-item"],
+  [data-slot="search-field-group"],
+  [data-slot="number-field-group"],
+  [data-slot="date-field-group"],
+  .tw-editor-fields > .input,
+  [data-slot="sheet-footer"] .button
+) {
+  min-block-size: var(--tap-size);
+}
+
+.tw-filter-sheet [data-slot="sheet-footer"] {
+  gap: var(--action-gap);
+  padding-block-start: var(--action-gap);
+}
+
+.tw-filter-sheet-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tw-filter-sheet-rules,
+.tw-filter-sheet .tw-editor-fields { gap: var(--action-gap); }
+
+.tw-filter-sheet .tw-rule-button:not(.tw-rule-value) { max-inline-size: 100%; }
+.tw-filter-sheet .tw-rule-end { --menu-size: var(--tap-size); }
+.tw-filter-sheet .tw-rule-end .tw-rule-button:last-child {
+  inline-size: var(--menu-size);
+  margin-inline-start: auto;
+}
+
+@media (max-height: 25rem) {
+  .tw-filter-sheet {
+    --action-gap: 0.5rem;
+    max-block-size: calc(100dvh - 1rem);
+  }
+
+  .tw-filter-sheet-header { padding-block-end: 0; }
+  .tw-filter-sheet [data-slot="sheet-body"] { padding-block: 0.25rem; }
+  .tw-filter-sheet [data-slot="sheet-footer"] { padding-block: 0.25rem 0.5rem; }
+}
 
 .tw-editor-fields,
 .tw-picker-retained {
@@ -50,6 +172,4 @@
   gap: 0.5rem;
 }
 
-.tw-rule-value { max-inline-size: 15rem; }
-.tw-rule-value span { overflow: hidden; text-overflow: ellipsis; }
 .tw-number-input { flex: 1; min-inline-size: 0; }

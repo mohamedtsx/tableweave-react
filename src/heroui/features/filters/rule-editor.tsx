@@ -2,7 +2,6 @@ import { Input, Label, ListBox, NumberField, Radio, RadioGroup } from "@heroui/r
 import { NumberParser } from "@internationalized/number";
 import { I18nProvider } from "react-aria-components";
 import { useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import type { BuilderField } from "@/table/filters/builder.js";
 import type { DateContext } from "@/table/filters/dates.js";
 import { ids, normalizeOperand } from "@/table/filters/operators.js";
@@ -12,6 +11,7 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker } from "./choice-picker.js";
 import { DateInput } from "./date-input.js";
+import { FilterSheet, SheetPanel, type FilterTrigger } from "./sheet.js";
 
 type Step = { kind: "field" } | { kind: "operator"; fieldId: string } | { kind: "value"; fieldId: string; operator: string };
 export type Draft = Omit<FilterRule, "id">;
@@ -32,8 +32,9 @@ function Numeric({ label, value, onChange, autoFocus }: { label: string; value?:
   </NumberField></I18nProvider>;
 }
 
-export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, dates, fieldLabels, onRemove }: {
-  trigger: ReactNode;
+export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, dates, fieldLabels, onRemove, nested }: {
+  trigger?: FilterTrigger;
+  nested?: boolean;
   fields: readonly BuilderField[];
   initial: Step;
   rule?: FilterRule;
@@ -75,20 +76,15 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
     else if (applied && onRemove(applied.id)) setOpen(false);
   };
   const pair = Array.isArray(value) ? value : [null, null];
-
-  return (
-    <ValueEditorPopover
-      title={step.kind === "field" ? copy.by : step.kind === "operator" ? field?.label ?? copy.operators
-        : field && operator ? copy.title(field.label, operatorLabel(messages, field.kind, operator)) : copy.value}
-      trigger={trigger} isOpen={open} onOpenChange={(next) => {
-        if (next) { setStep(initial); setValue(rule?.value); currentId.current = rule?.id; }
-        setOpen(next);
-      }}
-      back={step.kind === "operator" && initial.kind === "field" ? { label: copy.backFields, onPress: () => setStep(initial) }
-        : step.kind === "value" && initial.kind !== "value" ? { label: copy.backOperators, onPress: () => setStep({ kind: "operator", fieldId: step.fieldId }) }
-        : undefined}
-      apply={confirms ? { onPress: applyValue, isDisabled: normalized === undefined } : undefined}>
-      {step.kind === "field" && <SearchablePicker label={copy.search} listLabel={copy.fields} items={fields} onChoose={(fieldId) => {
+  const title = step.kind === "field" ? copy.by : step.kind === "operator" ? field?.label ?? copy.operators
+    : field && operator ? copy.title(field.label, operatorLabel(messages, field.kind, operator)) : copy.value;
+  const back = step.kind === "operator" && initial.kind === "field" ? { label: copy.backFields, onPress: () => setStep(initial) }
+    : step.kind === "value" && initial.kind !== "value" ? { label: copy.backOperators, onPress: () => setStep({ kind: "operator", fieldId: step.fieldId }) }
+    : undefined;
+  const apply = confirms ? { onPress: applyValue, isDisabled: normalized === undefined } : undefined;
+  const children = (
+    <>
+      {step.kind === "field" && <SearchablePicker autoFocus={!nested} label={copy.search} listLabel={copy.fields} items={fields} onChoose={(fieldId) => {
         if (fieldId !== rule?.fieldId) setValue(undefined);
         setStep({ kind: "operator", fieldId });
       }} />}
@@ -144,6 +140,17 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
           {editor === "custom" && operator.custom?.editor === "custom" && operator.custom.render({ value, onChange: setValue })}
         </div>
       )}
-    </ValueEditorPopover>
+    </>
   );
+
+  const panel = { title, back, apply, children };
+  // The first mobile rule already has a sheet, owned by the toolbar trigger.
+  if (!trigger) return <SheetPanel {...panel} />;
+  const overlay = { trigger, isOpen: open, onOpenChange(next: boolean) {
+    if (next) { setStep(initial); setValue(rule?.value); currentId.current = rule?.id; }
+    setOpen(next);
+  } };
+  return nested
+    ? <FilterSheet nested {...overlay}><SheetPanel {...panel} /></FilterSheet>
+    : <ValueEditorPopover {...overlay} {...panel} />;
 }

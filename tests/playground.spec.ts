@@ -374,6 +374,56 @@ test("changing a tab in the pulse preview resumes server responses", async ({ pa
   await expect(spinner).toHaveCount(0);
 });
 
+test("phone filters return from the nested editor to applied rules without expanding the table", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(canvas);
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  await filters.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Filters", exact: true });
+  const add = sheet.getByRole("button", { name: "+ Filter", exact: true });
+  // HeroUI moves focus after the sheet's native scroll animation finishes.
+  const picker = page.getByRole("dialog", { name: "Filter by" });
+  await expect(picker).toBeFocused();
+  const sheets = page.locator('[data-slot="sheet-content"]');
+  await expect(sheets).toHaveCount(1);
+  await picker.getByRole("option", { name: "Effort" }).click();
+  await page.getByRole("option", { name: "greater than", exact: true }).click();
+  const number = page.getByRole("textbox", { name: "Filter number" });
+  await number.fill("10");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(add).toBeFocused();
+  await add.press("Enter");
+  await expect(picker).toBeFocused();
+  await expect(sheets).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(sheets).toHaveCount(1);
+  await expect(add).toBeFocused();
+  const value = sheet.getByRole("button", { name: "Value: 10" });
+  await value.click();
+  await expect(page.getByRole("dialog", { name: "Effort greater than" })).toBeFocused();
+  await number.fill("20");
+  await number.press("Escape");
+  await expect(sheets).toHaveCount(1);
+  await expect(value).toBeFocused();
+  await sheet.getByRole("button", { name: "Show 8 results" }).click();
+  await expect(sheets).toHaveCount(0);
+  await expect(filters).toBeFocused();
+  await expect(filters).toHaveAccessibleName("Filters, 1 applied");
+  await expect(page.getByRole("region", { name: "Filter builder" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("1–8 of 8");
+  await filters.click();
+  await expect(sheet).toBeFocused();
+  await expect(value).toBeVisible();
+  await sheet.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(value).toHaveCount(0);
+  await expect(add).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Show 48 results" })).toBeEnabled();
+  await sheet.getByRole("button", { name: "Close Filters" }).click();
+  await expect(sheets).toHaveCount(0);
+  await filters.click();
+  await expect(picker).toBeFocused();
+});
+
 test("the standalone narrow canvas opens table-first in RTL, fallback, or native markup", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);

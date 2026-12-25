@@ -1,5 +1,15 @@
 # Storybook playground checks
 
+## Phone filters
+
+- Vertical spacing follow-up: the static build and phone Playwright journey passed. In touch-emulated Chromium at 390×844, 320×568 and 390×360, rule and footer buttons measured 44px tall. The footer stayed visible with two rules while the short sheet body scrolled. Checked the last option in the nested field picker, dismissal, the expanded Close target and the 320px Arabic layout. Physical device insets were not tested.
+- Results footer: before implementation, a Chromium prototype at 390×844, 320×568 and 390×360 put the off-screen pager total in the sheet. The second action added 48px and preserved the space for one rule at all three sizes. This was a layout and interaction check, without a user study.
+- After implementation, typecheck, the static build and the manager and phone Playwright journeys passed. In **Phone server results**, **Effort greater than 3** showed a disabled **Loading results…** with a spinner, then **Show 24 results**. Both buttons were 350px wide at 390px. Tapping the action restored focus to Filters and the pager read **1–10 of 24**. Also checked 0, 8 and 48 client matches and a disabled **Results unavailable** on retained failure.
+- Working tree based on `9569db7`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. Four Playwright journeys passed under `/tableweave/`: public manager, preset ownership, simulated server transitions and phone filters. The phone check also passed after adding the pre-hydration CSS guard.
+- **Start here → Phone filters** opened a 390px canvas. The regression check waits for HeroUI to move focus after entry and finish dismissal before using the underlying controls. Earlier automation that targeted moving sheets intermittently encountered inert or detached controls.
+- Chromium checks covered cancelling an edit, reopening, Clear, duplicate, Match any, last removal and resizing at 640/641px. In the simulated server flow, progress moved from **+ Filter** to Filters on close. Emulated touch and reduced-motion checks confirmed Escape kept both selected Labels; a rejected proposal added no rule. Checked the 320px Arabic layout and 1440px desktop bar. An axe scan scoped to the empty sheet and nested field picker reported no WCAG A/AA violations for the selected 2.0/2.1 tags. No physical-device or screen-reader review.
+- First-rule follow-up: typecheck, the static build and the updated phone journey passed. **Filters → Effort → greater than → 10** opened the rules view in the same sheet with eight results. **+ Filter** opened a second sheet; cancellation restored focus. Reopening after Clear started at **Filter by**. Chromium also checked rejection and adding two Labels as the second rule with emulated touch. Focusing the sheet on entry kept the page at its original scroll position.
+
 ## Retained rows and loading placement
 
 - On the working tree based on `65b3127`, `pnpm typecheck`, `pnpm check:package`, `pnpm build-storybook`, and five focused Playwright journeys passed against the static build under `/tableweave/`.

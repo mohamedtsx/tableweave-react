@@ -3,8 +3,9 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMessages } from "@/locales/use-messages.js";
 
-export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, selection, empty, footer }: {
+export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, selection, empty, footer, autoFocus = true }: {
   label: string;
+  autoFocus?: boolean;
   listLabel: string;
   items: readonly { id: string; label: string }[];
   onChoose: (id: string) => void;
@@ -24,7 +25,7 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
         onSubmit={() => { if (matches.length === 1) onChoose(matches[0].id); }}>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input autoFocus className="tw-picker-input" placeholder={`${label}…`} />
+          <SearchField.Input autoFocus={autoFocus} className="tw-picker-input" placeholder={`${label}…`} />
           <SearchField.ClearButton aria-label={common.clearSearch} />
         </SearchField.Group>
       </SearchField>
@@ -32,6 +33,7 @@ export function SearchablePicker({ label, listLabel, items, onChoose, onSearch, 
         <ListBox aria-label={listLabel} onAction={selection ? undefined : (key) => onChoose(String(key))}
           renderEmptyState={() => items.length ? common.noMatches : common.noFields}
           selectionMode={selection?.mode ?? "none"} selectedKeys={selection?.ids}
+          escapeKeyBehavior="none"
           disallowEmptySelection={selection?.mode === "single"}
           onSelectionChange={selection ? (keys) => {
             if (selection.mode === "single") {

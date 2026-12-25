@@ -30,7 +30,7 @@ const argTypes = {
     options: presets.map(({ id }) => id), control: { type: "check", labels: Object.fromEntries(presets.map(({ id, label }) => [id, label])) },
     table: { category: find }, if: onlyStyled,
   },
-  filters: { ...toggle(find, "Filter builder", "Show the rule editor for fields not owned by a quick filter."), if: onlyStyled },
+  filters: { ...toggle(find, "Filter builder", "Show rules for fields outside quick filters. On phones, Filters opens the first picker directly. Use + Filter for additional rules."), if: onlyStyled },
   sort: select<"sort">(find, "Sorting", "Off, one column, or ordered multi-sort (Shift-click headers in the HTML example).", { off: "Off", single: "Single column", multi: "Multiple columns" }),
   pagination: { ...toggle(find, "Client pagination", "Show pages for client data. Server simulation always uses paging."), if: { arg: "mode", eq: "client" } },
   settings: toggle(actions, "Table settings", "Show the settings menu in HeroUI or column visibility in the HTML example."),

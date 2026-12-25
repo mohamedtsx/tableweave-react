@@ -139,6 +139,9 @@ export function DataTable<T>({
   const pendingAtPresetEnd = pendingPreset?.kind === "tabs" || (pending === "page-size" && !!hasTabs);
   const pendingPage = Boolean(showPager && (pending === "page" || (pending === "page-size" && !pendingAtPresetEnd)));
   const pendingFilter = pending === "filter" && !!builder?.enabled;
+  const filterResults = busy || recovery?.kind === "loading" ? "loading"
+    : recovery?.kind === "error" || recovery?.kind === "refresh-error" ? "unavailable"
+    : empty ? 0 : page?.rowCount ?? "unavailable";
   const pendingSort = pending === "sort" && sortable;
   const pendingQuery = pending === "query" && (sortable || !!builder?.enabled);
   const sharedProgress = !pendingPreset && !pendingAtPresetEnd && !pendingPage && !pendingFilter && !pendingSort && !pendingQuery;
@@ -155,16 +158,13 @@ export function DataTable<T>({
       selectable={selectable}
       bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
         onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
-      query={filter || sortable ? <>
-        {filter && <div className="tw-refresh-control">
-          <RefreshIndicator active={pendingQuery || pendingBesideFilter} />
+      query={filter || sortable ? (
+        <div className="tw-refresh-control">
+          <RefreshIndicator active={pendingQuery || pendingBesideFilter || pendingSort} />
           {filter}
-        </div>}
-        {sortable && <div className="tw-refresh-control">
-          <RefreshIndicator active={pendingSort || (!filter && pendingQuery)} />
-          <Sort table={table} />
-        </div>}
-      </> : undefined}
+          {sortable && <Sort table={table} />}
+        </div>
+      ) : undefined}
       settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
       actions={toolbarActions} />;
   };
@@ -254,7 +254,7 @@ export function DataTable<T>({
 
   return (
     <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      {builder ? <Filters builder={builder} toolbar={toolbar} pending={pendingFilter} /> : toolbar()}
+      {builder ? <Filters builder={builder} toolbar={toolbar} pending={pendingFilter} results={filterResults} /> : toolbar()}
       {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
       <div className="tw-table-results">
         {busy && <div className="tw-refresh-label" aria-hidden="true" data-shared={sharedProgress || undefined}>

@@ -72,6 +72,9 @@ export const ar: Messages = {
   filters: {
     label: "الفلاتر",
     applied: (n) => `${n} فلاتر مفعّلة`,
+    showResults: (n) => `عرض ${n} ${plurals.select(n) === "few" ? "نتائج" : "نتيجة"}`,
+    loadingResults: "جارٍ تحميل النتائج…",
+    resultsUnavailable: "النتائج غير متاحة",
     builder: "تعديل الفلاتر",
     match: "طريقة المطابقة",
     all: "كل الشروط",
