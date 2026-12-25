@@ -158,8 +158,10 @@ function Rules(editor: Omit<ComponentProps<typeof RuleEditor>, "trigger" | "init
       <div className="tw-filters-rule" role="group" aria-label={copy.rule(index + 1, field.label)} key={rule.id}>
         <RuleEditor {...shared} initial={{ kind: "field" }}
           trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
-        <RuleEditor {...shared} initial={{ kind: "operator", fieldId: rule.fieldId }}
-          trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
+        {field.operators.length === 1 ? <bdi className="tw-rule-operator">{opLabel}</bdi> : (
+          <RuleEditor {...shared} initial={{ kind: "operator", fieldId: rule.fieldId }}
+            trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
+        )}
         <div className="tw-rule-end">
           {operator.editor !== "none" && <RuleEditor {...shared} initial={{ kind: "value", fieldId: rule.fieldId, operator: rule.operator }}
             trigger={<Button className="tw-rule-button tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}

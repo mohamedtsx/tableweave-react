@@ -2,7 +2,7 @@
 
 **Integration skill follow-up — updated locally:** The [skill](.agents/skills/tableweave-integrate/SKILL.md) covers responsive layouts, restoring remote labels and keeping open pickers stable. [Compared npm capabilities, typechecked the examples and checked the copied links](docs/evidence/tableweave-integrate.md#responsive-integration-follow-up). A live consumer interview remains unverified.
 
-**Mobile integration — approved:** Reconcile the current development branch's single-operator shortcut with both filter layouts before submitting #25 and #26 for review. Check field selection, Back and applied rules on desktop and phone.
+**Mobile integration — verified locally:** Merged the single-operator shortcut from `7cddbd0` into the shared rule editor. With Team restricted to `is` in a browser-only fixture at 320, 390 and 1280px, Chromium confirmed direct option search focus, Back on add and edit, and fixed operator text in the applied rule. Typecheck, package lint and the Storybook build passed.
 
 **Preset loading feedback — verified locally:** Search, choice and date presets replace their muted icons with accent-colored spinners while pending. Tabs and covered or unavailable targets use the shared fallback. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered all five field types, focus, completion and the floating selection bar.
 
@@ -39,6 +39,8 @@
 **Layout picker refinement — verified locally:** The [layout cards](docs/design.md) are 64 px tall. Settings counts the two table switches. Typecheck, static Storybook build and the focused Playwright selection journey passed. Chromium confirmed counts 0 → 1 → 2, Gallery 0 and restoration in Table, keyboard toggling, 320 px RTL and the table-only menu.
 
 **[Gallery (#26)](https://github.com/mohamedtsx/tableweave-react/issues/26) — verified locally:** Apps can supply [record cards](docs/usage.md#show-records-as-cards) and users can override the responsive layout in Settings. Gallery frames only the toolbar and aligns cards with the borderless pager. Typecheck, package lint, static Storybook build and [focused Chromium checks](docs/evidence/storybook.md#gallery-and-layout-selection) passed. Visual review remains open. No #25 redesign, external edits or publication.
+
+**[Single-operator shortcut (#24)](https://github.com/mohamedtsx/tableweave-react/issues/24) — verified locally:** Reproduced the one-item menu on `9569db7`. In a controlled Chromium fixture at 1280 and 390 px, the [styled rule editor](docs/behavior.md#presets-and-filter-rules) opened **Customer is** with option search focused. Keyboard and pointer add/edit, Back, Escape with page and selection preserved, fixed operator text, and explicit multi-operator and operand-free choices passed. Typecheck and package lint passed.
 
 **Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
 

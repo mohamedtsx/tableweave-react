@@ -16,6 +16,12 @@ import { EditorSheet, SheetPanel, type SheetTrigger } from "@/ui/editor-sheet/sh
 type Step = { kind: "field" } | { kind: "operator"; fieldId: string } | { kind: "value"; fieldId: string; operator: string };
 export type Draft = Omit<FilterRule, "id">;
 
+function automaticOperator(field?: BuilderField) {
+  if (field?.operators.length !== 1) return;
+  const [operator] = field.operators;
+  return operator.editor === "none" ? undefined : operator;
+}
+
 function Numeric({ label, value, onChange, autoFocus }: { label: string; value?: FilterValue; onChange: (next: number | null) => void; autoFocus?: boolean }) {
   const { inputLocale, messages: { filters: copy } } = useMessages();
   const parser = useMemo(() => new NumberParser(inputLocale), [inputLocale]);
@@ -51,6 +57,7 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
   const [open, setOpen] = useState(false);
   const currentId = useRef(rule?.id);
   const field = step.kind !== "field" ? fields.find(({ id }) => step.fieldId === id) : undefined;
+  const backToFields = initial.kind === "field" && (step.kind === "operator" || automaticOperator(field) !== undefined);
   const operator = step.kind === "value" ? field?.operators.find(({ id }) => id === step.operator) : undefined;
   const editor = operator?.editor;
   const confirms = editor && ["text", "number", "number-range", "date", "date-range", "custom"].includes(editor);
@@ -78,7 +85,7 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
   const pair = Array.isArray(value) ? value : [null, null];
   const title = step.kind === "field" ? copy.by : step.kind === "operator" ? field?.label ?? copy.operators
     : field && operator ? copy.title(field.label, operatorLabel(messages, field.kind, operator)) : copy.value;
-  const back = step.kind === "operator" && initial.kind === "field" ? { label: copy.backFields, onPress: () => setStep(initial) }
+  const back = backToFields ? { label: copy.backFields, onPress: () => setStep(initial) }
     : step.kind === "value" && initial.kind !== "value" ? { label: copy.backOperators, onPress: () => setStep({ kind: "operator", fieldId: step.fieldId }) }
     : undefined;
   const apply = confirms ? { onPress: applyValue, isDisabled: normalized === undefined } : undefined;
@@ -86,7 +93,8 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
     <>
       {step.kind === "field" && <SearchablePicker autoFocus={!nested} label={copy.search} listLabel={copy.fields} items={fields} onChoose={(fieldId) => {
         if (fieldId !== rule?.fieldId) setValue(undefined);
-        setStep({ kind: "operator", fieldId });
+        const automatic = automaticOperator(fields.find(({ id }) => id === fieldId));
+        setStep(automatic ? { kind: "value", fieldId, operator: automatic.id } : { kind: "operator", fieldId });
       }} />}
       {step.kind === "operator" && (
         <ListBox aria-label={copy.operators} autoFocus="first" onAction={(key) => {

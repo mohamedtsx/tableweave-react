@@ -38,6 +38,8 @@
   white-space: nowrap;
 }
 
+.tw-rule-operator { padding-inline: 0.5rem; font-size: var(--text-sm); }
+
 /* Reserve room for the menu when deciding whether the value fits on this line. */
 .tw-rule-end {
   --value-basis: 4rem;
