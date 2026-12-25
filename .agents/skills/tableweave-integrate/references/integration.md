@@ -23,6 +23,8 @@ Don't add an accepted-query store unless needed; the hook can own client intent.
 
 ## Known-total server page
 
+Trace a proposal through validation, acceptance, request and display. When the app accepts a change, give the mounted table the validated query promptly, even if the next page is slow. Use the existing router's pending intent if it owns that state. Keep the previous authorized snapshot together until replacement. A rejected navigation must leave the applied controls and page unchanged.
+
 For controlled builders, round-trip `next.builder.rules` with each proposed `id` through URL validation, direct links and Back/Forward. Never regenerate IDs by index or match by criteria. Keep duplicate rules independently editable in the UI; strip IDs and collapse equivalent clauses only in the API payload and cache key. Check first-rule focus on acceptance, cancellation and rejection.
 
 When the installed root exports `serializeBuilder` and `deserializeBuilder`, use them for a `{ join, ids, rules }` URL format. Validate the ID-free criteria against the app schema and handle `undefined` on restoration. Keep migration of older URLs in the app.
@@ -48,6 +50,77 @@ return <DataTable table={table} label={label} recovery={recovery} rowActions={ro
 - Keep requests and authorized choice loaders app-owned. Validate response row IDs/types, count and actual page facts before caching, using existing schemas. For richer endpoints, allowlist fields/operations and serialize normalized effective filters, ordered sorts with a deterministic tie-breaker, and pagination in the scope-aware request key. Ignore drafts, presentation state and obsolete responses. Use cancellation/late-response protection. Apply criteria to all eligible records before paging, never to the returned slice.
 - Retain a snapshot only within app policy and scope. Mark older-criteria results obsolete while loading or on refresh failure. On access loss hide rows/totals/actions immediately and clear scope-bound cache/UI as appropriate; a keyed scoped remount may help with table-local selection/details. Preserve existing offline/fallback paths and never replace the app's authorization or mutation logic.
 
+## Applied choice labels
+
+Consider a bookmark with two filters: **Assignee is Nadia** and **Status is Closed**. Even if Nadia has no closed records, the user needs her name to understand and remove the filter.
+
+1. Read selected IDs from the accepted preset values or `rules[].value`, including arrays. `rules[].id` identifies an editable rule. Preserve those rule IDs through history. Keep translated labels out of filter criteria, URLs and record request keys.
+2. For fixed options, reuse the localized choice list. For remote options, resolve the exact selected IDs within the current user's authorized choice scope, independent of matching rows and option pages. Prefer labels in the existing list response or an authorized batch lookup. Deduplicate per source and skip empty lookups. Never depend on a prior visit, the first picker page or one request per ID.
+3. Supply `{ id, label }` for each selected value through `ChoiceSource.items` alongside `load`. Use localized pending and unavailable labels when necessary. Preserve the ability to clear a missing value. Avoid displaying opaque IDs or revealing whether an inaccessible record exists. Discard labels and picker state on access loss and ignore late responses from the old scope.
+
+When relevant, verify a fresh direct link with no matches, then Back/Forward and removal of an unavailable choice. Watch the label while the replacement response is pending. If the app cannot resolve labels, record the missing capability before approval.
+
+## Stable choice loaders
+
+The styled picker in npm `0.1.4` compares `ChoiceSource.load` by reference. Recreating the function can replace a visible list with **Loading options…** even on a cache hit. A new `items` array can update labels without changing that function.
+
+For example, in a component with a stable authorized client, use React's `useCallback` and the `ChoiceSource` type from `tableweave`. Adapt `client.assignees` to the app's existing reader. Here `scopeId` identifies the current access scope and `teamId` restricts the available people:
+
+```tsx
+const loadAssignees = useCallback<NonNullable<ChoiceSource["load"]>>(
+  ({ search, cursor, signal }) =>
+    client.assignees({ scopeId, teamId, search, cursor, signal }),
+  [client, scopeId, teamId],
+);
+const choices: ChoiceSource = { items: appliedAssignees, load: loadAssignees };
+```
+
+Pass the callback directly. An inline wrapper or a reader recreated on every render defeats memoization. Give each field its own loader; share stable definitions, never account-specific results. Include all dependencies that change the authorized source, such as tenant, role, parent field or localized option source. Keep row results, pending flags and label fallbacks outside it. Preserve cursor handling, cancellation and the app's cache boundaries.
+
+For a multi-select, reopen an applied value, type a search and select another option. Hold the row response, release it, then undo against a fresh cache entry. Check that options, search text and focus persist while checkmarks update. Watch for brief empty or loading states throughout; count choice calls separately from row requests. A network log alone misses cached resets. A changed search or **Load more** should still read the right options.
+
+## Responsive presentation
+
+Check [installed capabilities](features.md#version-specific-capabilities) independently. Use one `useTableweave` instance and one styled `DataTable`. Keep layout out of the accepted query, request key and React remount key. Reuse the app's responsive parent and let the table shrink inside it. Avoid a second mobile query, pager, toolbar or hidden copy of the results.
+
+- **Table at all widths:** Omit `gallery`. Put the agreed identity first, keep essential values readable, and let wide rows scroll inside the table. Use approved initial visibility only when supported.
+- **Gallery:** Add `gallery` to the existing `DataTable` only when approved. The app chooses content and styling. Tableweave supplies the named list, item identity and controls. Keep the card in the feature; extract a component only if warranted. For example, given authorized rows with a name and status label, the renderer can be as small as:
+
+```tsx
+<DataTable
+  table={table} label={label} recovery={recovery}
+  getRowLabel={(row) => row.name}
+  rowActions={rowActions}
+  gallery={{
+    renderCard: ({ row, selection, actions }) => (
+      <article>
+        {selection}
+        <h3>{row.name}</h3>
+        <p>{row.statusLabel}</p>
+        {actions}
+      </article>
+    ),
+  }}
+/>
+```
+
+Place `selection` and `actions` once each, outside other interactive elements. Use the same authorized `rowActions` as Table. Avoid a clickable card around buttons. With obsolete results, Tableweave withholds `actions` and disables selection; disable any additional interactions using `obsolete`. Column visibility does not restrict the card's row data. Use `busy` for card refresh styling if needed; `refreshEffect` applies to table data cells.
+
+Keep these behaviors distinct when supported:
+
+| What adapts | What drives it |
+| --- | --- |
+| Table or Gallery | Table frame width below `gallery.breakpoint` (default 640 CSS px) shows cards. `minCardWidth` defaults to 280 CSS px. Automatic switching works without Settings. If enabled, Settings → Layout lets a user override it until remount. |
+| Compact toolbar | Table container up to 40rem. Tabs fill a row. Search grows beside adjacent fields in preset order and wraps when needed. |
+| Filters, Sort and Settings editors | Viewport up to 40rem opens bottom sheets. A narrow panel on a wide screen can have compact controls with desktop editors. |
+| Bulk actions | The floating count and × use the existing selection. Supply approved controls via `bulkActions`; the renderer opens them in **Actions** on any screen size. Dismissing preserves selection; × on the bar clears it. Avoid a duplicate Clear button. |
+
+## Retained request feedback
+
+During an actual retained refresh, use the installed `TableRecovery` contract. Identify the initiating control from the accepted change: `pending: { presetId: "status" }` uses the configured preset ID, even if the field has another ID. A preset that resets the page to zero is still a preset change. Use `"filter"`, `"sort"`, `"page-size"` or `"page"` only when supported. Older builds may accept only `"query"` for shared query feedback. Omit `pending` for a background refresh. Avoid starting progress for drafts, rejections or immediate cache hits.
+
+Let the renderer place progress. In builds with local indicators, search, choice and date spinners replace their icons. Tabs and covered fields use shared feedback. Don't add a second spinner or target internal selectors. When supported, `refreshEffect` controls retained data-cell emphasis (`"dim"`, `"pulse"` or `"none"`); it doesn't control request timing.
+
 ## Custom cells and record sheets
 
 - For a compound identity cell, combine authorized fields through `cell(row)` and reuse the app's avatar, text, and formatting primitives. Keep the column accessor semantic and configure search or sort only for supported raw fields. Avoid repeating the name through a decorative avatar. Use the agreed fallbacks and isolate phone text left-to-right in an RTL cell (for example, `<bdi dir="ltr">`).
@@ -56,8 +129,15 @@ return <DataTable table={table} label={label} recovery={recovery} rowActions={ro
 
 ## Choose focused evidence
 
+If a library defect is suspected, first separate the app's behavior from the renderer's. Trace when the parent accepts a term, which labels it supplies and whether the loader reference changes. If approved, reproduce with synthetic rows and a minimal controlled parent on the installed build. Report the version, sequence, expected behavior and observations to the developer. Obtain permission before filing an upstream issue or adding a workaround.
+
 Follow the app's verification requirements. Don't add or run tests by default. If there is meaningful regression risk, propose the smallest local check that covers it: for example, the affected package's typecheck or build for wiring, or a manual journey with one important edge case for behavior. Use both types of checks only when they cover distinct risks. Low-risk changes may need none. Reuse an existing targeted test if it covers the risk; don't run the full suite unless required or justified by a specific broader risk.
 
 Add a permanent test only if the app requires it or the developer approves guarding an important regression that existing coverage misses. Explain that gap and follow the nearest test convention (colocated or in an existing test folder). Don't introduce a runner, move tests, or add a test folder just to organize the tree. Inspect check scripts for route generation or other writes; include any changed paths and side effects in the approval plan, or choose a non-writing alternative. If a needed check can't run, report the gap rather than substituting a bigger suite or claiming the behavior passed.
 
-Choose scenarios that match the approved risk, not a checklist to run in full. For client selection, check an ineligible row or selection reset after filtering. For a server table, check an applicable edge such as out-of-range paging or access loss (no stale rows, totals, or actions). For a route-owned sheet, a focused journey could open a deep link, enter edit mode, cancel, and close without losing the table query. For a compound cell, check a missing value or mixed-direction text if relevant. If keyboard/focus or RTL is an acceptance condition, check it in the app rather than relying on source review. Use local/dev data only; a fixture is not evidence for production auth, SSR or other routes.
+Pick the journey that exposes the agreed risk. Use local/dev data only. Examples:
+
+- **Responsive records:** At 320 and 390 CSS px, check a long name, status and independent selection/action controls by touch and keyboard. Resize the container inside a wide window before any manual layout override. Confirm only the active results are reachable, query/page/selection survive, and switching alone makes no request.
+- **Compact controls:** With two applied rules, check the count, open and dismiss an unfinished edit, and verify focus returns with unchanged results. Check Sort and Settings if enabled. Include RTL when relevant.
+- **Server data:** Check page correction, a delayed preset change with one progress indicator, or access loss with no stale rows, totals or actions.
+- **App interactions:** Check an ineligible row, a missing value in a compound cell, or canceling an edit in a deep-linked sheet without losing the query.

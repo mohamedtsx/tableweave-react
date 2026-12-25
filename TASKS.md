@@ -1,5 +1,9 @@
 # Delivery queue
 
+**Integration skill follow-up — updated locally:** The [skill](.agents/skills/tableweave-integrate/SKILL.md) covers responsive layouts, restoring remote labels and keeping open pickers stable. [Compared npm capabilities, typechecked the examples and checked the copied links](docs/evidence/tableweave-integrate.md#responsive-integration-follow-up). A live consumer interview remains unverified.
+
+**Mobile integration — approved:** Reconcile the current development branch's single-operator shortcut with both filter layouts before submitting #25 and #26 for review. Check field selection, Back and applied rules on desktop and phone.
+
 **Preset loading feedback — verified locally:** Search, choice and date presets replace their muted icons with accent-colored spinners while pending. Tabs and covered or unavailable targets use the shared fallback. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered all five field types, focus, completion and the floating selection bar.
 
 **Playground preset order — verified locally:** In the rebuilt 390px phone preview, Region appeared before Search work on the same row, with search wider. Apps retain their configured order.

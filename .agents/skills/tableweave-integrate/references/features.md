@@ -1,6 +1,6 @@
 # Tableweave features
 
-Reviewed npm baseline: `tableweave@0.1.1` (with differences from `0.1.0` below). The skill itself is still in internal preview. Inspect the app's resolved package, lockfile, and public declarations before offering features: a repo build or local tarball can have the same version number as the npm package and different capabilities. Refresh this map when the published baseline changes. Never import private source to fill a gap.
+This internal preview covers several builds. Check the [installed capabilities](#version-specific-capabilities) before offering features. Never import private source to fill a gap.
 
 ## Feature-domain tree
 
@@ -15,8 +15,9 @@ Tableweave
 │  └─ [0.1.1] Date-only, date-range, and timestamp formatting helpers
 ├─ 02 Table composition and tool regions [Styled]
 │  ├─ Toolbar: preset filters, Filters/Sort, Settings, app toolbar actions
-│  ├─ Expandable filter-builder band, independent of applied rules
-│  └─ Headers, rows or recovery view, and results/pager footer
+│  ├─ Filter-builder band; compact toolbar and phone sheets where supported
+│  ├─ Table or optional Gallery with [App] card content where supported
+│  └─ Shared results, recovery and pager
 ├─ 03 Filtering and query composition
 │  ├─ Record search across configured fields; debounce and custom matching
 │  ├─ Tabs: neutral option, default tab, optional app-supplied counts
@@ -47,7 +48,7 @@ Tableweave
 ├─ 08 Selection and application actions
 │  ├─ Opt-in multi-row selection; all rows eligible or an eligibility rule
 │  ├─ [Styled] Eligible-page select-all and mixed state; off-page IDs survive paging
-│  ├─ [Styled] Floating selected count and Clear selection
+│  ├─ [Styled] Floating count and clear control; Actions sheet where supported
 │  └─ [App] Toolbar, row, and bulk actions; bulk gets IDs plus loaded rows only
 ├─ 09 Record views [App]
 │  ├─ [Styled] rowActions supplies id, row and busy
@@ -73,6 +74,22 @@ For exact constraints, see [version differences](#version-specific-capabilities)
 
 ## Version-specific capabilities
 
+Check the entry the consuming package resolves, including workspace links and overrides. Use its public declarations for props and exports. For interactions without a prop, check matching renderer docs or the installed UI and stylesheet. If unverified, say so. **Settings → Layout** alone does not establish card support.
+
+| Capability | What to check | npm `0.1.2` | npm `0.1.4` |
+| --- | --- | --- | --- |
+| Initially hidden columns | `useTableweave` options accept `initialColumnVisibility` | No | Yes |
+| URL builder helpers | Root exports `serializeBuilder` and `deserializeBuilder` | No | Yes |
+| Single-select reset and default | `select` accepts a null choice ID and `defaultValue` | No | Yes |
+| Retained progress | `TableRecovery` → `refreshing.pending` | `"query"` or `{ presetId }` | Same |
+| More pending targets and row effects | Inspect `pending` for `"filter"`, `"sort"`, `"page"`, `"page-size"` and `DataTableProps` for `refreshEffect` independently | No | No |
+| Gallery | Styled `DataTableProps<T>.gallery` accepts `renderCard` | No | No |
+| Compact toolbar, phone editor sheets, bulk Actions sheet | Check each renderer behavior separately | No | No |
+
+These are observations about the named npm tarballs. Other builds, including local builds labeled `0.1.4`, can differ. Check the installed contract even if a feature appears in a demo. An unavailable optional feature can be omitted with agreement. If required, pause for a decision before planning implementation.
+
+- **Intermediate release:** npm `0.1.3` includes `initialColumnVisibility` and single-select reset/default support. The builder serialization helpers arrive in `0.1.4`.
+- **Controlled search:** In npm `0.1.4`, accepting the last submitted search preserves a newer draft and its debounce. A different external term resets the draft. Keep acceptance separate from row arrival.
 - **Date cell formatters:** `formatDate`, `formatDateRange`, and `formatTimestamp` are root exports in npm `0.1.1`, not in npm `0.1.0`. Use them only when the installed root entry exports them. Otherwise reuse the app's formatters. Keep date-only values distinct from timestamps and preserve the raw accessor for sorting and filtering.
 - **Settings → Layout:** npm `0.1.1` adds **Keep cell text on one line** and **Show vertical lines** under the styled Settings menu. They're not in npm `0.1.0`. Verify the installed renderer before offering them. They are presentation settings, not query options or standalone public props.
 
@@ -87,7 +104,9 @@ For exact constraints, see [version differences](#version-specific-capabilities)
 
 ## Filters and presets
 
-The six preset kinds are `search` (multiple `fields`, optional `debounce` and `matches`), `tabs` (one `field`, `options`, optional `defaultValue`), `select`, `multi-select` (one `field` and `choices`), `date` and `date-range` (one `field`, optional bounds/shortcuts). Presets combine with AND. Every declared target is reserved even when the preset is inactive; don't overlap targets or put them in the builder. Search matches across its declared fields, not the picker's option search. Choices use stable string IDs and labels, not display labels as operands.
+The six preset kinds are `search` (multiple `fields`, optional `debounce` and `matches`), `tabs` (one `field`, `options`, optional `defaultValue`), `select`, `multi-select` (one `field` and `choices`), `date` and `date-range` (one `field`, optional bounds/shortcuts). Presets combine with AND. Every declared target is reserved even when the preset is inactive; don't overlap targets or put them in the builder. Search matches across its declared fields, not the picker's option search.
+
+Use stable string choice IDs and localized labels. Where supported, a single-select can include `{ id: null, label: "All statuses" }` to remove that preset. `"all"` is a real filter value. `defaultValue` seeds an uncontrolled select once; controlled tables set the initial ID in `query.presets`. Multi-select and builder choices require string IDs.
 
 Declare `filter` on a column as a semantic kind or `{ kind, operators?, customOperators?, choices? }`. Flat `join: "all" | "any"` and stable separate rule IDs allow independent rules on the same field. Each rule is `{ id, fieldId, operator, value? }`. Don't invent operator IDs from labels; verify the installed revision. The current map is:
 
@@ -101,7 +120,7 @@ Declare `filter` on a column as a semantic kind or `{ kind, operators?, customOp
 | `date`, `date-time` | date: `on`, `not-on`, `before`, `on-or-before`, `after`, `on-or-after`; date range: `between`, `not-between`; relative date: `relative` |
 | `custom` | configured custom editor or no input; see the custom operator contract |
 
-- `ChoiceSource` supports `items` and/or `load({ search, cursor?, signal }) → Promise<{ items, nextCursor? }>`. Reuse authorized app queries and pass the signal; distinguish choice paging and retry from record paging and retry. In server mode each exposed filter, including custom filters, needs equivalent service semantics and validation.
+- `ChoiceSource` supports `items` and/or `load({ search, cursor?, signal }) → Promise<{ items, nextCursor? }>`. With both supplied, `items` provides [applied labels](integration.md#applied-choice-labels) and the [stable loader](integration.md#stable-choice-loaders) supplies picker results. Choice search, paging and retry are independent of record requests. In server mode each filter needs equivalent service semantics and validation.
 - A `CustomOperator` requires `id`, `label`, `test`; may have `inverse`. Use `editor: "none"` or `editor: "custom"` with `normalize` and `render({ value, onChange })`. Keep the predicate and idempotent normalization pure and all operands serializable. Negation uses a configured inverse, not generic NOT. Missing values generally fail ordinary positive and negative comparisons; `0` and `false` are present. Use explicit empty operators and verify malformed values rather than assuming all invalid values count as empty.
 - Date-only accessors use `YYYY-MM-DD`; date-time accepts a `Date` or an ISO instant with offset. Date operands are calendar days or an ordered pair of days. Instant day windows use half-open bounds across DST in the business zone. `dates` accepts `timeZone`, `now` and `relative`; set them deliberately when they affect semantics. No midnight refresh is scheduled. App/server and display locale are separate from business timezone.
 
