@@ -76,15 +76,15 @@ For exact constraints, see [version differences](#version-specific-capabilities)
 
 Check the entry the consuming package resolves, including workspace links and overrides. Use its public declarations for props and exports. For interactions without a prop, check matching renderer docs or the installed UI and stylesheet. If unverified, say so. **Settings → Layout** alone does not establish card support.
 
-| Capability | What to check | npm `0.1.2` | npm `0.1.4` |
-| --- | --- | --- | --- |
-| Initially hidden columns | `useTableweave` options accept `initialColumnVisibility` | No | Yes |
-| URL builder helpers | Root exports `serializeBuilder` and `deserializeBuilder` | No | Yes |
-| Single-select reset and default | `select` accepts a null choice ID and `defaultValue` | No | Yes |
-| Retained progress | `TableRecovery` → `refreshing.pending` | `"query"` or `{ presetId }` | Same |
-| More pending targets and row effects | Inspect `pending` for `"filter"`, `"sort"`, `"page"`, `"page-size"` and `DataTableProps` for `refreshEffect` independently | No | No |
-| Gallery | Styled `DataTableProps<T>.gallery` accepts `renderCard` | No | No |
-| Compact toolbar, phone editor sheets, bulk Actions sheet | Check each renderer behavior separately | No | No |
+| Capability | What to check | npm `0.1.2` | npm `0.1.4` | npm `0.1.5` |
+| --- | --- | --- | --- | --- |
+| Initially hidden columns | `useTableweave` options accept `initialColumnVisibility` | No | Yes | Yes |
+| URL builder helpers | Root exports `serializeBuilder` and `deserializeBuilder` | No | Yes | Yes |
+| Single-select reset and default | `select` accepts a null choice ID and `defaultValue` | No | Yes | Yes |
+| Retained progress | `TableRecovery` → `refreshing.pending` accepts `"query"` or `{ presetId }` | Yes | Yes | Yes |
+| More pending targets and row effects | Inspect `pending` for `"filter"`, `"sort"`, `"page"`, `"page-size"` and `DataTableProps` for `refreshEffect` independently | No | No | Yes |
+| Gallery | Styled `DataTableProps<T>.gallery` accepts `renderCard` | No | No | Yes |
+| Compact toolbar, phone editor sheets, bulk Actions sheet | Check each renderer behavior separately | No | No | Yes |
 
 These are observations about the named npm tarballs. Other builds, including local builds labeled `0.1.4`, can differ. Check the installed contract even if a feature appears in a demo. An unavailable optional feature can be omitted with agreement. If required, pause for a decision before planning implementation.
 

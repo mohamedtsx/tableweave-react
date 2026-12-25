@@ -1,6 +1,6 @@
 # Delivery queue
 
-**0.1.5 npm public preview — verified for publication:** The owner requested `latest` for default installs. Keep `preview` aligned. The [checked tarball](docs/evidence/0.1.5-preview.md) passed package, renderer and isolated consumer checks. Compare registry integrity and both tags after publishing.
+**0.1.5 npm public preview — published:** Both `latest` and `preview` resolve to [tableweave@0.1.5](https://www.npmjs.com/package/tableweave/v/0.1.5). A clean anonymous `npm install tableweave` matched the [verified release tarball](docs/evidence/0.1.5-preview.md).
 
 **PR #28 stability fixes — verified locally:** Gallery accounts for width gained when the grid scrollbar disappears. Preset and rule labels follow current app values and drop remembered names when the loader changes. [Chromium checks](docs/evidence/storybook.md#pr-28-stability-checks) covered the 646px scroll panel, normal breakpoint crossings and remote labels. Typecheck, package lint and the Storybook build passed.
 
