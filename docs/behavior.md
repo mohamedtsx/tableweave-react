@@ -58,6 +58,8 @@ Single- and multiple-choice rules use the same searchable value picker for local
 
 The field picker is independent of column visibility. In **Filter by**, all eligible fields are listed beneath the HeroUI SearchField; typing narrows that list without opening another popup. Distinguish no matching fields from no eligible fields. Picking a field and an operator has no effect until a valid operand is accepted; operand-free operators commit immediately. In Project Work, applying criteria on a later page returns to page one and clears selection; cancelling keeps the page, rows, and selection. A committed zero-match rule shows no matching records, distinct from an empty dataset.
 
+When adding a rule or changing its field by keyboard or pointer, skip the [operator menu](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-71) only if the field has exactly one operator and it takes a value. For example, **Customer** opens the [value editor](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) titled **Customer is** with focus in option search. **Back** returns to the field list. Keep the menu for multiple operators and require explicit selection of a lone operand-free operator. In an applied rule, show a fixed operator as plain text. Keep the field and any value editable.
+
 ## Builder visibility
 
 | State or action | Expected result |
