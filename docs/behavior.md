@@ -28,6 +28,12 @@ In controlled mode, a proposal does not become accepted until the app supplies i
 
 ## Presets and filter rules
 
+At table container widths up to 40rem, keep the toolbar in configured order. Each tab group takes a full row. Put tools and app actions on the next row after the presets. Without presets, show the tools directly.
+
+Search, choice and date presets share a row when each has at least 9rem available plus the gaps between fields. A select and search fit side by side in either order, with search receiving more of the extra space. Choice and date fields share space equally. When a pair no longer fits, stack the fields without horizontal scrolling. A single field fills the available width, even below 9rem. Keep the accepted value accessible when the visible summary truncates. Wider containers keep the inline toolbar. The viewport still determines whether filter, sort and settings editors open as sheets.
+
+In the compact toolbar, group Filters, Sort and Settings at the logical start and place app actions at the end. Allow wrapping if necessary. Omit the divider when either presets or controls are absent. Resizing preserves focus, search drafts, selection and accepted state.
+
 Derive ownership before the builder's field picker, including neutral presets and all declared search targets. Reject unknown or overlapping preset targets and validate initial and controlled rules against the same eligible fields. Preset predicates combine with AND. Record search matches across any declared search field; picker search never changes it. A cleared select or multi-select is neutral. Active choices match stable IDs: membership for scalar fields, any overlap for collection fields. Tabs can supply a neutral option and app-defined counts. Date presets apply a complete single day or inclusive range of calendar days; clearing is neutral. Async choices receive an app-provided loader with search, cursor and abort signal; only the current picker request may update its results.
 
 Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups control the same mounted results panel, keeping each preset independent. Arrow keys move focus; Enter, Space, or a click proposes the focused option. Only an accepted query marks an option selected; an unset or rejected value must not imply a filter that has not been applied.
@@ -42,11 +48,13 @@ Single-select presets show only app-supplied choices, in the supplied order. An 
 
 Both choice menus check the accepted choice or choices. Only multi-select has a **Clear selection** footer, disabled when neutral. It clears even choices hidden by search. After an accepted reset the menu dismisses and focus returns to the trigger. Rejection keeps the menu open and preserves the accepted choices and row selection.
 
+For presets and builder rules, a matching `ChoiceSource.items` label takes precedence over a remembered picker label, including when the app supplies “Unavailable”. Reflect replacements in summaries and retained selections without restarting a stable loader. Remember remote selections across searches and pages only within the same field and loader. Changing the loader discards its remembered names. On access loss the app must still clear scoped state.
+
 Date and date-range presets show their configured shortcuts in the calendar popover. Show only shortcuts with a valid operand of the right kind and within the preset's bounds. When no value is active, the first valid shortcut supplies the initial calendar month without applying a filter. A shortcut proposes the same value as choosing that day or range in the calendar, leaving other preset values untouched.
 
 Use a flat All/Any group; zero rules is neutral in either mode. Each builder rule is independently addressable even when another uses the same field. Separate the field, operator and value controls from the **⋯ Rule options** menu. **Duplicate** assigns a fresh rule ID; **Negate** uses a configured inverse and retains only compatible operands; omit Negate without an eligible inverse. **Remove** targets one rule.
 
-In controlled mode, return each accepted rule with its proposed `id`. The first rule opens the bar and restores trigger focus when that ID appears in the accepted query. Cancellation or rejection leaves the bar closed. Matching by position, count or criteria cannot distinguish duplicates or unrelated navigation. See [URL-controlled filters](url-filters.md).
+In controlled mode, return each accepted rule with its proposed `id`. On desktop the first rule opens the bar and restores trigger focus when that ID appears in the accepted query. Cancellation or rejection leaves the bar closed. Matching by position, count or criteria cannot distinguish duplicates or unrelated navigation. See [URL-controlled filters](url-filters.md).
 
 The optional headless `serializeBuilder` and `deserializeBuilder` helpers preserve join, rule order, exact IDs, duplicate clauses and JSON operands. Stored criteria omit identity; an ordered `ids` array travels with them. Restoration rejects malformed data, missing, blank or repeated IDs and mismatched lengths. An optional `validateRule` predicate checks each criterion against the app's schema. The app owns size limits, migration of legacy links, navigation, request normalization and cache keys.
 
@@ -54,13 +62,21 @@ Use the [reviewed operator inventory](https://app.notion.com/p/42e61b5e626480758
 
 Typed values and complete ranges commit with Apply or Enter; complete choice, Boolean, relative and no-input interactions apply immediately where the reviewed editor does so. Invalid or half-entered edits leave accepted results intact. Removing the final membership value removes the rule. App-supplied option search and paging preserve committed IDs and labels across reloads and failures; discard obsolete responses and keep option-level errors and Retry inside the picker.
 
-Single- and multiple-choice rules use the same searchable value picker for local and app-loaded options. Local choices appear immediately and are filtered in the picker without fetching or paging. Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. The operator list supports keyboard typeahead without adding a second text input.
+Single- and multiple-choice rules use the same searchable value picker for local and app-loaded options. Local choices appear immediately and are filtered in the picker without fetching or paging. Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. Escape from the list dismisses the picker without clearing accepted choices. The operator list supports keyboard typeahead without adding a second text input.
 
 The field picker is independent of column visibility. In **Filter by**, all eligible fields are listed beneath the HeroUI SearchField; typing narrows that list without opening another popup. Distinguish no matching fields from no eligible fields. Picking a field and an operator has no effect until a valid operand is accepted; operand-free operators commit immediately. In Project Work, applying criteria on a later page returns to page one and clears selection; cancelling keeps the page, rows, and selection. A committed zero-match rule shows no matching records, distinct from an empty dataset.
 
 When adding a rule or changing its field by keyboard or pointer, skip the [operator menu](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-71) only if the field has exactly one operator and it takes a value. For example, **Customer** opens the [value editor](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) titled **Customer is** with focus in option search. **Back** returns to the field list. Keep the menu for multiple operators and require explicit selection of a lone operand-free operator. In an applied rule, show a fixed operator as plain text. Keep the field and any value editable.
 
 ## Builder visibility
+
+At viewport widths up to 40rem (the narrow drawer breakpoint), the styled **Filters** trigger toggles a bottom sheet. Start closed even with applied rules. Never expand a bar above the grid. With no rules, open **Filter by** directly. Dismissing an unfinished first rule leaves the builder closed. Show the rules view only after acceptance, or immediately when reopening with applied rules. Keep the applied count in the trigger's accessible name when closed.
+
+The rules view shows Match all/any, the accepted rules, **+ Filter** and, when populated, **Clear**. **+ Filter** and field, operator or value edits open a nested sheet using the same steps, commit rules and validation as desktop. Dismissing the child discards only unfinished edits and returns to the parent. Closing the parent restores focus to Filters. Clear and last removal leave the empty sheet open; closing and reopening starts at **Filter by** again. Resizing across the breakpoint dismisses transient editors without changing the accepted query or automatically opening a sheet.
+
+In the main sheet footer, stack full-width **+ Filter** above the primary **Show 24 results** action. Use the current filtered total across all pages, including zero. Pressing it closes the sheet and returns focus without submitting filters again. During loading or refresh, disable the action and replace the count with **Loading results…**. Never present a retained total as fresh. On failure, show **Results unavailable** until recovery; keep Close and the rule controls available.
+
+On wider screens:
 
 | State or action | Expected result |
 | --- | --- |
@@ -73,23 +89,40 @@ When adding a rule or changing its field by keyboard or pointer, skip the [opera
 
 ## Sorting
 
-The toolbar opens a configured-field picker followed by direction selection. Reopening shows applied rules. In default single mode, choosing a different field replaces the existing rule. In opt-in multi-sort mode, + Add sort appends a previously unused field; only one rule per field. Keep priority when editing a direction; to change priority, remove and re-add a field at the end. Clear all affects sorts only. Both modes use the same ordered query list and TanStack client pipeline.
+The toolbar opens a configured-field picker followed by direction selection. Reopening shows applied rules. In default single mode, choosing a different field replaces the existing rule. In opt-in multi-sort mode, + Add sort appends a previously unused field; only one rule per field. Keep priority when editing a direction; to change priority, remove and re-add a field at the end. Both views offer removal per rule only, preserving the order of the remaining fields. Both modes use the same ordered query list and TanStack client pipeline.
 
 Headers are display-only. Show direction and secondary ranks in multi-sort (first rank is implicit). Use `aria-sort` only on the visible primary header; expose the complete order accessibly in the toolbar, including sorts on hidden columns. Do not add drag, priority buttons, or priority badges on sort-menu rows.
 
-Only explicitly sortable columns appear, independently of visibility. A field choice, picker search, or dismissal without a direction does not change applied rules or the page. Applying a changed direction or list resets the page and preserves selection; choosing the same direction is a no-op. In the applied panel, **Change field** in single mode replaces the current field only after a direction is chosen. Escape or Close returns to the Sort trigger; within a populated SearchField, the first Escape clears its search. Back returns to the previous step without discarding applied rules.
+Only explicitly sortable columns appear, independently of visibility. A field choice, picker search, or dismissal without a direction does not change applied rules or the page. Applying a changed direction or list resets the page and preserves selection; choosing the same direction is a no-op. In the applied panel, **Change field** in single mode replaces the current field only after a direction is chosen. Escape or Close on the outer editor returns to the Sort trigger; within a populated SearchField, the first Escape clears its search. Back returns to the previous step without discarding applied rules.
+
+At viewport widths up to 40rem, **Sort** opens **Sort by** directly when empty. The first accepted direction shows **Sort rules** in the same sheet. Reopening with applied rules goes straight there. **+ Add sort**, **Change field** and direction edits use a nested sheet. Dismissing it restores the parent and its opener without changing the order. Removing the last rule leaves the main sheet open; closing and reopening starts at **Sort by**. Crossing the breakpoint closes transient editors and preserves accepted sorting. Wider screens keep the popover and return to the field picker on last removal.
+
+Sort changes apply immediately. **Done** closes the rules sheet without resubmitting the query or displaying a result count. During a pending server sort, the button is disabled and reads **Sorting…**. Close stays available. When the request ends, **Done** is available again.
 
 ## Settings and client pagination
 
 `initialColumnVisibility` sets starting visibility by column ID once per table mount in both data modes. Only `false` hides a column. The first data column stays visible. With matching options, server HTML and the first hydrated render include the same headers and cells. Settings reflects that initial state and lets users reveal hidden columns. Renders, sorting, filtering and paging preserve their choices. Visibility stays outside the query; the app owns persistence across mounts.
 
-Settings opens one anchored popover. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. **Layout** is available whenever Settings is shown. Choosing an entry replaces the menu with its titled editor in the same popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
+Settings opens at the menu. **Shown columns** shows the number of visible data columns, including required columns but not selection controls. **Load limit** shows the current page size and is disabled on unpaginated tables. **Layout** is available whenever Settings is shown.
+
+At viewport widths up to 40rem, Settings opens a bottom sheet. Each available entry opens a titled nested sheet. **Done**, Close, Escape or swipe dismisses one level and restores focus to its opener. Accepted changes stay applied. The menu reflects the new values on return. Crossing the breakpoint closes transient editors and preserves the current settings.
+
+On wider screens, choosing an entry replaces the menu with its titled editor in the same anchored popover and moves focus to **Back to Settings**. Back restores the menu and focuses the entry that opened the editor. Close or Escape dismisses the popover and returns focus to the toolbar trigger. Reopening starts at the Settings menu.
 
 Shown columns uses a checkbox group with visible columns checked and required columns checked and disabled. Changes apply immediately without changing the page or selection. Load limit uses a radio group for 10, 25, 50, and 100, with a trailing check on the selected option. A different size applies immediately and returns to page one while preserving selection. The editors stay open for further changes and have no Apply button.
 
-Layout has two independent checkboxes, both off by default. **Keep cell text on one line** prevents automatic wrapping in data cells without truncating their text; use the table's horizontal scroll on narrow screens. **Show vertical lines** draws continuous separators between adjacent visible columns across the header and rows, including selection and action columns when present. Both apply immediately, stay set when Settings closes, and reset when the table remounts. Neither changes the query, page, or selection.
+Table layout has two independent switches, both off by default. **Layout** in Settings shows how many switches are active (0, 1 or 2). The Table/Gallery choice does not count. **Keep cell text on one line** prevents automatic wrapping in data cells without truncating their text; use the table's horizontal scroll on narrow screens. **Show vertical lines** draws continuous separators between adjacent visible columns across the header and rows, including selection and action columns when present. Both apply immediately, stay set when Settings closes, and reset when the table remounts. Neither changes the query, page, or selection.
 
 Use TanStack's client pagination over the complete row model. The footer shows a one-based range of the displayed rows and the known total. An empty table shows `0 results`, never a negative or inverted range. Previous and Next disable at the bounds; numbered pages show the current page, and gaps are not interactive. The selection checkbox acts on the displayed page only, preserving off-page selections. See the [editor shell](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=8-75) and [pagination](https://www.figma.com/design/H3EgjX6ZX63lwAxFCudqlh/Tableweave?node-id=110-6957).
+
+### Gallery
+
+- Without `DataTable.gallery`, keep Table and its existing menu at every width. With a card renderer, use Gallery below 640 CSS px of table frame width and Table at or above it. Apps can change the breakpoint and the 280 px minimum column width. Fit one card across at 320 and 390 px with the defaults, allowing it to shrink below the minimum. Wider galleries fit multiple columns in page order.
+- If switching to shorter cards removes a scrollbar, the newly available space alone must not switch back to Table. For example, in a 646px panel where the grid has only 631px available, keep Gallery stable until the grid would fit. Without a width change caused by switching, resizing from 639 to 640px still restores Table.
+- With Settings enabled, put **Table** and **Gallery** first in Layout. The radio group reflects the current layout. Choosing a layout applies immediately, keeps the editor open and overrides resizing until remount. In Gallery hide **Shown columns** and both table switches and show a Layout count of 0. Restore the saved switches and count in Table. Keep Load limit in both.
+- Render only the active results. Keep search, filters, sort, page, selection, pending requests and shared recovery intact across switches. A resize or layout choice alone never proposes a query or requests records. If resizing removes focused results, move focus to the table region.
+- Gallery is a named list of app-designed cards. Supply the existing actions and an independent selection checkbox for each row. The page checkbox above the list follows the [selection rules](#row-selection). Card backgrounds have no implicit action. Withhold actions and disable selection on obsolete rows. The app owns card emphasis during refresh; `refreshEffect` targets table data cells.
+- In the Playground verify wrapping names, readable statuses, keyboard and touch actions without sideways scrolling, English and Arabic layouts, and selection across pages. Check narrow containers inside wide windows as well as phones.
 
 ## Row selection
 
@@ -97,7 +130,9 @@ Rows with a required string `id` use it by default. Other row shapes require `ge
 
 Selection is opt-in: `selectable: true` allows every row; a `selectable` predicate permits only the records for which it returns true. Ineligible checkboxes are disabled for pointer and keyboard selection, without suppressing the rest of the row. The header checkbox is disabled when the displayed page has no eligible rows. Its checked and mixed states describe eligible rows on that page only; selecting or deselecting the page leaves off-page IDs untouched. Retained obsolete results remain read-only even when the predicate would allow selection.
 
-The floating selection bar counts all selected IDs, including off-page IDs. App-supplied bulk controls receive those IDs and only the row objects still loaded, plus a refresh flag. Anchor the bar above the logical start of A1, out of the toolbar flow. Selecting or clearing rows must not move the presets, other toolbar controls, builder or grid. Only presets it overlaps stop receiving input and focus. Leave A2 query tools, A3 Settings, A4 application actions and the builder accessible; if the bar is too wide, scroll the app actions within A1 while keeping the count and Clear selection visible. Close clears selection only and returns focus to an uncovered preset or a stable table fallback. During blocking recovery do not expose retained records to action renderers. For retained obsolete results, preserve the count and Clear selection but withhold row and bulk actions.
+Float the numeric count of selected IDs (including off-page IDs), **Actions** and a close icon over the logical start of the toolbar. Keep the localized selection status available to screen readers. The bar may extend beyond the first preset without moving the surrounding controls, builder or results. Keep overlapped presets mounted and inert while covered; leave other presets and tools usable. With no presets, use the logical start of the toolbar and wrap the tools below the selection bar if needed.
+
+**Actions** opens a sheet on all screen sizes. Stack app controls vertically. Dismissing the sheet returns focus to Actions and preserves selection. The bar's close icon clears selection and restores the first preset or focuses the table frame. Omit Actions when no app controls are supplied or results are obsolete. App controls receive all selected IDs, only the selected rows still loaded, a refresh flag and the clear callback. Never expose retained records to action renderers during blocking recovery.
 
 ## Record details
 
@@ -115,13 +150,15 @@ The styled renderer takes optional app-owned `TableRecovery`. Initial loading sh
 
 | `refreshing.pending` | Spinner placement while retaining a snapshot |
 | --- | --- |
-| `{ presetId }` | At the matching search, choice, or date control, without replacing editable text, the search Clear button, or an accepted label. For tabs, use a slot after the last preset so there is no extra space between the tabs and other presets. |
-| `"filter"` | After **+ Filter** in the open rules bar; before the Filters trigger when the bar is closed. The icon and rule controls stay available. |
-| `"sort"` | Before the Sort trigger. The icon, sort direction, and sort editor stay available. |
-| `"query"` | In the shared slot by Filters and Sort, for existing callers that do not distinguish the two. |
+| `{ presetId }` | Replace the matching search icon, select or multi-select chevron, or date or date-range calendar icon. Keep editable text, Clear search and accepted labels available. Restore the icon when the request ends or changes target. For tabs or a preset covered by the floating selection bar, use the shared fallback. |
+| `"filter"` | Inside the disabled results button in the mobile rules sheet, otherwise in the shared toolbar slot. The icon and rule controls stay available. |
+| `"sort"` | Inside the disabled **Sorting…** button in the mobile sort rules sheet, otherwise in the shared toolbar slot. The icon, sort direction, and sort editor stay available. |
+| `"query"` | In the same toolbar slot for callers that do not distinguish filtering from sorting. |
 | `"page"` | By the page navigation. The range and total describe the displayed snapshot. |
-| `"page-size"` | Reuse the slot after the last preset when the table has a tabs preset. Otherwise show progress by the page navigation. The range and total continue to describe the displayed snapshot until the new page arrives. |
-| Omitted or target unavailable | In a shared results indicator at the top edge of the grid. This also covers a preset covered by the floating selection bar. |
+| `"page-size"` | In the mobile Load limit or Settings sheet, show a disabled **Loading…** action in place of **Done**. Close remains available. Outside the sheet use the shared toolbar slot. |
+| Omitted or target unavailable | Use the same toolbar slot. Without toolbar buttons use the pager, or inline feedback above the results if there is no pager. |
+
+Keep one shared inline progress slot beside the tool buttons. Leave it empty while a field shows its own spinner. Do not add floating feedback or another slot after the presets. Preserve button positions and the 0.5rem gap between them as requests start and stop.
 
 Retained refreshes show one spinner. The table status announcement distinguishes refreshing the current query from displaying previous results, without adding a visible label for previous results. Progress uses reserved slots, with one table announcement for each recovery transition. Same-query selection remains usable. Obsolete rows cannot change selection or expose record actions; the obsolete pager remains in place and cannot issue changes. A retained failure stops progress, restores row emphasis, and keeps a failure message with any supplied Retry visible above the rows while scrolling through the table. Fresh results clear progress; rejected proposals and fresh cache hits that never enter `refreshing` do not show it.
 

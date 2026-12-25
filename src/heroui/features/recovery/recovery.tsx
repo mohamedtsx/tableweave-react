@@ -48,5 +48,5 @@ export function RecoveryStatus({ message }: { message: string }) {
   const [announcement, setAnnouncement] = useState("");
   // Keep the live region mounted before inserting text, including on first load.
   useEffect(() => { setAnnouncement(message); }, [message]);
-  return <span className="tw-recovery-status" role="status" data-live-announcer="true">{announcement}</span>;
+  return <span className="tw-visually-hidden" role="status" data-live-announcer="true">{announcement}</span>;
 }

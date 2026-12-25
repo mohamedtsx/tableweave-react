@@ -8,12 +8,12 @@ Use concrete outcomes rather than feature labels alone: “Status tabs open on A
 ## Tableweave plan: [screen or feature] — revision [number]
 
 **Goal:** [Who needs to do what, on which screen; new table or replacement.]
-**Setup:** [Installed Tableweave version and renderer; complete client dataset or server pages.]
+**Setup:** [Resolved Tableweave version/source and renderer; complete client dataset or server pages. Name the evidence for any version-sensitive feature.]
 
 ### What users will get
 
 **Columns in initial order:** [Field names with display format and any approved initially hidden columns. For compound cells, name the parts, fallbacks, and raw fields used by search or sort.]
-**Presentation:** [App theme and locale to reuse; any requested keyboard, narrow-screen, or RTL behavior.]
+**Presentation:** [App theme and locale. For narrow layouts, specify Table or automatic Gallery, first-line and supporting fields, existing actions, preset order and any manual override. Identify what stays unchanged on desktop and across resize.]
 
 | Included | What users will see or do | Decision source / owner |
 | --- | --- | --- |
@@ -24,7 +24,10 @@ Use concrete outcomes rather than feature labels alone: “Status tabs open on A
 
 ### Data and access
 
-[Existing route or screen, data source and stable row key; who may see which records, fields, and actions; who owns the accepted query, recovery, and any approved writes. For a record sheet, name its owner, data source, allowed actions, and agreed open/edit/cancel/close behavior. State whether local development data or an approved fixture will be used. For server pages, state which operations the service supports and what happens on access loss.]
+- **Source and permissions:** [Screen, stable row key, authorized records, fields and actions, local data or approved fixture. Name the owners of accepted intent, recovery and any writes.]
+- **Server pages, if used:** [Supported operations, retained snapshot and pending behavior, cache scope, and how a denial clears private data.]
+- **Remote choices, if used:** [Where saved IDs get labels on direct entry and zero matches, pending/unavailable copy, what changes the option source, and which row updates preserve the open picker.]
+- **Record view, if used:** [Owner, data source, permissions and open/edit/cancel/close behavior.]
 
 ### Exact file tree
 

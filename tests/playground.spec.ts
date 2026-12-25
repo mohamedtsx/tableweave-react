@@ -166,7 +166,7 @@ test("simulated server delays page and search responses and discards superseded 
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   const status = view.getByRole("status").filter({ hasText: "Updating records. Showing previous results." });
-  const sharedSpinner = view.locator(".tw-refresh-label .spinner:visible");
+  const sharedSpinner = view.locator(".tw-toolbar-group .spinner");
   const next = pager.getByRole("button", { name: "Next page" });
   await next.press("Enter");
   await expect(status).toHaveCount(1);
@@ -207,9 +207,8 @@ test("simulated server delays page and search responses and discards superseded 
 
   await view.getByRole("tab", { name: "Ready", exact: true }).click();
   await expect(view.getByRole("tab", { name: "Ready", exact: true })).toHaveAttribute("aria-selected", "true");
-  const presets = view.locator(".tw-presets [data-tw-preset]");
-  await expect(presets.last().locator(".spinner")).toBeVisible();
-  await expect(presets.first().locator(".spinner")).toHaveCount(0);
+  await expect(sharedSpinner).toBeVisible();
+  await expect(view.locator(".tw-table-frame .spinner")).toHaveCount(1);
   await expect(pager).toContainText("1–4 of 4");
   await view.getByRole("tab", { name: "All work" }).click();
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
@@ -253,11 +252,9 @@ test("simulated server delays page and search responses and discards superseded 
   await view.getByRole("option", { name: "Descending", exact: true }).click();
   await page.keyboard.press("Escape");
   const sort = view.getByRole("button", { name: "Sort, 1 applied" });
-  const sortProgress = view.locator(".tw-refresh-control").filter({ has: sort }).locator(".spinner");
-  await expect(sortProgress).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(sort.locator(".tw-icon-sort")).toBeVisible();
   await expect(sort).toBeFocused();
-  await expect(sharedSpinner).toHaveCount(0);
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await sort.press("Enter");
@@ -265,7 +262,7 @@ test("simulated server delays page and search responses and discards superseded 
   await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.clock.fastForward(5_000);
-  await expect(sortProgress).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
 
   await view.getByRole("button", { name: "Filters", exact: true }).click();
   await view.getByRole("option", { name: "Effort", exact: true }).click();
@@ -274,22 +271,17 @@ test("simulated server delays page and search responses and discards superseded 
   await view.getByRole("button", { name: "Apply", exact: true }).click();
   const filters = view.getByRole("button", { name: "Filters, 1 applied" });
   const addFilter = view.getByRole("button", { name: "+ Filter", exact: true });
-  const rulesProgress = view.locator(".tw-filters-band .tw-refresh-control").locator(".spinner");
-  const filterTriggerProgress = view.locator(".tw-refresh-control").filter({ has: filters }).locator(".spinner");
-  await expect(rulesProgress).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(filters.locator(".tw-icon-filter")).toBeVisible();
-  await expect(filterTriggerProgress).toHaveCount(0);
   await addFilter.press("Enter");
   await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(addFilter).toBeFocused();
   await filters.press("Enter");
-  await expect(filterTriggerProgress).toBeVisible();
-  await expect(rulesProgress).toHaveCount(0);
-  await expect(sharedSpinner).toHaveCount(0);
+  await expect(sharedSpinner).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await page.clock.fastForward(5_000);
-  await expect(filterTriggerProgress).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
 
   await filters.press("Enter");
   await view.getByRole("region", { name: "Filter builder" }).getByRole("button", { name: "Clear", exact: true }).press("Enter");
@@ -299,21 +291,30 @@ test("simulated server delays page and search responses and discards superseded 
   await settings.press("Enter");
   await view.getByRole("button", { name: /Load limit/ }).press("Enter");
   await view.getByRole("radio", { name: "25", exact: true }).press("Space");
-  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(pager.locator(".spinner")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await expect(pager).toContainText("1–10 of 48");
   await page.clock.fastForward(5_000);
   await expect(pager).toContainText("1–25 of 48");
-  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
+
+  await view.getByRole("button", { name: "Region", exact: true }).click();
+  await view.getByRole("option", { name: "North", exact: true }).click();
+  const region = view.getByRole("button", { name: "Region: North", exact: true });
+  await expect(region.locator(".spinner")).toBeVisible();
+  await expect(view.locator(".tw-table-frame .spinner")).toHaveCount(1);
+  await page.clock.fastForward(5_000);
+  await expect(region.locator(".spinner")).toHaveCount(0);
+  await expect(region.locator(".select__indicator")).toBeVisible();
 });
 
 test("a failed page request keeps the narrow RTL pager stable and retries the same request", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();
-  await page.goto(`${canvas}&args=mode:server;locale:ar-EG;responses:fail-once;refreshEffect:pulse`);
+  await page.goto(`${canvas}&args=mode:server;locale:ar-EG;responses:fail-once;refreshEffect:pulse;gallery:false`);
   const pager = page.getByRole("navigation", { name: "صفحات الجدول" });
   await expect(page.getByRole("status")).toContainText("جارٍ تحميل السجلات");
   await page.clock.fastForward(5_000);
@@ -360,7 +361,7 @@ test("changing a tab in the pulse preview resumes server responses", async ({ pa
   await view.getByRole("link", { name: "Watch the pulse" }).click();
   const pager = view.getByRole("navigation", { name: "Table pages" });
   const resume = view.getByRole("button", { name: "Resume results" });
-  const spinner = view.locator(".tw-presets [data-tw-preset]").last().locator(".spinner");
+  const spinner = view.locator(".tw-toolbar-group .spinner");
   await expect(resume).toBeVisible();
   await expect(spinner).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
@@ -374,15 +375,116 @@ test("changing a tab in the pulse preview resumes server responses", async ({ pa
   await expect(spinner).toHaveCount(0);
 });
 
-test("the standalone narrow canvas opens table-first in RTL, fallback, or native markup", async ({ page, axe }) => {
+test("phone filters return from the nested editor to applied rules without expanding the table", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(canvas);
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  await filters.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Filters", exact: true });
+  const add = sheet.getByRole("button", { name: "+ Filter", exact: true });
+  // HeroUI moves focus after the sheet's native scroll animation finishes.
+  const picker = page.getByRole("dialog", { name: "Filter by" });
+  await expect(picker).toBeFocused();
+  const sheets = page.locator('[data-slot="sheet-content"]');
+  await expect(sheets).toHaveCount(1);
+  await picker.getByRole("option", { name: "Effort" }).click();
+  await page.getByRole("option", { name: "greater than", exact: true }).click();
+  const number = page.getByRole("textbox", { name: "Filter number" });
+  await number.fill("10");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(add).toBeFocused();
+  await add.press("Enter");
+  await expect(picker).toBeFocused();
+  await expect(sheets).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(sheets).toHaveCount(1);
+  await expect(add).toBeFocused();
+  const value = sheet.getByRole("button", { name: "Value: 10" });
+  await value.click();
+  await expect(page.getByRole("dialog", { name: "Effort greater than" })).toBeFocused();
+  await number.fill("20");
+  await number.press("Escape");
+  await expect(sheets).toHaveCount(1);
+  await expect(value).toBeFocused();
+  await sheet.getByRole("button", { name: "Show 8 results" }).click();
+  await expect(sheets).toHaveCount(0);
+  await expect(filters).toBeFocused();
+  await expect(filters).toHaveAccessibleName("Filters, 1 applied");
+  await expect(page.getByRole("region", { name: "Filter builder" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("1–8 of 8");
+  await filters.click();
+  await expect(sheet).toBeFocused();
+  await expect(value).toBeVisible();
+  await sheet.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(value).toHaveCount(0);
+  await expect(add).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Show 48 results" })).toBeEnabled();
+  await sheet.getByRole("button", { name: "Close Filters" }).click();
+  await expect(sheets).toHaveCount(0);
+  await filters.click();
+  await expect(picker).toBeFocused();
+});
+
+test("phone sorting edits directions in place and preserves priority across layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${canvas}&args=sort:multi`);
+  const picker = page.getByRole("dialog", { name: "Sort by" });
+  const rules = page.getByRole("dialog", { name: "Sort rules" });
+  const add = rules.getByRole("button", { name: "+ Add sort" });
+  const option = (name: string) => page.getByRole("option", { name, exact: true });
+  await page.getByRole("button", { name: "Sort", exact: true }).press("Enter");
+  await expect(picker).toBeFocused();
+  await option("Effort").click();
+  await option("Descending").click();
+  await expect(add).toBeFocused();
+  await add.press("Enter");
+  await expect(picker).toBeFocused();
+  await expect(picker.getByRole("option", { name: "Effort" })).toHaveCount(0);
+  await option("Due date").click();
+  await option("Ascending").click();
+  await expect(add).toBeFocused();
+  await rules.getByRole("button", { name: "Effort: Descending" }).press("Enter");
+  const edit = page.getByRole("dialog", { name: "Effort" });
+  await expect(edit).toBeFocused();
+  await expect(edit.getByRole("option", { selected: true })).toHaveText("Descending");
+  await option("Ascending").click();
+  await expect(rules.getByRole("button", { name: "Effort: Ascending" })).toBeFocused();
+  await rules.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sort, 2 applied" })).toBeFocused();
+  await page.setViewportSize({ width: 1200, height: 844 });
+  await expect(page.getByRole("columnheader", { name: /Effort/ })).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.getByRole("columnheader", { name: /Due date/ })).toContainText("2");
+});
+
+test("Gallery stays stable when shorter cards release a scrollbar gutter", async ({ page }) => {
+  await page.goto(canvas);
+  const panel = page.getByRole("region", { name: "Live table" });
+  const grid = panel.getByRole("grid", { name: "Project work" });
+  await expect(grid).toBeVisible();
+  // Emulate a 15px classic scrollbar even when Chromium hides scrollbars.
+  await page.addStyleTag({ content: `
+    .lab-preview { width: 646px; box-sizing: border-box; }
+    .lab-preview:has([role="grid"]) { padding-right: 15px; }
+  ` });
+  const gallery = panel.getByRole("list", { name: "Project work" });
+  await expect(gallery).toBeAttached();
+  expect(await gallery.evaluate(async (list) => {
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+    return list.isConnected;
+  })).toBe(true);
+  await panel.evaluate(element => { element.style.width = "655px"; });
+  await expect(grid).toBeVisible();
+});
+
+test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);
   await expect(page.getByRole("button", { name: "الفلاتر", exact: true })).toBeVisible();
-  await expect(page.getByRole("rowheader", { name: "TW-001" })).toBeInViewport();
+  await expect(page.getByRole("list", { name: "Project work" }).getByText("TW-001")).toBeInViewport();
   expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBe(390);
   const settings = page.getByRole("button", { name: "الإعدادات", exact: true });
   await settings.press("Enter");
-  await expect(settings).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("dialog", { name: "الإعدادات", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await page.goto(`${canvas}&args=locale:fr-FR`);
@@ -429,28 +531,55 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(canvas);
   const table = page.getByRole("grid", { name: "Project work" });
-  await table.getByRole("row", { name: "TW-001" }).getByRole("checkbox").press("Space");
+  const gallery = page.getByRole("list", { name: "Project work" });
+  await gallery.getByRole("checkbox", { name: "Select Design review", exact: true }).press("Space");
   const bulk = page.getByRole("group", { name: "Bulk selection" });
-  await expect(bulk).toContainText("1 selected");
+  await expect(bulk.getByRole("status")).toHaveText("1 selected");
+  const actions = bulk.getByRole("button", { name: "Actions", exact: true });
+  await actions.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Actions", exact: true });
+  await sheet.getByRole("button", { name: "Review selected" }).press("Enter");
+  await expect(actions).toBeFocused();
+  await expect(page.getByText("1 selected · 1 currently loaded.")).toBeVisible();
+  await page.setViewportSize({ width: 960, height: 844 });
+  await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
+  await expect(gallery).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();
 
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
-  await page.getByRole("button", { name: "Layout", exact: true }).press("Enter");
-  const back = page.getByRole("button", { name: "Back to Settings" });
-  await expect(back).toBeFocused();
-  await page.getByRole("checkbox", { name: "Keep cell text on one line" }).press("Space");
-  await page.getByRole("checkbox", { name: "Show vertical lines" }).press("Space");
-  await expect(table).toHaveAttribute("data-single-line", "true");
-  await expect(table).toHaveAttribute("data-vertical-lines", "true");
-  await back.press("Enter");
-  await expect(page.getByRole("button", { name: "Layout", exact: true })).toBeFocused();
-  await page.getByRole("button", { name: /Shown columns/ }).click();
+  const settingsSheet = page.getByRole("dialog", { name: "Settings", exact: true });
+  await expect(settingsSheet).toBeFocused();
+  await expect(settingsSheet.getByRole("button", { name: /Shown columns/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Layout 0", exact: true }).press("Enter");
+  const layout = page.getByRole("dialog", { name: "Layout", exact: true });
+  await expect(layout).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Gallery" })).toBeChecked();
+  await page.getByRole("radio", { name: "Gallery" }).press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
+  await page.getByRole("switch", { name: "Keep cell text on one line" }).press("Space");
+  await page.getByRole("switch", { name: "Show vertical lines" }).press("Space");
+  await layout.getByRole("button", { name: "Done" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Layout 2", exact: true })).toBeFocused();
+  const columns = settingsSheet.getByRole("button", { name: /Shown columns/ });
+  await columns.click();
+  await expect(page.getByRole("dialog", { name: "Shown columns" })).toBeFocused();
   await page.getByRole("checkbox", { name: "Updated", exact: true }).press("Space");
   await page.keyboard.press("Escape");
+  await expect(columns).toBeFocused();
+  await settingsSheet.getByRole("button", { name: "Done" }).press("Enter");
   await expect(settings).toBeFocused();
+  await expect(table).toHaveAttribute("data-single-line", "true");
+  await expect(table).toHaveAttribute("data-vertical-lines", "true");
   await expect(bulk).toContainText("1 selected");
+  await expect(gallery).toHaveCount(0);
+  await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("gridcell", { name: /Nov 1, 2026.*11:59/ })).toBeVisible();
   await expect(table.getByRole("row", { name: "TW-002" }).getByRole("gridcell", { name: /Nov 2, 2026.*12:00/ })).toBeVisible();
+  await bulk.getByRole("button", { name: "Clear selection" }).press("Enter");
+  await expect(bulk).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "All work" })).toBeFocused();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(manager);

@@ -1,0 +1,30 @@
+.tw-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.tw-gallery-select {
+  justify-content: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+}
+
+.tw-gallery-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tw-gallery-list > li {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.tw-gallery-state {
+  display: grid;
+  place-items: center;
+  min-block-size: 12rem;
+}

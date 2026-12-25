@@ -1,23 +1,22 @@
-.tw-filters-band,
-.tw-filters-rule {
+.tw-filters-band {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 
-.tw-filters-band {
-  border-block-start: 1px solid var(--separator);
-  padding: 0.75rem 1rem;
+/* Server-rendered rules can arrive before the viewport is known. */
+@media (max-width: 40rem) {
+  .tw-filters-band { display: none; }
 }
 
-.tw-filters-rule,
+.tw-filters-clear,
 .tw-filters-match.select__trigger {
   border-radius: var(--radius-xl);
-  border: 1px solid var(--separator);
 }
 
 .tw-filters-match.select__trigger {
+  border: 1px solid var(--separator);
   min-block-size: 34px;
   padding-block: 0;
   align-items: center;
@@ -32,18 +31,78 @@
   .tw-filters-match.select__trigger[data-hovered="true"] { background-color: var(--default-hover); }
 }
 
-.tw-filters-rule {
-  gap: 2px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 2px;
+.tw-filters-rule { flex-wrap: wrap; }
+
+.tw-rule-button:not(.tw-rule-value) {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.tw-rule-button { height: 28px; }
 .tw-rule-operator { padding-inline: 0.5rem; font-size: var(--text-sm); }
+
+/* Reserve room for the menu when deciding whether the value fits on this line. */
+.tw-rule-end {
+  --value-basis: 4rem;
+  --menu-size: 2rem;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  flex-grow: 1;
+  min-inline-size: 0;
+}
+
+.tw-rule-end:has(.tw-rule-value) {
+  flex-basis: calc(var(--value-basis) + var(--menu-size) + 2px);
+}
+
+/* The desktop rule sizes to its contents, which can be shorter than the basis. */
+.tw-filters-band .tw-rule-end { max-inline-size: max-content; }
+
+.tw-rule-value {
+  flex: 1 1 var(--value-basis);
+  min-inline-size: 0;
+  max-inline-size: max-content;
+}
+
+.tw-rule-value span {
+  max-inline-size: 15rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 .tw-filters-clear { margin-inline-start: auto; }
 .tw-filters-active { color: var(--accent); }
+
+.tw-filter-sheet-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-editor-sheet :is(
+  .tw-filters-match,
+  .tw-filters-clear,
+  [data-slot="number-field-group"],
+  [data-slot="date-field-group"],
+  .tw-editor-fields > .input
+) {
+  min-block-size: var(--tap-size);
+}
+
+.tw-filter-sheet-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tw-filter-sheet-rules,
+.tw-editor-sheet .tw-editor-fields { gap: var(--action-gap); }
+
+.tw-editor-sheet .tw-rule-button:not(.tw-rule-value) { max-inline-size: 100%; }
+.tw-editor-sheet .tw-rule-end { --menu-size: var(--tap-size); }
+.tw-editor-sheet .tw-rule-end .tw-rule-button:last-child {
+  margin-inline-start: auto;
+}
 
 .tw-editor-fields,
 .tw-picker-retained {
@@ -51,6 +110,4 @@
   gap: 0.5rem;
 }
 
-.tw-rule-value { max-inline-size: 15rem; }
-.tw-rule-value span { overflow: hidden; text-overflow: ellipsis; }
 .tw-number-input { flex: 1; min-inline-size: 0; }

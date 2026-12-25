@@ -1,0 +1,27 @@
+.tw-filters-rule,
+.tw-sort-rule {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  padding: 2px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-xl);
+  overflow-wrap: anywhere;
+}
+
+:is(.tw-filters-rule, .tw-sort-rule) .button {
+  height: 28px;
+  border-radius: var(--radius-xl);
+}
+
+/* Inset the visible fill, including hover and press, within the full tap area. */
+.tw-editor-sheet :is(.tw-filters-rule, .tw-sort-rule) .button {
+  min-block-size: var(--tap-size);
+  border-block: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.tw-editor-sheet :is(.tw-filters-rule, .tw-sort-rule) .button--icon-only {
+  inline-size: var(--tap-size);
+}

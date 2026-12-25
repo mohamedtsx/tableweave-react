@@ -13,7 +13,9 @@ const isolate = (value: string) => `\u2068${value}\u2069`;
 
 export const ar: Messages = {
   common: {
+    actions: "الإجراءات",
     apply: "تطبيق",
+    done: "تم",
     close: (title) => `إغلاق ${isolate(title)}`,
     clearSearch: "إزالة",
     noMatches: "لا توجد حقول مطابقة",
@@ -36,7 +38,10 @@ export const ar: Messages = {
     label: "الإعدادات",
     columns: "الأعمدة الظاهرة",
     limit: "عدد الصفوف لكل صفحة",
+    pending: "جارٍ التحميل…",
     layout: "التخطيط",
+    table: "جدول",
+    gallery: "معرض",
     singleLine: "عرض نص الخلايا في سطر واحد",
     verticalLines: "إظهار الخطوط بين الأعمدة",
     back: "عودة",
@@ -66,12 +71,15 @@ export const ar: Messages = {
     priority: (rank, direction) => `أولوية الترتيب ${rank}، ${direction}`,
     add: "+ إضافة ترتيب",
     changeField: "تغيير الحقل",
-    clear: "مسح الكل",
+    pending: "جارٍ الترتيب…",
   },
 
   filters: {
     label: "الفلاتر",
     applied: (n) => `${n} فلاتر مفعّلة`,
+    showResults: (n) => `عرض ${n} ${plurals.select(n) === "few" ? "نتائج" : "نتيجة"}`,
+    loadingResults: "جارٍ تحميل النتائج…",
+    resultsUnavailable: "النتائج غير متاحة",
     builder: "تعديل الفلاتر",
     match: "طريقة المطابقة",
     all: "كل الشروط",
@@ -136,11 +144,10 @@ export const ar: Messages = {
     row: (s) => `تحديد ${isolate(s)}`,
     bulk: "تحديد عدة صفوف",
     clear: "إلغاء التحديد",
-    selected: (count, badge) => [badge, ` ${rows[plurals.select(count)]}`],
+    selected: (count) => `${count} ${rows[plurals.select(count)]}`,
   },
 
   details: {
-    actions: "الإجراءات",
     label: "التفاصيل",
     close: "إغلاق التفاصيل",
     forRow: (s) => `تفاصيل ${isolate(s)}`,

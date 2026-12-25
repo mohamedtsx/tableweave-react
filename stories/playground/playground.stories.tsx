@@ -26,14 +26,15 @@ const argTypes = {
   renderer: select<"renderer">(setup, "Renderer", "Use the styled HeroUI table or a small native HTML example of the headless controller.", { styled: "HeroUI", headless: "Native HTML" }),
   locale: select<"locale">(setup, "Table language", "Changes HeroUI table labels and direction. Sample records stay in English.", { en: "English", "ar-EG": "Arabic · right to left", "fr-FR": "French · English fallback" }),
   presets: {
-    name: "Quick filters", description: "Turn off a quick filter to make its field available in the rule builder.",
+    name: "Quick filters", description: "On narrow tables, tabs fill a row and search grows alongside choice and date fields. Turn off a quick filter to make its field available in the rule builder.",
     options: presets.map(({ id }) => id), control: { type: "check", labels: Object.fromEntries(presets.map(({ id, label }) => [id, label])) },
     table: { category: find }, if: onlyStyled,
   },
-  filters: { ...toggle(find, "Filter builder", "Show the rule editor for fields not owned by a quick filter."), if: onlyStyled },
-  sort: select<"sort">(find, "Sorting", "Off, one column, or ordered multi-sort (Shift-click headers in the HTML example).", { off: "Off", single: "Single column", multi: "Multiple columns" }),
+  filters: { ...toggle(find, "Filter builder", "Show rules for fields outside quick filters. On phones, Filters opens the first picker directly. Use + Filter for additional rules."), if: onlyStyled },
+  sort: select<"sort">(find, "Sorting", "On phones, Sort opens a sheet. Change field replaces a single sort; + Add sort appends another. Shift-click headers in the HTML example.", { off: "Off", single: "Single column", multi: "Multiple columns" }),
   pagination: { ...toggle(find, "Client pagination", "Show pages for client data. Server simulation always uses paging."), if: { arg: "mode", eq: "client" } },
-  settings: toggle(actions, "Table settings", "Show the settings menu in HeroUI or column visibility in the HTML example."),
+  settings: toggle(actions, "Table settings", "Open Settings in a sheet on phones or a popover on desktop. The HTML example offers column visibility."),
+  gallery: { ...toggle(actions, "Gallery", "Use app-designed cards below 640 px. Choose either view in Settings → Layout to override the automatic layout."), if: onlyStyled },
   customCells: { ...toggle(actions, "Custom cells", "Use the example's custom cell and date formatting."), if: onlyStyled },
   refreshEffect: { ...select<"refreshEffect">(actions, "Retained row treatment", "Fades the content inside data cells during refresh. To preview it, set Results state to Hold tab refresh. Pulse uses steady dimming if your system requests reduced motion.", {
     dim: "Dim", pulse: "Pulse", none: "None",
@@ -42,7 +43,7 @@ const argTypes = {
   details: { ...toggle(actions, "Record details", "Show Open in rowActions for the app-owned drawer."), if: onlyStyled },
   toolbarActions: { ...toggle(actions, "Toolbar actions", "Show the example action that restores the sample records."), if: onlyStyled },
   rowActions: { ...toggle(actions, "Replace", "Show the independent Replace button in rowActions."), if: onlyStyled },
-  bulkActions: { ...toggle(actions, "Bulk actions", "Show example actions for selected rows."), if: onlyStyled },
+  bulkActions: { ...toggle(actions, "Bulk actions", "Select rows and open Actions to review the selection. The × beside Actions clears it."), if: onlyStyled },
   policy: select<"policy">(simulation, "Query updates", "Try accepted or rejected changes. Controller-owned queries are client-only; server simulation accepts them instead.", { accept: "App accepts changes", reject: "App rejects changes", local: "Controller owns query (client only)" }),
   startingSearch: { ...select<"startingSearch">(simulation, "Starting search", "Seed a zero-match search on a fresh query. Requires the Search work quick filter.", { none: "None", "no-matches": "No matches" }), if: onlyStyled },
   recovery: select<"recovery">(simulation, "Results state", "Override normal loading to inspect retries, retained rows, or loss of access.", {

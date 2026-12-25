@@ -1,5 +1,5 @@
 import { Button, Select, Spinner, selectVariants } from "@heroui/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { useMessages } from "@/locales/use-messages.js";
 import { ids } from "@/table/filters/operators.js";
@@ -19,7 +19,7 @@ export function ChoiceEditor({ label, choices, showLabel, multiple, value, setVa
   useEffect(() => {
     if (!multiple) setOpen(false);
   }, [multiple, value]);
-  const labels = useRef(new Map<string, string>()).current;
+  const labels = useMemo(() => new Map<string, string>(), [choices.load]);
   const selected = ids(value) ? value : typeof value === "string" ? [value] : [];
   const description = selected.length ? displayValue(value, labels, choices) : undefined;
   const remaining = multiple ? Math.max(0, selected.length - 2) : 0;

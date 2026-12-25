@@ -1,7 +1,9 @@
-import { CloseButton } from "@heroui/react";
+import { Button, Select } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { EditorSheet, SheetPanel } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 
 export interface BulkSelection<T> {
@@ -19,12 +21,33 @@ export function Bulk<T>({ table, ids, busy, obsolete, actions, onClear }: {
   actions?: (selection: BulkSelection<T>) => ReactNode;
   onClear: () => void;
 }) {
-  const { messages: { selection: copy } } = useMessages();
+  const { messages: { selection: copy, common } } = useMessages();
+  const controls = !obsolete && actions?.({
+    ids, rows: table.getSelectedRowModel().flatRows.map(({ original }) => original), busy, clear: onClear,
+  });
   return <div className="tw-bulk" role="group" aria-label={copy.bulk}>
-    <span className="tw-bulk-summary" role="status">{copy.selected(ids.length, <span className="tw-bulk-count" key="count">{ids.length}</span>)}</span>
-    {!obsolete && actions && <div className="tw-bulk-actions">
-      {actions({ ids, rows: table.getSelectedRowModel().flatRows.map(({ original }) => original), busy, clear: onClear })}
-    </div>}
-    <CloseButton data-tw-clear-selection aria-label={copy.clear} onPress={onClear}><Icon name="close" /></CloseButton>
+    <span className="tw-visually-hidden" role="status">{copy.selected(ids.length)}</span>
+    <span className="tw-bulk-count" aria-hidden="true">{ids.length}</span>
+    {controls && <BulkActions title={common.actions}>{controls}</BulkActions>}
+    <Button isIconOnly size="sm" variant="ghost" aria-label={copy.clear} onPress={onClear}>
+      <Icon name="close" />
+    </Button>
   </div>;
+}
+
+function BulkActions({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const trigger = (
+    <Button className="tw-bulk-trigger" size="sm" variant="secondary">
+      {title}
+      <Select.Indicator aria-hidden="true" data-open={open || undefined} />
+    </Button>
+  );
+  return (
+    <EditorSheet trigger={trigger} isOpen={open} onOpenChange={setOpen}>
+      <SheetPanel title={title}>
+        <div className="tw-bulk-actions">{children}</div>
+      </SheetPanel>
+    </EditorSheet>
+  );
 }

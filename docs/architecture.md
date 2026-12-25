@@ -30,8 +30,9 @@ src/
     │   │   ├── settings.tsx          # Menu and drill-down focus
     │   │   ├── shown-columns.tsx
     │   │   ├── load-limit.tsx
-    │   │   ├── layout.tsx              # Layout checkboxes; grid owns their state
+    │   │   ├── layout.tsx            # Layout picker and table switches
     │   │   └── settings.css
+    │   ├── gallery/                  # Container sizing, list and card controls
     │   ├── pagination/               # Pager and its styles
     │   ├── sorting/                  # Toolbar sort flow and its styles
     │   ├── recovery/                 # App-driven recovery states and styles
@@ -39,6 +40,8 @@ src/
     │   ├── selection/                # Floating bulk actions
     │   └── details/                  # Deprecated built-in drawer
     └── ui/
+        ├── editor-sheet/             # Mobile Filters, Sort and Settings panels, nested editors and footer action
+        ├── rule.css                  # Shared filter and sort rule sizing and borders
         ├── searchable-picker/       # Inline HeroUI SearchField and ListBox
         ├── icons/                    # Typed Icon, SVG assets, styles, attribution
         └── value-editor-popover/     # Shared popover and its styles
@@ -47,6 +50,7 @@ src/
 - Use short, descriptive kebab-case filenames. Let the directory provide context: `settings.tsx`, not `table-settings.tsx`. Use direct internal imports; reserve entry barrels for public surfaces.
 - Use `@/table` for the headless entry and `@/table/*`, `@/locales/*`, and `@/ui/*` for direct cross-directory imports into `src/table/`, `src/heroui/locales/`, and `src/heroui/ui/`, respectively. Keep the `.js` extension on direct module imports. TypeScript and Vite resolve these aliases in source, and the package build rewrites them to relative ESM specifiers in JavaScript and declarations. Published entry points stay unchanged.
 - Keep headless policy and the TanStack adapter in `src/table/`. Add styled capabilities under `src/heroui/features/<feature>/`, with subfolders only when there is enough code to group. Keep shared UI in `src/heroui/ui/`; it must not import feature state. Grid composition lives in `src/heroui/table/`. Add folders only when a slice needs them.
+- `DataTable` mounts one results layout at a time. Gallery uses the same TanStack page, selection, toolbar, recovery and pager as Table. Keep the layout override local to the styled instance. Server HTML and initial hydration start with Table; measure the frame on the client. The app renders card content through the [styled entry](usage.md#show-records-as-cards).
 - Colocate each stylesheet with its owner and import it once from `src/heroui/styles.css`. Consumers load Tailwind and HeroUI before `tableweave/heroui.css`; neither JavaScript entry imports CSS. Include all referenced CSS, assets, and attribution in the packed package, not the implementation TypeScript source.
 - Keep localized phrases in typed `src/heroui/locales/{en,ar}.ts` catalogs and read the inherited React Aria locale. Resolve built-in operator and relative-date names by stable ID in the styled layer; keep custom labels, filter operands, and query semantics at their current owners. Do not add a translation-library dependency, public catalog API, or required provider.
 - Use the internal typed `Icon` for Tableweave-owned glyphs. Keep built-in HeroUI icons where used, and keep accessible labels on the controls that own decorative icons. Preserve asset provenance and RTL behavior.

@@ -1,7 +1,6 @@
 import { useMessages } from "@/locales/use-messages.js";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import type { TableweavePreset } from "@/table/filters/types.js";
-import { RefreshIndicator } from "../../recovery/recovery.js";
 import { DatePreset } from "./date.js";
 import { DateRangePreset } from "./date-range.js";
 import { MultiSelectPreset } from "./multi-select.js";
@@ -12,28 +11,38 @@ import type { PresetValueProps } from "./types.js";
 
 type SummaryCounts = Record<"select" | "multi-select" | "date" | "date-range", number>;
 
-export function Presets<T>({ builder, resultsId, pendingPreset, pendingAtEnd }: {
-  builder: TableweaveBuilder<T>; resultsId: string; pendingPreset?: string; pendingAtEnd: boolean;
+// Tabs separate groups of fields. CSS wraps each group in configured order.
+function presetRows<T>(presets: TableweavePreset<T>[]) {
+  const rows: TableweavePreset<T>[][] = [];
+  for (const preset of presets) {
+    const last = rows.at(-1);
+    if (!last || last[0].kind === "tabs" || preset.kind === "tabs") rows.push([preset]);
+    else last.push(preset);
+  }
+  return rows;
+}
+
+export function Presets<T>({ builder, presets, resultsId, pendingPreset, pendingCovered }: {
+  builder: TableweaveBuilder<T>; presets: TableweavePreset<T>[]; resultsId: string;
+  pendingPreset?: string; pendingCovered: boolean;
 }) {
   const { messages: { filters } } = useMessages();
-  const presets = builder.presets.filter((preset) => preset.kind !== "tabs" || preset.options.length > 0);
-  const presetWithTrailingSlot = presets.some((preset) => preset.kind === "tabs") ? presets.at(-1) : undefined;
   const summaryCounts: SummaryCounts = { select: 0, "multi-select": 0, date: 0, "date-range": 0 };
   for (const { kind } of presets) {
     if (kind !== "search" && kind !== "tabs") summaryCounts[kind]++;
   }
-  return <div className="tw-presets" role={presets.length ? "group" : undefined} aria-label={presets.length ? filters.presets : undefined}>
-    {presets.map((preset) => {
-      const hasTrailingSlot = preset === presetWithTrailingSlot;
-      return (
-        <div key={preset.id} className={hasTrailingSlot ? "tw-refresh-control" : undefined} data-tw-preset
-          data-pending={preset.id === pendingPreset || undefined} data-preset-end-progress={hasTrailingSlot && pendingAtEnd || undefined}>
-          <Preset preset={preset} resultsId={resultsId} summaryCounts={summaryCounts} pending={preset.id === pendingPreset}
-            value={Object.hasOwn(builder.values, preset.id) ? builder.values[preset.id] : undefined} setValue={(value) => builder.setPreset(preset.id, value)} />
-          {hasTrailingSlot && <RefreshIndicator active={pendingAtEnd} />}
-        </div>
-      );
-    })}
+  return <div className="tw-presets" role="group" aria-label={filters.presets}>
+    {presetRows(presets).map((row) => (
+      <div key={row[0].id} className="tw-preset-grid">
+        {row.map((preset) => (
+          <div key={preset.id} data-tw-preset={preset.kind} data-pending={preset.id === pendingPreset || undefined}>
+            <Preset preset={preset} resultsId={resultsId} summaryCounts={summaryCounts} pending={preset.id === pendingPreset && !pendingCovered}
+              value={Object.hasOwn(builder.values, preset.id) ? builder.values[preset.id] : undefined}
+              setValue={(value) => builder.setPreset(preset.id, value)} />
+          </div>
+        ))}
+      </div>
+    ))}
   </div>;
 }
 

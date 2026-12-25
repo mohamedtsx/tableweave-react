@@ -1,5 +1,47 @@
 # Delivery queue
 
+**PR #28 stability fixes — verified locally:** Gallery accounts for width gained when the grid scrollbar disappears. Preset and rule labels follow current app values and drop remembered names when the loader changes. [Chromium checks](docs/evidence/storybook.md#pr-28-stability-checks) covered the 646px scroll panel, normal breakpoint crossings and remote labels. Typecheck, package lint and the Storybook build passed.
+
+**Integration skill follow-up — updated locally:** The [skill](.agents/skills/tableweave-integrate/SKILL.md) covers responsive layouts, restoring remote labels and keeping open pickers stable. [Compared npm capabilities, typechecked the examples and checked the copied links](docs/evidence/tableweave-integrate.md#responsive-integration-follow-up). A live consumer interview remains unverified.
+
+**Mobile integration — verified locally:** Merged the single-operator shortcut from `7cddbd0` into the shared rule editor. With Team restricted to `is` in a browser-only fixture at 320, 390 and 1280px, Chromium confirmed direct option search focus, Back on add and edit, and fixed operator text in the applied rule. Typecheck, package lint and the Storybook build passed.
+
+**Preset loading feedback — verified locally:** Search, choice and date presets replace their muted icons with accent-colored spinners while pending. Tabs and covered or unavailable targets use the shared fallback. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered all five field types, focus, completion and the floating selection bar.
+
+**Playground preset order — verified locally:** In the rebuilt 390px phone preview, Region appeared before Search work on the same row, with search wider. Apps retain their configured order.
+
+**Compact search sizing — verified locally:** Search grows alongside a select and stacks when the pair no longer fits. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered both field orders, resizing, RTL, focus and floating selection. Visual review pending.
+
+**Responsive toolbar and bulk actions — verified locally:** Compact presets sit above the small toolbar buttons and shared inline refresh indicator. Select a card in **Start here → Compact toolbar** to review the floating count, secondary Actions button and ghost ×. Typecheck, the static build and [focused Chromium checks](docs/evidence/storybook.md#compact-toolbar) passed. Visual review pending.
+
+**Mobile Settings — verified locally:** Settings uses the shared sheet and nested editors up to 40rem. Desktop keeps its popover. Try **Start here → Phone settings**. Typecheck, the static build, five focused Playwright journeys and [Chromium checks](docs/evidence/storybook.md#phone-settings) passed.
+
+**Sort rule end spacing — verified locally:** Added 12px after the remove button. The static build passed. Chromium measured equal insets from the field text and remove button to the outer edges at 320px, 390px and 1366px in English and Arabic.
+
+**Filter and sort rule spacing — verified locally:** The static build passed. Chromium confirmed matching field typography and borders, 28px buttons in 34px desktop rows at 1366px, and 40px fills in 44px tap targets at 390px and 320px. Single-line phone rows measured 50px. The narrow filter rule wrapped without overflow, and taps at the edges of the sort buttons worked.
+
+**Filter control corners — verified locally:** The static Storybook build passed. Chromium at 390px and 1366px confirmed a 12px radius on Clear, the rule value and the selector in both Match all and Match any states.
+
+**Sort rule removal — verified locally:** Both Sort views offer per-rule removal only. Typecheck and the static build passed. Chromium at 390px and 1366px confirmed that removing one rule preserved the other and that the field picker was available after the last removal.
+
+**Sort footer — verified locally:** The mobile Sort sheet shows **Done** and switches to **Sorting…** during a pending server sort. Typecheck, the static build, both phone journeys and a simulated server check passed. Filters retain the count.
+
+**Mobile sorting — verified locally:** Sort shares the filter sheet and nested editor layout up to 40rem. Desktop keeps its popover. Try **Start here → Phone sorting**. Typecheck, the static build, four focused Playwright journeys and [Chromium checks](docs/evidence/storybook.md#phone-sorting) passed.
+
+**Shared toolbar progress — verified locally:** Filters and Sort share one leading progress slot. Chromium measured an 8px gap and unchanged button positions before, during and after a server sort at 1440px LTR and 390px LTR and RTL. Typecheck, the static build and the server and phone Playwright journeys passed.
+
+**Mobile filter spacing — verified locally:** Improved vertical spacing and tap targets in the main and nested sheets. The static build and phone Playwright journey passed. [Chromium checks](docs/evidence/storybook.md#phone-filters) covered short screens, long pickers and Arabic layout.
+
+**Filter rule wrapping — verified locally:** Long values shrink before wrapping with the options button. Typecheck, the static Playground build and the phone journey passed. In Chromium, **Effort greater than 10000000000000** fit at 390px, truncated at 320px and wrapped with the menu at 290px. At 1366px, short, long and operand-free rules stayed on one line.
+
+**Mobile result count — verified locally:** The main rules sheet shows a full-width results action below **+ Filter**. It uses the existing page total and recovery state. Try **Start here → Phone server results**. [Chromium checks](docs/evidence/storybook.md#phone-filters) covered client counts, server progress, failure and dismissal.
+
+**Small-screen filters — verified locally:** Up to 40rem, the styled [filter builder](docs/behavior.md#builder-visibility) opens **Filter by** directly for the first rule, then uses HeroUI nested sheets for additional rules and edits. The desktop bar and headless API remain in place. Try **Start here → Phone filters**. Typecheck, the static Playground build and [focused Chromium checks](docs/evidence/storybook.md#phone-filters) passed. No public deployment.
+
+**Layout picker refinement — verified locally:** The [layout cards](docs/design.md) are 64 px tall. Settings counts the two table switches. Typecheck, static Storybook build and the focused Playwright selection journey passed. Chromium confirmed counts 0 → 1 → 2, Gallery 0 and restoration in Table, keyboard toggling, 320 px RTL and the table-only menu.
+
+**[Gallery (#26)](https://github.com/mohamedtsx/tableweave-react/issues/26) — verified locally:** Apps can supply [record cards](docs/usage.md#show-records-as-cards) and users can override the responsive layout in Settings. Gallery frames only the toolbar and aligns cards with the borderless pager. Typecheck, package lint, static Storybook build and [focused Chromium checks](docs/evidence/storybook.md#gallery-and-layout-selection) passed. Visual review remains open. No #25 redesign, external edits or publication.
+
 **[Single-operator shortcut (#24)](https://github.com/mohamedtsx/tableweave-react/issues/24) — verified locally:** Reproduced the one-item menu on `9569db7`. In a controlled Chromium fixture at 1280 and 390 px, the [styled rule editor](docs/behavior.md#presets-and-filter-rules) opened **Customer is** with option search focused. Keyboard and pointer add/edit, Back, Escape with page and selection preserved, fixed operator text, and explicit multi-operator and operand-free choices passed. Typecheck and package lint passed.
 
 **Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
@@ -10,7 +52,7 @@
 
 **Retained-row opacity and Load limit follow-up — verified locally:** Dim holds rows at 97% opacity, and Pulse fades from 100% to 97% and back over two seconds. Load limit reuses the trailing preset slot when available, otherwise the pager. Typecheck, the static Playground build, two focused Playwright journeys, and [Chromium checks for all treatments and the fallback](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
 
-**Loading indicator placement follow-up — verified locally:** Both query icons stay visible and both rule pickers open during refresh. Filter progress appears after **+ Filter** or before the closed Filters trigger; Sort progress appears before Sort; tab progress appears after the last preset. Typecheck, Storybook build, and three focused Playwright checks passed, with [additional layout checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) in desktop LTR and narrow RTL.
+**Loading indicator placement follow-up — verified locally:** Both query icons stay visible and both rule pickers open during refresh. Tab progress appears after the last preset. Typecheck, Storybook build, and three focused Playwright checks passed, with [additional layout checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) in desktop LTR and narrow RTL.
 
 **[Retained-row treatment (#21)](https://github.com/mohamedtsx/tableweave-react/issues/21) and [loading placement (#22)](https://github.com/mohamedtsx/tableweave-react/issues/22) — verified locally:** The styled renderer and Playground implement the [recovery contract](docs/behavior.md#recovery-and-server-boundary). Typecheck, package lint, static Storybook build, and [focused Chromium checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed. No public deploy or package release.
 

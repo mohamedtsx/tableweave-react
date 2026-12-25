@@ -1,5 +1,60 @@
 # Storybook playground checks
 
+## PR 28 stability checks
+
+- On `64bc289`, a synthetic two-record table in a 646 × 200px `overflow: auto` panel switched layouts 59 times in 60 Chromium frames. With classic scrollbars enabled, the grid had 631px and shorter cards had 646px. With the fix, the same panel stayed in Gallery for 60 frames. Widening to 655px restored a 640px grid. In a taller panel without the scrollbar, 639px showed Gallery and 640px showed Table.
+- At 390 and 1024px, a synthetic remote single-choice rule and multi-select preset showed a replacement name and then “Unavailable” in the summary, selected option and retained selection after searching. Label updates did not call the loader again. Replacing the loader without supplying any labels removed the remembered names. This checked renderer behavior with synthetic data, without a real authorization service.
+
+## Compact toolbar
+
+- Accent color follow-up: in the rebuilt Playground, Chromium reported the same blue SVG gradient color for all five pending field types. Each followed a custom `--accent` and returned to its original muted icon after completion.
+- Preset feedback correction on `aa4b173` plus working changes: typecheck, the static build and the Playwright server-delay, pulse and bulk journeys passed. In Chromium, search, select, multi-select, date and date-range requests each showed one spinner inside the field and cleared it without moving controls. The server journey also checked focus and Clear search, the accepted Region label and the restored chevron.
+- For the overlap check only, a browser-local mock changed the held tab request's target to search. In English and Arabic the spinner moved between search and the toolbar as selection, resizing and clearing covered or revealed the field. Only one spinner was mounted throughout.
+- Search sizing follow-up on `aa4b173` plus working changes: typecheck and the static build passed. In Chromium, a 330px table fit two 144px fields with an 8px gap; at 329px they stacked. A 374px table gave search 177px and Region 155px. Resizing the table retained focus and typed text in English and Arabic. Reversing the rendered fields in the DOM kept search wider. Confirmed the shared row in the Storybook phone preview.
+- At 320px, 390px and 462px canvas widths, selection left the tools in place and made only overlapped presets inert. Clearing restored search focus with search first. Checked search alone, equal choice/date widths without search, and the default desktop layout.
+- Working tree based on `aa4b173`: six focused Playwright journeys passed for simulated server delays, RTL paging retries, tab refresh, phone filters, phone sorting and bulk selection. After widening the bar, reran `pnpm typecheck`, `pnpm build-storybook --quiet`, `git diff --check` and the bulk-selection journey successfully.
+- Chromium at 320–1440px: the floating bar used 12px gaps and kept the toolbar buttons in place. At 350px it covered two adjacent fields; widening to 600px made the second usable again. Clearing restored both. Without app actions, only the count and × appeared. **Review selected** dismissed the sheet and preserved selection. English and Arabic touch checks confirmed focus return after dismissal. Scoped axe scans of the selected toolbar and Actions sheet found no WCAG 2.0/2.1 A/AA violations.
+- Search alone occupied a full compact row. Search and tab refreshes showed one inline spinner with stable controls. Closing Settings during a Load limit request moved progress back to the toolbar. At 320px page requests showed progress beside the pager summary in English and Arabic.
+- HeroUI small buttons measured 36px high on 390px and 462px canvases and 32px at 1440px, with 16px icons and 12px corners. Settings sheet entries and Done remained 44px high.
+- **Start here → Compact toolbar** opened a 462px canvas. With a 1440px viewport, resizing the table alone preserved search focus and text, and Sort kept its desktop popover.
+- Simulated tab and sort requests showed one visible spinner without shifting controls in English or Arabic. At 320px keyboard navigation revealed the last tab clear of the scroll arrow. A scoped toolbar axe scan found no WCAG 2.0/2.1 A/AA violations. Touch was emulated; no physical-device review.
+
+## Phone settings
+
+- Working tree based on `c0e23f2`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. Focused Playwright journeys covered bulk selection across layouts, narrow localized cards, simulated server paging, phone filters and phone sorting.
+- Chromium: **Start here → Phone settings** opened a 390px canvas. Switched from Gallery to Table, changed switches and revealed a column. Done, Escape and emulated swipes returned focus one level at a time. Resizing across 640/641px closed the editor and retained the column change. Checked desktop Back navigation, disabled Load limit without pagination and a rejected page-size proposal.
+- During a simulated server change from 10 to 25, the disabled **Loading…** action followed Load limit back to Settings. Closing Settings returned progress to the preset area. Reopening showed **Done** when the new page arrived, with 25 cards.
+- Reviewed Arabic menu arrows and Layout at 320px and the scrollable column list at 360px height. Scoped axe scans of Settings and all three editors reported no WCAG 2.0/2.1 A/AA violations. No physical-device or screen reader review.
+
+## Phone sorting
+
+- Working tree based on `c0e23f2`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. **Start here → Phone sorting** opened a 390px canvas. In Chromium, the first direction opened the rules view, a second field used a nested picker and changing the primary direction preserved the secondary rank after switching to Table.
+- Checked single-field replacement, Back, Escape, rejected sorting, individual removal, reopening, the final available field, and resizing across 640/641px. After adding the last field, focus moved to its direction when the add button disappeared. Closing during a server sort moved progress to the toolbar.
+- Footer follow-up: the phone filter and sort journeys passed. With a simulated server request at 390px, the disabled **Sorting…** button showed a spinner while Close remained available. **Done** returned focus to Sort without displaying a count or starting another refresh.
+- Reviewed 320px Arabic and 390px English layouts, including a 360px-high viewport. Scoped axe scans of the field picker, applied rules and nested direction list reported no WCAG 2.0/2.1 A/AA violations. Touch was emulated; no physical-device or screen reader review.
+
+## Gallery with mobile filters
+
+Merging `e99321b` into `94b62f3`: typecheck, the static Storybook build and four focused Chromium journeys passed (server refresh, nested phone filters, narrow localized cards and bulk selection across layouts). With simulated server responses at 390px, **Effort greater than 10** showed disabled loading feedback, then **Show 8 results**. Closing the sheet revealed eight cards. Widening to 1050px preserved all eight matches in Table.
+
+## Phone filters
+
+- Vertical spacing follow-up: the static build and phone Playwright journey passed. In touch-emulated Chromium at 390×844, 320×568 and 390×360, rule and footer buttons measured 44px tall. The footer stayed visible with two rules while the short sheet body scrolled. Checked the last option in the nested field picker, dismissal, the expanded Close target and the 320px Arabic layout. Physical device insets were not tested.
+- Results footer: before implementation, a Chromium prototype at 390×844, 320×568 and 390×360 put the off-screen pager total in the sheet. The second action added 48px and preserved the space for one rule at all three sizes. This was a layout and interaction check, without a user study.
+- After implementation, typecheck, the static build and the manager and phone Playwright journeys passed. In **Phone server results**, **Effort greater than 3** showed a disabled **Loading results…** with a spinner, then **Show 24 results**. Both buttons were 350px wide at 390px. Tapping the action restored focus to Filters and the pager read **1–10 of 24**. Also checked 0, 8 and 48 client matches and a disabled **Results unavailable** on retained failure.
+- Working tree based on `9569db7`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. Four Playwright journeys passed under `/tableweave/`: public manager, preset ownership, simulated server transitions and phone filters. The phone check also passed after adding the pre-hydration CSS guard.
+- **Start here → Phone filters** opened a 390px canvas. The regression check waits for HeroUI to move focus after entry and finish dismissal before using the underlying controls. Earlier automation that targeted moving sheets intermittently encountered inert or detached controls.
+- Chromium checks covered cancelling an edit, reopening, Clear, duplicate, Match any, last removal and resizing at 640/641px. In the simulated server flow, progress moved from **+ Filter** to Filters on close. Emulated touch and reduced-motion checks confirmed Escape kept both selected Labels; a rejected proposal added no rule. Checked the 320px Arabic layout and 1440px desktop bar. An axe scan scoped to the empty sheet and nested field picker reported no WCAG A/AA violations for the selected 2.0/2.1 tags. No physical-device or screen-reader review.
+- First-rule follow-up: typecheck, the static build and the updated phone journey passed. **Filters → Effort → greater than → 10** opened the rules view in the same sheet with eight results. **+ Filter** opened a second sheet; cancellation restored focus. Reopening after Clear started at **Filter by**. Chromium also checked rejection and adding two Labels as the second rule with emulated touch. Focusing the sheet on entry kept the page at its original scroll position.
+
+## Gallery and layout selection
+
+- Working tree based on `9569db7`, Node 24.22.0 and pnpm 10.13.1: typecheck, package build and `publint`, and the static Storybook build passed. Served under `/tableweave/` in Chromium.
+- At 320 and 390 CSS px, the Playground showed one card per displayed record with no page overflow. Checked a wrapping updated title, readable status, emulated touch Open, Escape focus return, keyboard Replace, mixed selection, disabled blocked records and select/deselect across two pages. Reviewed the English and Arabic picker and the localized date within English sample content.
+- In a wide window, resizing the table container from 640 to 639 px switched from grid to list. With search, status and descending effort sort active, the second simulated server page kept its three IDs, selection, query and last proposal. Switching during a delayed page request preserved its original deadline and disabled obsolete selection and actions. A manual choice, including pressing the current default, survived resizing. Verified multiple columns on widening Gallery.
+- Checked recovery, hidden table-only controls, restored checkbox values, focus when a resize removes the focused setting or record, and table-only behavior with Gallery disabled. Server pages were simulated. No physical-device or screen reader session, real backend or visual sign-off.
+- Six focused Playwright journeys passed initially. After the framing refactor, reran the three covering the workspace, narrow canvas and selection; all passed. At 320 px LTR, 390 px RTL and 1440 px LTR the toolbar, cards and pager shared both edges. Gallery had a 1 px toolbar border and no outer or footer border. Verified the open builder at 1440 px, loading and empty results at 390 px, and restoration of the Table frame and footer divider at 320 and 1440 px.
+
 ## Retained rows and loading placement
 
 - On the working tree based on `65b3127`, `pnpm typecheck`, `pnpm check:package`, `pnpm build-storybook`, and five focused Playwright journeys passed against the static build under `/tableweave/`.

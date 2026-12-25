@@ -8,7 +8,13 @@ Use an ordinary table or list for a small static display. Choose Tableweave when
 
 Copy the entire [`tableweave-integrate`](../.agents/skills/tableweave-integrate/SKILL.md) folder into `.agents/skills/` in the consuming app, including `references/`. With the package already installed, open the app in OpenCode V2 and try `@tableweave-integrate Add a table to our inventory feature.` The skill is distributed separately from the package and needs no plugin or access to this repo or Notion after copying. It uses the host's Ask modal, or chat if the modal is unavailable.
 
-The skill checks your installed version and offers a shortlist of Playground features that fit your app: for example, status tabs, a searchable choice picker, or a details drawer. It shows what needs backend work and lets you select multiple columns or independent features. The [final plan template](../.agents/skills/tableweave-integrate/references/plan-template.md) turns those answers into observable behavior, explicit exclusions, an exact file tree, and focused local verification without new test files by default. Nothing changes before explicit approval; material revisions need new approval. A missing/incompatible package or unsupported required feature should stop implementation until resolved, not trigger a silent install or approximation. The [preview evidence](evidence/tableweave-integrate.md) covers isolated fixture apps, not a verified real-app pilot or production support.
+The skill checks the installed package and offers a shortlist of Playground features that fit the app. It separates ready choices, work that needs app or backend changes, and unavailable features. Select multiple columns or independent features together. For an existing table, describe what to change and what to preserve.
+
+For example, try `@tableweave-integrate Keep our desktop directory. On phones, show name and status together and keep the existing Open action.` When the installed styled renderer supports [Gallery](#show-records-as-cards), the skill should offer cards or a table at all widths. The plan names the fields and actions on each card separately from desktop columns. If Gallery is unavailable, it should explain the gap and confirm an alternative or defer the request. A matching version string alone cannot establish support.
+
+For a server-backed filter, try `@tableweave-integrate Add an assignee picker. Bookmarks should show names even with no matching rows, and choosing more people should keep the picker open.` The plan should identify how the app [resolves applied labels](../.agents/skills/tableweave-integrate/references/integration.md#applied-choice-labels) and [keeps the option loader stable](../.agents/skills/tableweave-integrate/references/integration.md#stable-choice-loaders). Changing the results page should leave the picker's search, options and focus intact while it stays open.
+
+The [final plan template](../.agents/skills/tableweave-integrate/references/plan-template.md) records observable behavior, exclusions, the exact file tree, and focused local verification without new test files by default. Changes require explicit approval, including material revisions. A missing dependency or unresolved required feature blocks implementation. The [preview evidence](evidence/tableweave-integrate.md) covers isolated fixtures and static package checks; a real-app pilot remains open.
 
 ## Start with the existing feature
 
@@ -70,6 +76,38 @@ return <DataTable table={table} label="Articles" showSettings />;
 ```
 
 For SSR, supply the same initial values on the server and client. An effect runs too late to change the server HTML. Users can reveal columns in **Settings → Shown columns**. The hook reads the map once per mount; to remember choices across reloads, supply saved preferences on the next mount. Hiding a column does not restrict access to the row data.
+
+## Show records as cards
+
+Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card markup, fields and styles. Tableweave provides the list, responsive columns and controls. For example, with a table of projects:
+
+```tsx
+<DataTable
+  table={table}
+  label="Projects"
+  showSettings
+  getRowLabel={(row) => row.name}
+  rowActions={({ id, busy }) => (
+    <button disabled={busy} onClick={() => openProject(id)}>Open</button>
+  )}
+  gallery={{
+    breakpoint: 640,
+    minCardWidth: 280,
+    renderCard: ({ row, selection, actions }) => (
+      <article>
+        {selection}
+        <h3>{row.name}</h3>
+        <p>{row.status}</p>
+        {actions}
+      </article>
+    ),
+  }}
+/>
+```
+
+Both sizes are optional and measured in CSS pixels. Below `breakpoint`, cards appear automatically even without Settings. **Settings → Layout** lets users override the [responsive layout](behavior.md#gallery) until remount. Omit `gallery` for a table at all widths.
+
+Place `selection` and `actions` once each outside other clickable elements. Use `rowActions` for interactive tools so Tableweave can withhold them on obsolete results. The `CardContext<T>` type from `tableweave/heroui` also provides `id`, `selected`, `busy` and `obsolete`. Disable any extra interactions on obsolete cards. Hidden columns do not restrict the fields passed to a card. See the [Playground card](../stories/playground/data.tsx) for an example with status and localized dates.
 
 ## Configure a single-select preset
 
