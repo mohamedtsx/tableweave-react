@@ -16,13 +16,13 @@
 }
 
 /* On very narrow screens keep the rail's full width and use its summary line. */
-@media (max-width: 360px) {
-  .tw-table-footer { position: relative; }
-  .tw-pagination-navigation > .tw-refresh-slot {
-    position: absolute;
-    inset-block-start: 0.875rem;
-    inset-inline-end: 1rem;
+@container tw-table (max-width: 22.5rem) {
+  .tw-table-footer .pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
+  .tw-pagination-navigation { display: contents; }
+  .tw-pagination-rail { grid-column: 1 / -1; justify-self: center; max-inline-size: 100%; }
 }
 
 @media (hover: hover) {

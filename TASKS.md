@@ -1,5 +1,13 @@
 # Delivery queue
 
+**Preset loading feedback — verified locally:** Search, choice and date presets replace their muted icons with accent-colored spinners while pending. Tabs and covered or unavailable targets use the shared fallback. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered all five field types, focus, completion and the floating selection bar.
+
+**Playground preset order — verified locally:** In the rebuilt 390px phone preview, Region appeared before Search work on the same row, with search wider. Apps retain their configured order.
+
+**Compact search sizing — verified locally:** Search grows alongside a select and stacks when the pair no longer fits. [Chromium checks](docs/evidence/storybook.md#compact-toolbar) covered both field orders, resizing, RTL, focus and floating selection. Visual review pending.
+
+**Responsive toolbar and bulk actions — verified locally:** Compact presets sit above the small toolbar buttons and shared inline refresh indicator. Select a card in **Start here → Compact toolbar** to review the floating count, secondary Actions button and ghost ×. Typecheck, the static build and [focused Chromium checks](docs/evidence/storybook.md#compact-toolbar) passed. Visual review pending.
+
 **Mobile Settings — verified locally:** Settings uses the shared sheet and nested editors up to 40rem. Desktop keeps its popover. Try **Start here → Phone settings**. Typecheck, the static build, five focused Playwright journeys and [Chromium checks](docs/evidence/storybook.md#phone-settings) passed.
 
 **Sort rule end spacing — verified locally:** Added 12px after the remove button. The static build passed. Chromium measured equal insets from the field text and remove button to the outer edges at 320px, 390px and 1366px in English and Arabic.

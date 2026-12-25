@@ -1,9 +1,12 @@
-.tw-presets {
+.tw-presets,
+.tw-preset-grid {
   display: contents;
 }
 
-.tw-presets > [data-tw-preset] { min-inline-size: 0; max-inline-size: 100%; }
-.tw-presets > .tw-refresh-control > :not(.tw-refresh-slot) { min-inline-size: 0; }
+.tw-preset-grid > [data-tw-preset] { min-inline-size: 0; max-inline-size: 100%; }
+.tw-preset-grid > [inert] { opacity: 0.45; }
+/* Search and select apply their muted icon color directly to the spinner. */
+.tw-presets .spinner { color: var(--accent); }
 .tw-preset-tab { white-space: nowrap; }
 .tw-record-search { max-inline-size: 14rem; }
 .tw-record-search-input { min-inline-size: 0; }
@@ -50,3 +53,60 @@
 }
 
 .tw-preset-summary[data-placeholder] { color: var(--field-placeholder); }
+
+@container tw-table (max-width: 40rem) {
+  .tw-presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .tw-preset-grid {
+    --tw-field-basis: min(100%, 9rem);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--tw-field-basis), 1fr));
+    gap: 0.75rem 0.5rem;
+  }
+
+  /* Let search take a larger share of spare space on its own line. */
+  .tw-preset-grid:has(> [data-tw-preset="search"]) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .tw-preset-grid > [data-tw-preset] { flex: 1 1 var(--tw-field-basis); }
+  .tw-preset-grid > [data-tw-preset="search"] { flex-grow: 3; }
+
+  .tw-preset-grid [data-tw-preset] > *,
+  .tw-preset-grid :is(.tw-choice-preset-field, .tw-date-preset-field) {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .tw-presets :is(.tabs__list-container, .search-field__group, .select__trigger, .tw-date-preset-field) {
+    min-block-size: 2.75rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--tw-tool-fill);
+  }
+
+  .tw-presets .tw-preset-tab {
+    height: 2.25rem;
+    padding-inline: 0.625rem;
+    inline-size: auto;
+    flex: 1 0 auto;
+  }
+
+  .tw-presets :is(.tw-preset-tab, .tabs__indicator) { border-radius: var(--radius-lg); }
+  /* Keep keyboard-focused labels clear of the overflow chevrons. */
+  .tw-presets .tabs__list-container__scroller { scroll-padding-inline: 1.25rem; }
+
+  .tw-presets :is(.tabs__list-container__scroll-prev, .tabs__list-container__scroll-next) {
+    background-color: var(--tw-tool-fill);
+  }
+
+  .tw-presets :is(.select__value, .tw-date-preset-trigger, .tw-record-search-input) {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}

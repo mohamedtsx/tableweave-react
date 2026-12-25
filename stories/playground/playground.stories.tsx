@@ -26,7 +26,7 @@ const argTypes = {
   renderer: select<"renderer">(setup, "Renderer", "Use the styled HeroUI table or a small native HTML example of the headless controller.", { styled: "HeroUI", headless: "Native HTML" }),
   locale: select<"locale">(setup, "Table language", "Changes HeroUI table labels and direction. Sample records stay in English.", { en: "English", "ar-EG": "Arabic · right to left", "fr-FR": "French · English fallback" }),
   presets: {
-    name: "Quick filters", description: "Turn off a quick filter to make its field available in the rule builder.",
+    name: "Quick filters", description: "On narrow tables, tabs fill a row and search grows alongside choice and date fields. Turn off a quick filter to make its field available in the rule builder.",
     options: presets.map(({ id }) => id), control: { type: "check", labels: Object.fromEntries(presets.map(({ id, label }) => [id, label])) },
     table: { category: find }, if: onlyStyled,
   },
@@ -43,7 +43,7 @@ const argTypes = {
   details: { ...toggle(actions, "Record details", "Show Open in rowActions for the app-owned drawer."), if: onlyStyled },
   toolbarActions: { ...toggle(actions, "Toolbar actions", "Show the example action that restores the sample records."), if: onlyStyled },
   rowActions: { ...toggle(actions, "Replace", "Show the independent Replace button in rowActions."), if: onlyStyled },
-  bulkActions: { ...toggle(actions, "Bulk actions", "Show example actions for selected rows."), if: onlyStyled },
+  bulkActions: { ...toggle(actions, "Bulk actions", "Select rows and open Actions to review the selection. The × beside Actions clears it."), if: onlyStyled },
   policy: select<"policy">(simulation, "Query updates", "Try accepted or rejected changes. Controller-owned queries are client-only; server simulation accepts them instead.", { accept: "App accepts changes", reject: "App rejects changes", local: "Controller owns query (client only)" }),
   startingSearch: { ...select<"startingSearch">(simulation, "Starting search", "Seed a zero-match search on a fresh query. Requires the Search work quick filter.", { none: "None", "no-matches": "No matches" }), if: onlyStyled },
   recovery: select<"recovery">(simulation, "Results state", "Override normal loading to inspect retries, retained rows, or loss of access.", {

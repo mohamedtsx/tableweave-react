@@ -18,7 +18,7 @@ export type Config = {
 
 export const defaults: Config = {
   mode: "client", dataset: "full", renderer: "styled", locale: "en",
-  presets: ["status", "search", "region", "planned"], filters: true, sort: "single", pagination: true,
+  presets: ["status", "region", "search", "planned"], filters: true, sort: "single", pagination: true,
   settings: true, gallery: true, customCells: true, selection: "eligible", details: true, toolbarActions: true, rowActions: true, bulkActions: true,
   policy: "accept", startingSearch: "none", recovery: "ready", directory: "normal",
   refreshEffect: "dim", responses: "delayed",

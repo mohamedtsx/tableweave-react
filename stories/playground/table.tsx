@@ -1,4 +1,4 @@
-import { Button, Drawer, I18nProvider } from "@heroui/react";
+import { Button, Drawer, I18nProvider, Sheet } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Row, Table } from "@tanstack/react-table";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -196,7 +196,7 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
           : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery}
             refreshEffect={config.refreshEffect} showSettings={config.settings}
             gallery={config.gallery ? { renderCard: renderWorkCard } : undefined}
-            toolbarActions={config.toolbarActions ? <Button size="sm" variant="primary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
+            toolbarActions={config.toolbarActions ? <Button size="sm" variant="secondary" className="lab-restore" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
             rowActions={config.details || config.rowActions ? ({ id, row, busy }) => <>
               {config.details && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Open ${row.name}`}
                 aria-haspopup="dialog" onPress={({ target }) => {
@@ -206,10 +206,11 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
               {config.rowActions && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Replace ${id}`}
                 onPress={() => replaceRow(id)}>Replace</Button>}
             </> : undefined}
-            bulkActions={config.bulkActions ? ({ ids, rows: loaded, busy, clear }) => <>
-              <Button size="sm" variant="secondary" isDisabled={busy} onPress={() => setNotice(`${ids.length} selected · ${loaded.length} currently loaded.`)}>Review selected</Button>
-              <Button size="sm" variant="ghost" onPress={clear}>Clear</Button>
-            </> : undefined} />}
+            bulkActions={config.bulkActions ? ({ ids, rows: loaded, busy }) => (
+              <Sheet.Close>
+                <Button variant="secondary" isDisabled={busy} onPress={() => setNotice(`${ids.length} selected · ${loaded.length} currently loaded.`)}>Review selected</Button>
+              </Sheet.Close>
+            ) : undefined} />}
         <Drawer.Backdrop ref={restoreOnExit} isOpen={!!record} onOpenChange={(open) => { if (!open) setOpenId(undefined); }}>
           <Drawer.Content placement="right">
             <Drawer.Dialog className="lab-record-drawer">

@@ -166,7 +166,7 @@ test("simulated server delays page and search responses and discards superseded 
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   const status = view.getByRole("status").filter({ hasText: "Updating records. Showing previous results." });
-  const sharedSpinner = view.locator(".tw-refresh-label .spinner:visible");
+  const sharedSpinner = view.locator(".tw-toolbar-group .spinner");
   const next = pager.getByRole("button", { name: "Next page" });
   await next.press("Enter");
   await expect(status).toHaveCount(1);
@@ -207,9 +207,8 @@ test("simulated server delays page and search responses and discards superseded 
 
   await view.getByRole("tab", { name: "Ready", exact: true }).click();
   await expect(view.getByRole("tab", { name: "Ready", exact: true })).toHaveAttribute("aria-selected", "true");
-  const presets = view.locator(".tw-presets [data-tw-preset]");
-  await expect(presets.last().locator(".spinner")).toBeVisible();
-  await expect(presets.first().locator(".spinner")).toHaveCount(0);
+  await expect(sharedSpinner).toBeVisible();
+  await expect(view.locator(".tw-table-frame .spinner")).toHaveCount(1);
   await expect(pager).toContainText("1–4 of 4");
   await view.getByRole("tab", { name: "All work" }).click();
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
@@ -253,11 +252,9 @@ test("simulated server delays page and search responses and discards superseded 
   await view.getByRole("option", { name: "Descending", exact: true }).click();
   await page.keyboard.press("Escape");
   const sort = view.getByRole("button", { name: "Sort, 1 applied" });
-  const sortProgress = view.locator(".tw-refresh-control").filter({ has: sort }).locator(".spinner");
-  await expect(sortProgress).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(sort.locator(".tw-icon-sort")).toBeVisible();
   await expect(sort).toBeFocused();
-  await expect(sharedSpinner).toHaveCount(0);
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await sort.press("Enter");
@@ -265,7 +262,7 @@ test("simulated server delays page and search responses and discards superseded 
   await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.clock.fastForward(5_000);
-  await expect(sortProgress).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
 
   await view.getByRole("button", { name: "Filters", exact: true }).click();
   await view.getByRole("option", { name: "Effort", exact: true }).click();
@@ -274,22 +271,17 @@ test("simulated server delays page and search responses and discards superseded 
   await view.getByRole("button", { name: "Apply", exact: true }).click();
   const filters = view.getByRole("button", { name: "Filters, 1 applied" });
   const addFilter = view.getByRole("button", { name: "+ Filter", exact: true });
-  const rulesProgress = view.locator(".tw-filters-band .tw-refresh-control").locator(".spinner");
-  const filterTriggerProgress = view.locator(".tw-refresh-control").filter({ has: filters }).locator(".spinner");
-  await expect(rulesProgress).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(filters.locator(".tw-icon-filter")).toBeVisible();
-  await expect(filterTriggerProgress).toHaveCount(0);
   await addFilter.press("Enter");
   await expect(view.getByRole("option", { name: "Due date", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(addFilter).toBeFocused();
   await filters.press("Enter");
-  await expect(filterTriggerProgress).toBeVisible();
-  await expect(rulesProgress).toHaveCount(0);
-  await expect(sharedSpinner).toHaveCount(0);
+  await expect(sharedSpinner).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await page.clock.fastForward(5_000);
-  await expect(filterTriggerProgress).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
 
   await filters.press("Enter");
   await view.getByRole("region", { name: "Filter builder" }).getByRole("button", { name: "Clear", exact: true }).press("Enter");
@@ -299,14 +291,23 @@ test("simulated server delays page and search responses and discards superseded 
   await settings.press("Enter");
   await view.getByRole("button", { name: /Load limit/ }).press("Enter");
   await view.getByRole("radio", { name: "25", exact: true }).press("Space");
-  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toBeVisible();
+  await expect(sharedSpinner).toBeVisible();
   await expect(pager.locator(".spinner")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await expect(pager).toContainText("1–10 of 48");
   await page.clock.fastForward(5_000);
   await expect(pager).toContainText("1–25 of 48");
-  await expect(presets.last().locator(".tw-refresh-slot .spinner")).toHaveCount(0);
+  await expect(sharedSpinner).toHaveCount(0);
+
+  await view.getByRole("button", { name: "Region", exact: true }).click();
+  await view.getByRole("option", { name: "North", exact: true }).click();
+  const region = view.getByRole("button", { name: "Region: North", exact: true });
+  await expect(region.locator(".spinner")).toBeVisible();
+  await expect(view.locator(".tw-table-frame .spinner")).toHaveCount(1);
+  await page.clock.fastForward(5_000);
+  await expect(region.locator(".spinner")).toHaveCount(0);
+  await expect(region.locator(".select__indicator")).toBeVisible();
 });
 
 test("a failed page request keeps the narrow RTL pager stable and retries the same request", async ({ page }) => {
@@ -360,7 +361,7 @@ test("changing a tab in the pulse preview resumes server responses", async ({ pa
   await view.getByRole("link", { name: "Watch the pulse" }).click();
   const pager = view.getByRole("navigation", { name: "Table pages" });
   const resume = view.getByRole("button", { name: "Resume results" });
-  const spinner = view.locator(".tw-presets [data-tw-preset]").last().locator(".spinner");
+  const spinner = view.locator(".tw-toolbar-group .spinner");
   await expect(resume).toBeVisible();
   await expect(spinner).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
@@ -513,7 +514,13 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   const gallery = page.getByRole("list", { name: "Project work" });
   await gallery.getByRole("checkbox", { name: "Select Design review", exact: true }).press("Space");
   const bulk = page.getByRole("group", { name: "Bulk selection" });
-  await expect(bulk).toContainText("1 selected");
+  await expect(bulk.getByRole("status")).toHaveText("1 selected");
+  const actions = bulk.getByRole("button", { name: "Actions", exact: true });
+  await actions.press("Enter");
+  const sheet = page.getByRole("dialog", { name: "Actions", exact: true });
+  await sheet.getByRole("button", { name: "Review selected" }).press("Enter");
+  await expect(actions).toBeFocused();
+  await expect(page.getByText("1 selected · 1 currently loaded.")).toBeVisible();
   await page.setViewportSize({ width: 960, height: 844 });
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(gallery).toHaveCount(0);
@@ -550,6 +557,9 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("gridcell", { name: /Nov 1, 2026.*11:59/ })).toBeVisible();
   await expect(table.getByRole("row", { name: "TW-002" }).getByRole("gridcell", { name: /Nov 2, 2026.*12:00/ })).toBeVisible();
+  await bulk.getByRole("button", { name: "Clear selection" }).press("Enter");
+  await expect(bulk).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "All work" })).toBeFocused();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(manager);

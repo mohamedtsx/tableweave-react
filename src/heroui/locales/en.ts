@@ -1,7 +1,7 @@
 import type { Messages } from "./messages.js";
 
 export const en: Messages = {
-  common: { apply: "Apply", done: "Done", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
+  common: { actions: "Actions", apply: "Apply", done: "Done", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
   pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
   settings: {
     label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
@@ -27,8 +27,8 @@ export const en: Messages = {
     loadingOptions: "Loading options…", optionsFailed: "Options could not be loaded", searchOptions: "Search options", optionsList: "Options", noOptions: "No matching options", loadMore: "Load more", clearChoiceSelection: "Clear selection", unavailable: (s) => `${s} · Not in these results`,
   },
   date: { range: "Date range", value: "Date value", openRange: "Open date range calendar", open: "Open date calendar", chooseRange: "Choose date range", choose: "Choose date", previous: "Previous month", next: "Next month" },
-  selection: { all: "Select all rows", page: "Select all rows on this page", row: (s) => `Select ${s}`, bulk: "Bulk selection", clear: "Clear selection", selected: (_, badge) => [badge, " selected"] },
-  details: { actions: "Actions", label: "Details", close: "Close details", forRow: (s) => `Details for ${s}` },
+  selection: { all: "Select all rows", page: "Select all rows on this page", row: (s) => `Select ${s}`, bulk: "Bulk selection", clear: "Clear selection", selected: (count) => `${count} selected` },
+  details: { label: "Details", close: "Close details", forRow: (s) => `Details for ${s}` },
   recovery: {
     loading: "Loading records…", error: "Records could not be loaded.", empty: "No records available for this view.",
     "no-results": "No matching records.", refreshing: "Updating records. Showing previous results.",

@@ -115,11 +115,13 @@ export function DataTable<T>({
   const selectionLabel = paginated ? messages.selection.page : messages.selection.all;
   const showPager = paginated && page && (!blocked || ((recovery?.kind === "empty" || recovery?.kind === "no-results") && page.rowCount === 0));
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
-  const sortSheet = useEditorSheet(sortable);
-  const settingsSheet = useEditorSheet(showSettings);
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
-  const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
+  const filterSheet = useEditorSheet(!!builder?.enabled);
+  const sortSheet = useEditorSheet(sortable);
+  const settingsSheet = useEditorSheet(showSettings);
+  const presets = builder?.presets.filter((preset) => preset.kind !== "tabs" || preset.options.length > 0) ?? [];
+  const hasTabs = presets.some((preset) => preset.kind === "tabs");
   const empty: TableRecovery | undefined = retained ? undefined : recovery ?? (table.getRowCount() === 0
     ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined);
   const record = useDetails(details, (id) => {
@@ -138,44 +140,40 @@ export function DataTable<T>({
   }
 
   const pending = busy ? recovery.pending : undefined;
-  const presetTarget = typeof pending === "object" ? pending.presetId : undefined;
-  const pendingPreset = builder?.presets.find((preset) => preset.id === presetTarget &&
-    (preset.kind !== "tabs" || preset.options.length > 0));
+  const [pendingCovered, setPendingCovered] = useState(false);
+  const pendingPreset = typeof pending === "object"
+    ? presets.find((preset) => preset.id === pending.presetId && preset.kind !== "tabs")
+    : undefined;
+  const needsIndicator = busy && (!pendingPreset || pendingCovered);
+  const hasTools = !!builder?.enabled || sortable || showSettings;
+  const hasControls = hasTools || !!toolbarActions;
+  const pendingFilter = pending === "filter" && !!filterSheet?.isOpen;
+  const pendingSort = pending === "sort" && !!sortSheet?.isOpen;
   const pendingSettings = pending === "page-size" && !!settingsSheet?.isOpen;
-  const pendingLimit = pending === "page-size" && !pendingSettings;
-  const pendingAtPresetEnd = pendingPreset?.kind === "tabs" || (pendingLimit && !!hasTabs);
-  const pendingPage = Boolean(showPager && (pending === "page" || (pendingLimit && !hasTabs)));
-  const pendingFilter = pending === "filter" && !!builder?.enabled;
+  const pendingPage = needsIndicator && !!showPager && (pending === "page" || !hasControls);
+  const pendingToolbar = needsIndicator && !pendingPage && !pendingFilter && !pendingSort && !pendingSettings;
   const filterResults = busy || recovery?.kind === "loading" ? "loading"
     : recovery?.kind === "error" || recovery?.kind === "refresh-error" ? "unavailable"
     : empty ? 0 : page?.rowCount ?? "unavailable";
-  const pendingSort = pending === "sort" && sortable;
-  const pendingQuery = pending === "query" && (sortable || !!builder?.enabled);
-  const sharedProgress = !pendingPreset && !pendingAtPresetEnd && !pendingPage && !pendingFilter && !pendingSort && !pendingQuery && !pendingSettings;
   const summary = showPager ? pageSummary(page, rows.length, messages.pagination) : "";
   const copy = messages.recovery;
   const announcement = busy ? obsolete ? copy.refreshing : copy.refreshCurrent
     : retained || empty?.kind === "error" ? "" : empty ? copy[empty.kind] : `${copy.ready} ${summary}`.trimEnd();
 
-  const toolbar = (filter?: ReactNode, pendingBesideFilter = false) => {
-    return <Toolbar
-      presets={builder && builder.presets.length > 0
-        ? <Presets builder={builder} resultsId={resultsId} pendingPreset={pendingPreset?.id} pendingAtEnd={pendingAtPresetEnd} />
-        : undefined}
-      selectable={selectable}
+  const toolbar = (filter?: ReactNode) => (
+    <Toolbar selectable={selectable} onPendingCovered={setPendingCovered}
+      presets={builder && presets.length > 0 ? <Presets builder={builder} presets={presets} resultsId={resultsId}
+        pendingPreset={pendingPreset?.id} pendingCovered={pendingCovered} /> : undefined}
+      pending={pendingToolbar} actions={toolbarActions}
       bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
         onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
-      query={filter || sortable ? (
-        <div className="tw-refresh-control">
-          <RefreshIndicator active={pendingQuery || pendingBesideFilter || (pendingSort && !sortSheet?.isOpen)} />
-          {filter}
-          {sortable && <Sort table={table} sheet={sortSheet} pending={pendingSort} />}
-        </div>
-      ) : undefined}
-      settings={showSettings && <Settings table={table} choice={choice} layout={tableLayout} onLayoutChange={setTableLayout}
-        sheet={settingsSheet} pending={pendingSettings} />}
-      actions={toolbarActions} />;
-  };
+      tools={hasTools && <>
+        {filter}
+        {sortable && <Sort table={table} sheet={sortSheet} pending={pendingSort} />}
+        {showSettings && <Settings table={table} choice={choice} layout={tableLayout} onLayoutChange={setTableLayout}
+          sheet={settingsSheet} pending={pendingSettings} />}
+      </>} />
+  );
 
   const recoveryView = empty && <Recovery state={empty} focusFallback={frame} />;
 
@@ -256,7 +254,7 @@ export function DataTable<T>({
                 );
               })}
               {hasRowTools && <Table.Column id="actions" className="tw-table-heading tw-table-actions-heading" ref={measureActionSize}>
-                {messages.details.actions}
+                {messages.common.actions}
               </Table.Column>}
             </Table.Header>
             <Table.Body className="tw-table-body" data-has-rows={hasRows || undefined}
@@ -285,13 +283,12 @@ export function DataTable<T>({
   return (
     <div className="tw-table-frame" data-layout={activeGallery ? "gallery" : "table"}
       ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      {builder ? <Filters builder={builder} toolbar={toolbar} pending={pendingFilter} results={filterResults} /> : toolbar()}
+      {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
       {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
       <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
         role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
-        {busy && <div className="tw-refresh-label" aria-hidden="true" data-shared={sharedProgress || undefined}>
-          <RefreshIndicator active={sharedProgress || !!pendingPreset || pendingAtPresetEnd} />
-          {!obsolete && copy.updating}
+        {pendingToolbar && !hasControls && <div className="tw-recovery-message" aria-hidden="true">
+          <RefreshIndicator active />{copy.updating}
         </div>}
         {renderResults()}
       </div>

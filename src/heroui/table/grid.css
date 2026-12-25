@@ -1,4 +1,5 @@
 .tw-table-frame {
+  container: tw-table / inline-size;
   color: var(--foreground);
 }
 
@@ -65,8 +66,6 @@
   min-block-size: var(--tw-table-body-min-height);
 }
 
-.tw-table-results { position: relative; }
-
 .tw-table-tools {
   position: relative;
   padding: 0.75rem 1rem;
@@ -76,12 +75,8 @@
   gap: 0.5rem;
 }
 
-.tw-table-tools[data-selectable] {
-  min-block-size: 4rem;
-}
-
-.tw-toolbar-spacer {
-  flex: 0 0 min(12rem, 100%);
+.tw-selection-slot {
+  flex: 0 0 min(14rem, 100%);
   min-block-size: 2.5rem;
 }
 
@@ -89,14 +84,14 @@
   position: absolute;
   z-index: 1;
   inset-block-start: 0.5rem;
-  inset-inline-start: 1rem;
+  inset-inline-start: 0.75rem;
   inline-size: max-content;
-  max-inline-size: min(calc(100% - 2rem), var(--tw-toolbar-overlay-limit, 100%));
-  translate: 0 var(--tw-toolbar-overlay-shift, 0px);
+  max-inline-size: calc(100% - 1.5rem);
 }
 
 .tw-toolbar-controls,
 .tw-toolbar-group,
+.tw-toolbar-actions,
 .tw-row-tools {
   display: flex;
   flex-wrap: wrap;
@@ -105,8 +100,53 @@
 }
 
 .tw-toolbar-controls {
-  flex: 0 0 auto;
-  justify-content: end;
   max-inline-size: 100%;
   margin-inline-start: auto;
+}
+
+.tw-toolbar-actions { margin-inline-start: auto; max-inline-size: 100%; }
+.tw-toolbar-group .button--icon-only { border-radius: var(--radius-xl); }
+
+@container tw-table (max-width: 40rem) {
+  .tw-table-tools {
+    --tw-tool-fill: color-mix(in oklab, var(--default) 65%, var(--surface));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .tw-table-tools:has(> .tw-selection-slot) {
+    display: flex;
+  }
+
+  .tw-toolbar-overlay { inset-block-start: 0.75rem; }
+  .tw-selection-slot:first-child:has(+ .tw-toolbar-controls) { display: none; }
+
+  .tw-toolbar-controls {
+    flex: 1 0 auto;
+    margin-inline-start: 0;
+    min-inline-size: 0;
+  }
+
+  /* Keep the first tool flush with the fields, even while idle. */
+  .tw-toolbar-group > .tw-refresh-slot { order: 1; }
+
+  .tw-toolbar-group .button--icon-only {
+    color: var(--foreground);
+    background-color: var(--tw-tool-fill);
+  }
+
+  .tw-toolbar-group .button:has(.tw-filters-active, .tw-sort-active) {
+    background-color: var(--accent-soft);
+  }
+
+  .tw-toolbar-group .button:is([data-hovered], [data-pressed]) {
+    background-color: var(--default-hover);
+  }
+
+  .tw-presets + .tw-toolbar-controls {
+    border-block-start: 1px solid var(--separator);
+    padding-block-start: 0.75rem;
+  }
 }

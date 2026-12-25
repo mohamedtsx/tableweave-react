@@ -28,6 +28,12 @@ In controlled mode, a proposal does not become accepted until the app supplies i
 
 ## Presets and filter rules
 
+At table container widths up to 40rem, keep the toolbar in configured order. Each tab group takes a full row. Put tools and app actions on the next row after the presets. Without presets, show the tools directly.
+
+Search, choice and date presets share a row when each has at least 9rem available plus the gaps between fields. A select and search fit side by side in either order, with search receiving more of the extra space. Choice and date fields share space equally. When a pair no longer fits, stack the fields without horizontal scrolling. A single field fills the available width, even below 9rem. Keep the accepted value accessible when the visible summary truncates. Wider containers keep the inline toolbar. The viewport still determines whether filter, sort and settings editors open as sheets.
+
+In the compact toolbar, group Filters, Sort and Settings at the logical start and place app actions at the end. Allow wrapping if necessary. Omit the divider when either presets or controls are absent. Resizing preserves focus, search drafts, selection and accepted state.
+
 Derive ownership before the builder's field picker, including neutral presets and all declared search targets. Reject unknown or overlapping preset targets and validate initial and controlled rules against the same eligible fields. Preset predicates combine with AND. Record search matches across any declared search field; picker search never changes it. A cleared select or multi-select is neutral. Active choices match stable IDs: membership for scalar fields, any overlap for collection fields. Tabs can supply a neutral option and app-defined counts. Date presets apply a complete single day or inclusive range of calendar days; clearing is neutral. Async choices receive an app-provided loader with search, cursor and abort signal; only the current picker request may update its results.
 
 Use HeroUI Tabs for `tabs` presets in the [A1 toolbar](design.md). All groups control the same mounted results panel, keeping each preset independent. Arrow keys move focus; Enter, Space, or a click proposes the focused option. Only an accepted query marks an option selected; an unset or rejected value must not imply a filter that has not been applied.
@@ -119,7 +125,9 @@ Rows with a required string `id` use it by default. Other row shapes require `ge
 
 Selection is opt-in: `selectable: true` allows every row; a `selectable` predicate permits only the records for which it returns true. Ineligible checkboxes are disabled for pointer and keyboard selection, without suppressing the rest of the row. The header checkbox is disabled when the displayed page has no eligible rows. Its checked and mixed states describe eligible rows on that page only; selecting or deselecting the page leaves off-page IDs untouched. Retained obsolete results remain read-only even when the predicate would allow selection.
 
-The floating selection bar counts all selected IDs, including off-page IDs. App-supplied bulk controls receive those IDs and only the row objects still loaded, plus a refresh flag. Anchor the bar above the logical start of A1, out of the toolbar flow. Selecting or clearing rows must not move the presets, other toolbar controls, builder or grid. Only presets it overlaps stop receiving input and focus. Leave A2 query tools, A3 Settings, A4 application actions and the builder accessible; if the bar is too wide, scroll the app actions within A1 while keeping the count and Clear selection visible. Close clears selection only and returns focus to an uncovered preset or a stable table fallback. During blocking recovery do not expose retained records to action renderers. For retained obsolete results, preserve the count and Clear selection but withhold row and bulk actions.
+Float the numeric count of selected IDs (including off-page IDs), **Actions** and a close icon over the logical start of the toolbar. Keep the localized selection status available to screen readers. The bar may extend beyond the first preset without moving the surrounding controls, builder or results. Keep overlapped presets mounted and inert while covered; leave other presets and tools usable. With no presets, use the logical start of the toolbar and wrap the tools below the selection bar if needed.
+
+**Actions** opens a sheet on all screen sizes. Stack app controls vertically. Dismissing the sheet returns focus to Actions and preserves selection. The bar's close icon clears selection and restores the first preset or focuses the table frame. Omit Actions when no app controls are supplied or results are obsolete. App controls receive all selected IDs, only the selected rows still loaded, a refresh flag and the clear callback. Never expose retained records to action renderers during blocking recovery.
 
 ## Record details
 
@@ -137,15 +145,15 @@ The styled renderer takes optional app-owned `TableRecovery`. Initial loading sh
 
 | `refreshing.pending` | Spinner placement while retaining a snapshot |
 | --- | --- |
-| `{ presetId }` | At the matching search, choice, or date control, without replacing editable text, the search Clear button, or an accepted label. For tabs, use a slot after the last preset so there is no extra space between the tabs and other presets. |
-| `"filter"` | Inside the disabled results button in the mobile rules sheet, after **+ Filter** in the desktop bar, or in the shared toolbar slot when closed. The icon and rule controls stay available. |
+| `{ presetId }` | Replace the matching search icon, select or multi-select chevron, or date or date-range calendar icon. Keep editable text, Clear search and accepted labels available. Restore the icon when the request ends or changes target. For tabs or a preset covered by the floating selection bar, use the shared fallback. |
+| `"filter"` | Inside the disabled results button in the mobile rules sheet, otherwise in the shared toolbar slot. The icon and rule controls stay available. |
 | `"sort"` | Inside the disabled **Sorting…** button in the mobile sort rules sheet, otherwise in the shared toolbar slot. The icon, sort direction, and sort editor stay available. |
 | `"query"` | In the same toolbar slot for callers that do not distinguish filtering from sorting. |
 | `"page"` | By the page navigation. The range and total describe the displayed snapshot. |
-| `"page-size"` | In the mobile Load limit or Settings sheet, show a disabled **Loading…** action in place of **Done**. Close remains available. Outside Settings, reuse the slot after the last preset when the table has a tabs preset, otherwise show progress by the page navigation. The range and total continue to describe the displayed snapshot until the new page arrives. |
-| Omitted or target unavailable | In a shared results indicator at the top edge of the grid. This also covers a preset covered by the floating selection bar. |
+| `"page-size"` | In the mobile Load limit or Settings sheet, show a disabled **Loading…** action in place of **Done**. Close remains available. Outside the sheet use the shared toolbar slot. |
+| Omitted or target unavailable | Use the same toolbar slot. Without toolbar buttons use the pager, or inline feedback above the results if there is no pager. |
 
-Reserve one progress slot before the first available Filters or Sort button. Keep the usual 0.5rem toolbar gap between the buttons and their positions stable as progress starts and stops.
+Keep one shared inline progress slot beside the tool buttons. Leave it empty while a field shows its own spinner. Do not add floating feedback or another slot after the presets. Preserve button positions and the 0.5rem gap between them as requests start and stop.
 
 Retained refreshes show one spinner. The table status announcement distinguishes refreshing the current query from displaying previous results, without adding a visible label for previous results. Progress uses reserved slots, with one table announcement for each recovery transition. Same-query selection remains usable. Obsolete rows cannot change selection or expose record actions; the obsolete pager remains in place and cannot issue changes. A retained failure stops progress, restores row emphasis, and keeps a failure message with any supplied Retry visible above the rows while scrolling through the table. Fresh results clear progress; rejected proposals and fresh cache hits that never enter `refreshing` do not show it.
 

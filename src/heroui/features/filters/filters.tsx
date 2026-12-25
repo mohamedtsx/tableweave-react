@@ -5,21 +5,19 @@ import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import { normalizeOperand } from "@/table/filters/operators.js";
 import { operatorLabel, relativeLabel, useMessages } from "@/locales/use-messages.js";
 import { Icon } from "@/ui/icons/icon.js";
-import { RefreshIndicator } from "../recovery/recovery.js";
 import { RuleEditor } from "./rule-editor.js";
 import type { Draft } from "./rule-editor.js";
 import { displayValue } from "./choice-picker.js";
 import { displayDateValue } from "./date-input.js";
-import { EditorSheet, SheetAction, SheetPanel, useEditorSheet } from "@/ui/editor-sheet/sheet.js";
+import { EditorSheet, SheetAction, SheetPanel, type SheetState } from "@/ui/editor-sheet/sheet.js";
 
-export function Filters<T>({ builder, toolbar, pending, results }: {
-  builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode, pendingBesideTrigger: boolean) => ReactNode; pending: boolean;
+export function Filters<T>({ builder, toolbar, sheet, pending, results }: {
+  builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode) => ReactNode; sheet?: SheetState; pending: boolean;
   results: number | "loading" | "unavailable";
 }) {
   const { messages: { filters: copy } } = useMessages();
   const { query, fields, apply, dates } = builder;
   const [bandOpen, setBandOpen] = useState(query.rules.length > 0);
-  const sheet = useEditorSheet(builder.enabled);
   const narrow = !!sheet;
   const [firstRule, setFirstRule] = useState(false);
   const bandId = useId();
@@ -78,7 +76,7 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
     return apply({ ...query, rules: query.rules.filter((rule) => rule.id !== id) });
   }
 
-  if (!builder.enabled) return toolbar(undefined, pending);
+  if (!builder.enabled) return toolbar(undefined);
 
   const editor = { fields, rules: query.rules, dates, fieldLabels, onRemove: remove, onAccept: save, nested: narrow };
   const button = <Button isIconOnly size="sm" variant="secondary" aria-label={triggerLabel}>{icon}</Button>;
@@ -115,7 +113,7 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
           </section>
         </SheetPanel>
       )}
-    </EditorSheet>, pending && !sheet.isOpen,
+    </EditorSheet>,
   );
 
   const trigger = bandOpen || active ? (
@@ -127,11 +125,11 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
 
   return (
     <>
-      {toolbar(trigger, pending && !bandOpen)}
+      {toolbar(trigger)}
       {bandOpen && (
         <section className="tw-filters-band" id={bandId} aria-label={copy.builder}>
           {match}{rules}
-          <div className="tw-refresh-control">{add}<RefreshIndicator active={pending} /></div>
+          {add}
           {clear}
         </section>
       )}

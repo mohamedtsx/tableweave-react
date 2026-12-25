@@ -13,6 +13,7 @@ const isolate = (value: string) => `\u2068${value}\u2069`;
 
 export const ar: Messages = {
   common: {
+    actions: "الإجراءات",
     apply: "تطبيق",
     done: "تم",
     close: (title) => `إغلاق ${isolate(title)}`,
@@ -143,11 +144,10 @@ export const ar: Messages = {
     row: (s) => `تحديد ${isolate(s)}`,
     bulk: "تحديد عدة صفوف",
     clear: "إلغاء التحديد",
-    selected: (count, badge) => [badge, ` ${rows[plurals.select(count)]}`],
+    selected: (count) => `${count} ${rows[plurals.select(count)]}`,
   },
 
   details: {
-    actions: "الإجراءات",
     label: "التفاصيل",
     close: "إغلاق التفاصيل",
     forRow: (s) => `تفاصيل ${isolate(s)}`,

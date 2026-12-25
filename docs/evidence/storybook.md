@@ -1,5 +1,19 @@
 # Storybook playground checks
 
+## Compact toolbar
+
+- Accent color follow-up: in the rebuilt Playground, Chromium reported the same blue SVG gradient color for all five pending field types. Each followed a custom `--accent` and returned to its original muted icon after completion.
+- Preset feedback correction on `aa4b173` plus working changes: typecheck, the static build and the Playwright server-delay, pulse and bulk journeys passed. In Chromium, search, select, multi-select, date and date-range requests each showed one spinner inside the field and cleared it without moving controls. The server journey also checked focus and Clear search, the accepted Region label and the restored chevron.
+- For the overlap check only, a browser-local mock changed the held tab request's target to search. In English and Arabic the spinner moved between search and the toolbar as selection, resizing and clearing covered or revealed the field. Only one spinner was mounted throughout.
+- Search sizing follow-up on `aa4b173` plus working changes: typecheck and the static build passed. In Chromium, a 330px table fit two 144px fields with an 8px gap; at 329px they stacked. A 374px table gave search 177px and Region 155px. Resizing the table retained focus and typed text in English and Arabic. Reversing the rendered fields in the DOM kept search wider. Confirmed the shared row in the Storybook phone preview.
+- At 320px, 390px and 462px canvas widths, selection left the tools in place and made only overlapped presets inert. Clearing restored search focus with search first. Checked search alone, equal choice/date widths without search, and the default desktop layout.
+- Working tree based on `aa4b173`: six focused Playwright journeys passed for simulated server delays, RTL paging retries, tab refresh, phone filters, phone sorting and bulk selection. After widening the bar, reran `pnpm typecheck`, `pnpm build-storybook --quiet`, `git diff --check` and the bulk-selection journey successfully.
+- Chromium at 320–1440px: the floating bar used 12px gaps and kept the toolbar buttons in place. At 350px it covered two adjacent fields; widening to 600px made the second usable again. Clearing restored both. Without app actions, only the count and × appeared. **Review selected** dismissed the sheet and preserved selection. English and Arabic touch checks confirmed focus return after dismissal. Scoped axe scans of the selected toolbar and Actions sheet found no WCAG 2.0/2.1 A/AA violations.
+- Search alone occupied a full compact row. Search and tab refreshes showed one inline spinner with stable controls. Closing Settings during a Load limit request moved progress back to the toolbar. At 320px page requests showed progress beside the pager summary in English and Arabic.
+- HeroUI small buttons measured 36px high on 390px and 462px canvases and 32px at 1440px, with 16px icons and 12px corners. Settings sheet entries and Done remained 44px high.
+- **Start here → Compact toolbar** opened a 462px canvas. With a 1440px viewport, resizing the table alone preserved search focus and text, and Sort kept its desktop popover.
+- Simulated tab and sort requests showed one visible spinner without shifting controls in English or Arabic. At 320px keyboard navigation revealed the last tab clear of the scroll arrow. A scoped toolbar axe scan found no WCAG 2.0/2.1 A/AA violations. Touch was emulated; no physical-device review.
+
 ## Phone settings
 
 - Working tree based on `c0e23f2`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. Focused Playwright journeys covered bulk selection across layouts, narrow localized cards, simulated server paging, phone filters and phone sorting.

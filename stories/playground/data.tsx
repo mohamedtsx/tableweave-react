@@ -118,8 +118,8 @@ export const presets = [
   { id: "status", label: "Status tabs", kind: "tabs", field: "status", defaultValue: "all", options: [
     { id: "all", label: "All work" }, ...states.map((status) => ({ id: status, label: status, values: [status] })),
   ] },
-  { id: "search", label: "Search work", kind: "search", fields: ["name"] },
   { id: "region", label: "Region", kind: "select", field: "region", choices: { items: [...regions, { id: null, label: "All regions" }] } },
+  { id: "search", label: "Search work", kind: "search", fields: ["name"] },
   { id: "tags", label: "Work tags", kind: "multi-select", field: "tags", choices: { items: teams } },
   { id: "planned", label: "Planned day", kind: "date", field: "planned", shortcuts: [{ id: "nov3", label: "November 3", value: "2026-11-03" }] },
   { id: "window", label: "Work window", kind: "date-range", field: "window", shortcuts: [{ id: "nov1-5", label: "November 1–5", value: ["2026-11-01", "2026-11-05"] }] },

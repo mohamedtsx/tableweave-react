@@ -1,93 +1,66 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
+import { RefreshIndicator } from "../features/recovery/recovery.js";
 
-function fitOverlay(toolbar: HTMLElement, bar: HTMLElement, first: HTMLElement, controls: HTMLElement) {
-  const buttons = controls.getBoundingClientRect();
-  const item = first.getBoundingClientRect();
-  const { direction, columnGap } = getComputedStyle(toolbar);
-  const gap = Number.parseFloat(columnGap) || 0;
-  const sameLine = buttons.top < item.bottom && buttons.bottom > item.top;
-  if (sameLine) {
-    const anchor = bar.getBoundingClientRect();
-    const space = direction === "rtl" ? anchor.right - buttons.right : buttons.left - anchor.left;
-    bar.style.setProperty("--tw-toolbar-overlay-limit", `${Math.max(0, space - gap)}px`);
-  }
-
-  const tooNarrow = sameLine && bar.scrollWidth > bar.clientWidth;
-  if (!sameLine || tooNarrow) bar.style.removeProperty("--tw-toolbar-overlay-limit");
-
-  // Keep the controls reachable if the bar cannot fit beside them or reaches their next line.
-  const bounds = bar.getBoundingClientRect();
-  const overlapsInline = bounds.left < buttons.right && bounds.right > buttons.left;
-  const shift = (!sameLine || tooNarrow) && overlapsInline
-    ? Math.min(0, buttons.top - toolbar.getBoundingClientRect().top - bar.offsetTop - bar.offsetHeight - gap)
-    : 0;
-  bar.style.setProperty("--tw-toolbar-overlay-shift", `${shift}px`);
+// Keep focus and progress out of fields hidden by the floating bar.
+function trackCoverage(toolbar: HTMLElement, bar: HTMLElement, onPendingCovered: (covered: boolean) => void) {
+  const slots = Array.from(toolbar.querySelectorAll<HTMLElement>("[data-tw-preset]"));
+  const update = () => {
+    const box = bar.getBoundingClientRect();
+    for (const slot of slots) {
+      const rect = slot.getBoundingClientRect();
+      const covered = box.left < rect.right && box.right > rect.left && box.top < rect.bottom && box.bottom > rect.top;
+      if (covered && slot.contains(document.activeElement)) bar.querySelector("button")?.focus({ preventScroll: true });
+      slot.inert = covered;
+    }
+    onPendingCovered(slots.some((slot) => slot.inert && slot.hasAttribute("data-pending")));
+  };
+  update();
+  const observer = new ResizeObserver(update);
+  for (const element of [toolbar, bar, ...slots]) observer.observe(element);
+  return () => {
+    observer.disconnect();
+    for (const slot of slots) slot.inert = false;
+  };
 }
 
-export function Toolbar({ presets, selectable, bulk, query, settings, actions }: {
+export function Toolbar({ presets, selectable, bulk, tools, actions, pending, onPendingCovered }: {
   presets?: ReactNode;
   selectable: boolean;
   bulk?: (restoreFocus: () => void) => ReactNode;
-  query?: ReactNode;
-  settings?: ReactNode;
+  tools?: ReactNode;
   actions?: ReactNode;
+  pending: boolean;
+  onPendingCovered: (covered: boolean) => void;
 }) {
   const toolbar = useRef<HTMLDivElement>(null);
-  const controls = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const restore = useRef(false);
-
   useLayoutEffect(() => {
-    const region = toolbar.current;
-    if (!region) return;
-    const slots = Array.from(region.querySelectorAll<HTMLElement>("[data-tw-preset]"));
-    const firstItem = slots[0] ?? region.querySelector<HTMLElement>(".tw-toolbar-spacer");
-    const buttons = controls.current;
-    const bar = overlay.current;
-    const clear = bar?.querySelector<HTMLElement>("[data-tw-clear-selection]");
+    if (toolbar.current && overlay.current && presets) return trackCoverage(toolbar.current, overlay.current, onPendingCovered);
+    onPendingCovered(false);
+    if (!restore.current || !toolbar.current || bulk) return;
+    restore.current = false;
+    const first = toolbar.current.querySelector<HTMLElement>(
+      '[data-tw-preset] :is(button, input, [role="tab"]):not([tabindex="-1"], :disabled, [aria-disabled="true"], [type="hidden"])',
+    );
+    (first ?? toolbar.current.closest<HTMLElement>(".tw-table-frame"))?.focus({ preventScroll: true });
+  }, [bulk, presets, onPendingCovered]);
 
-    const update = () => {
-      if (bar && buttons && firstItem) fitOverlay(region, bar, firstItem, buttons);
-      else if (bar) {
-        bar.style.removeProperty("--tw-toolbar-overlay-limit");
-        bar.style.removeProperty("--tw-toolbar-overlay-shift");
-      }
-      const box = bar?.getBoundingClientRect();
-      for (const slot of slots) {
-        const rect = slot.getBoundingClientRect();
-        const covered = !!box && box.left < rect.right && box.right > rect.left && box.top < rect.bottom && box.bottom > rect.top;
-        if (covered && slot.contains(document.activeElement)) clear?.focus({ preventScroll: true });
-        slot.inert = covered;
-      }
-    };
-
-    // The previous effect clears inert slots when the bar disappears.
-    if (bar) update();
-    if (restore.current && !bar) {
-      restore.current = false;
-      const first = region.querySelector<HTMLElement>(
-        '[data-tw-preset] :is(button, input, [role="tab"]):not([tabindex="-1"], :disabled, [aria-disabled="true"], [type="hidden"])',
-      );
-      (first ?? region.closest<HTMLElement>(".tw-table-frame"))?.focus({ preventScroll: true });
-    }
-    if (!bar) return;
-    const observer = new ResizeObserver(update);
-    for (const element of [region, bar, ...slots]) observer.observe(element);
-    if (buttons) observer.observe(buttons);
-    return () => { observer.disconnect(); for (const slot of slots) slot.inert = false; };
-  });
-
-  if (!presets && !selectable && !query && !settings && !actions) return null;
-  return <div className="tw-table-tools" data-selectable={selectable || undefined} ref={toolbar}>
-    {presets ?? (selectable && <div className="tw-toolbar-spacer" aria-hidden="true" />)}
-    {bulk && <div className="tw-toolbar-overlay" ref={overlay}>{bulk(() => {
-      restore.current = overlay.current?.contains(document.activeElement) ?? false;
-    })}</div>}
-    {(query || settings || actions) && <div className="tw-toolbar-controls" ref={controls}>
-      {query && <div className="tw-toolbar-group">{query}</div>}
-      {settings}
-      {actions && <div className="tw-toolbar-group">{actions}</div>}
-    </div>}
-  </div>;
+  if (!presets && !selectable && !tools && !actions) return null;
+  return (
+    <div className="tw-table-tools" ref={toolbar}>
+      {bulk && <div ref={overlay} className="tw-toolbar-overlay">{bulk(() => { restore.current = true; })}</div>}
+      {presets ?? (selectable && <div className="tw-selection-slot" aria-hidden="true" />)}
+      {(tools || actions) && (
+        <div className="tw-toolbar-controls">
+          <div className="tw-toolbar-group">
+            <RefreshIndicator active={pending} />
+            {tools}
+          </div>
+          {actions && <div className="tw-toolbar-actions">{actions}</div>}
+        </div>
+      )}
+    </div>
+  );
 }
