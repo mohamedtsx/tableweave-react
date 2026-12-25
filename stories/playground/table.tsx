@@ -8,7 +8,7 @@ import { DataTable } from "tableweave/heroui";
 import type { TablePendingTarget, TableRecovery } from "tableweave/heroui";
 import { serverCriteria } from "./config.js";
 import type { Config } from "./config.js";
-import { canSelect, initialColumnVisibility } from "./data.js";
+import { canSelect, initialColumnVisibility, renderWorkCard } from "./data.js";
 import type { RecordRow } from "./data.js";
 import { EditorControl } from "./editors.js";
 
@@ -195,6 +195,7 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
           : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery}
             refreshEffect={config.refreshEffect} showSettings={config.settings}
+            gallery={config.gallery ? { renderCard: renderWorkCard } : undefined}
             toolbarActions={config.toolbarActions ? <Button size="sm" variant="primary" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
             rowActions={config.details || config.rowActions ? ({ id, row, busy }) => <>
               {config.details && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Open ${row.name}`}

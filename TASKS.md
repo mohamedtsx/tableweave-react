@@ -10,6 +10,10 @@
 
 **Small-screen filters — verified locally:** Up to 40rem, the styled [filter builder](docs/behavior.md#builder-visibility) opens **Filter by** directly for the first rule, then uses HeroUI nested sheets for additional rules and edits. The desktop bar and headless API remain in place. Try **Start here → Phone filters**. Typecheck, the static Playground build and [focused Chromium checks](docs/evidence/storybook.md#phone-filters) passed. No public deployment.
 
+**Layout picker refinement — verified locally:** The [layout cards](docs/design.md) are 64 px tall. Settings counts the two table switches. Typecheck, static Storybook build and the focused Playwright selection journey passed. Chromium confirmed counts 0 → 1 → 2, Gallery 0 and restoration in Table, keyboard toggling, 320 px RTL and the table-only menu.
+
+**[Gallery (#26)](https://github.com/mohamedtsx/tableweave-react/issues/26) — verified locally:** Apps can supply [record cards](docs/usage.md#show-records-as-cards) and users can override the responsive layout in Settings. Gallery frames only the toolbar and aligns cards with the borderless pager. Typecheck, package lint, static Storybook build and [focused Chromium checks](docs/evidence/storybook.md#gallery-and-layout-selection) passed. Visual review remains open. No #25 redesign, external edits or publication.
+
 **Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
 
 **Data-cell pulse preview — verified locally:** Pulse fades only content inside data cells. **Watch the pulse** holds a tab refresh with its spinner after the last preset. Typecheck, the static build, four focused Playwright checks, and [direct opacity and spinner checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.

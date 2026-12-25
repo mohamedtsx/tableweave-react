@@ -1,6 +1,7 @@
 import { Chip, Input, useLocale } from "@heroui/react";
 import { formatDate, formatTimestamp } from "tableweave";
 import type { ChoiceSource, TableweaveColumn, TableweavePreset } from "tableweave";
+import type { CardContext } from "tableweave/heroui";
 
 const states = ["Ready", "In progress", "Blocked"] as const;
 const teams = [{ id: "design", label: "Design" }, { id: "platform", label: "Platform" }, { id: "operations", label: "Operations" }];
@@ -38,6 +39,31 @@ const edge = full.slice(0, 9).map((row, index) => index % 2 ? { ...row, effort: 
 export const records: Record<Dataset, RecordRow[]> = { full, compact: full.slice(0, 6), edge, empty: [] };
 export const canSelect = (row: RecordRow) => row.status !== "Blocked";
 
+function Status({ status }: Pick<RecordRow, "status">) {
+  return <Chip className="lab-status-chip" size="sm" variant="soft"
+    color={status === "Blocked" ? "warning" : status === "Ready" ? "success" : "accent"}>{status}</Chip>;
+}
+
+export function renderWorkCard({ row, selection, actions, selected, busy }: CardContext<RecordRow>) {
+  const assignee = people.find(({ id }) => id === row.assignee)?.label;
+  return (
+    <article className="lab-work-card" data-selected={selected || undefined}>
+      <header className="lab-inline">
+        {selection}
+        <span className="lab-work-reference"><bdi>{row.id}</bdi></span>
+        <Status status={row.status} />
+      </header>
+      <div className="lab-work-content" data-busy={busy || undefined}>
+        <h3><bdi>{row.name}</bdi></h3>
+        <p><bdi>
+          {assignee ?? "Unassigned"} · {row.due ? <>Due <bdo dir="ltr"><DateCell value={row.due} /></bdo></> : "No due date"}
+        </bdi></p>
+      </div>
+      {actions}
+    </article>
+  );
+}
+
 export const directoryModes = ["normal", "slow", "fail", "empty", "race"] as const;
 export type DirectoryMode = typeof directoryModes[number];
 export function makeDirectory(readMode: () => DirectoryMode): ChoiceSource {
@@ -60,9 +86,8 @@ export function makeColumns(directory: ChoiceSource, customCells: boolean): Tabl
   return [
     { id: "id", header: "Reference", accessor: (row) => row.id, sortable: true, filter: "text" },
     { id: "name", header: "Work item", accessor: (row) => row.name, sortable: true, filter: "text" },
-    { id: "status", header: "Status", accessor: (row) => row.status, sortable: true, filter: "choice", cell: customCells ? (row) =>
-      <Chip className="lab-status-chip" size="sm" variant="soft"
-        color={row.status === "Blocked" ? "warning" : row.status === "Ready" ? "success" : "accent"}>{row.status}</Chip> : undefined },
+    { id: "status", header: "Status", accessor: (row) => row.status, sortable: true, filter: "choice",
+      cell: customCells ? (row) => <Status status={row.status} /> : undefined },
     { id: "effort", header: "Effort", accessor: (row) => row.effort, sortable: true, filter: "number" },
     { id: "due", header: "Due date", accessor: (row) => row.due, sortable: true, filter: "date",
       cell: customCells ? (row) => <DateCell value={row.due} /> : undefined },

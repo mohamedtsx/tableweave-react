@@ -1,6 +1,6 @@
 import { Button, Checkbox, Table } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
-import type { Table as TableModel } from "@tanstack/react-table";
+import type { Row, Table as TableModel } from "@tanstack/react-table";
 import { createContext, useCallback, useContext, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
@@ -9,6 +9,9 @@ import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
 import { Presets } from "../features/filters/presets/presets.js";
+import { Gallery } from "../features/gallery/gallery.js";
+import type { GalleryOptions } from "../features/gallery/gallery.js";
+import { useLayoutChoice } from "../features/gallery/layout.js";
 import { pageSummary, Pagination } from "../features/pagination/pagination.js";
 import { Recovery, RecoveryStatus, RefreshIndicator } from "../features/recovery/recovery.js";
 import type { TableRecovery, TableRefreshEffect } from "../features/recovery/recovery.js";
@@ -26,6 +29,8 @@ export interface DataTableProps<T> {
   label: string;
   getRowLabel?: (row: T) => string;
   showSettings?: boolean;
+  /** Opt into responsive cards and the Table / Gallery picker in Settings. */
+  gallery?: GalleryOptions<T>;
   recovery?: TableRecovery;
   /** Retained-row treatment while refreshing. Defaults to "dim". */
   refreshEffect?: TableRefreshEffect;
@@ -56,11 +61,13 @@ function SelectionBox({ label, disabled, variant = "secondary" }: { label: strin
 
 export function DataTable<T>({
   table, label, getRowLabel, showSettings = false, recovery: status, refreshEffect = "dim",
-  bulkActions, toolbarActions, rowActions, details,
+  bulkActions, toolbarActions, rowActions, details, gallery,
 }: DataTableProps<T>) {
   const { messages } = useMessages();
-  const [layout, setLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
+  const [tableLayout, setTableLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
   const frame = useRef<HTMLDivElement>(null);
+  const choice = useLayoutChoice(frame, gallery ? gallery.breakpoint ?? 640 : undefined);
+  const activeGallery = choice?.value === "gallery" ? gallery : undefined;
   const actionSizes = useRef<ResizeObserver>(null);
   const resultsId = useId();
   const measureActionSize = useCallback((element: HTMLElement | null) => {
@@ -103,10 +110,8 @@ export function DataTable<T>({
   const hasRows = rows.length > 0;
   const hasRowTools = Boolean(details || rowActions);
   const selectedIds = selectable ? Object.entries(table.getState().rowSelection).flatMap(([id, selected]) => selected ? [id] : []) : [];
-  const eligible = selectable ? rows.filter((row) => row.getCanSelect()) : [];
-  const eligibleIds = new Set(eligible.map(({ id }) => id));
-  const disabledKeys = selectable ? rows.filter(({ id }) => obsolete || !eligibleIds.has(id)).map(({ id }) => id) : [];
   const paginated = Boolean(table.options.manualPagination || table.options.getPaginationRowModel);
+  const selectionLabel = paginated ? messages.selection.page : messages.selection.all;
   const showPager = paginated && page && (!blocked || ((recovery?.kind === "empty" || recovery?.kind === "no-results") && page.rowCount === 0));
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
   const sorting = table.getState().sorting;
@@ -119,19 +124,16 @@ export function DataTable<T>({
     const loaded = table.getCoreRowModel().rowsById;
     if (Object.hasOwn(loaded, id)) return loaded[id].original;
   }, busy, frame);
-  const controls = (id: string, kind: Control) => {
-    // A collection can still have mounted cells from the outgoing page.
-    if (!model || !Object.hasOwn(model.rowsById, id)) return null;
-    const row = model.rowsById[id].original;
-    if (kind === "selection") return <SelectionBox label={messages.selection.row(getRowLabel?.(row) ?? id)} disabled={obsolete || !eligibleIds.has(id)} />;
-    return <div className="tw-row-tools" ref={measureActionSize}>
+  function renderActions({ id, original: row }: Row<T>) {
+    return <div className="tw-row-tools" ref={activeGallery ? undefined : measureActionSize}>
       {details && <Button size="sm" variant="ghost" aria-label={messages.details.forRow(getRowLabel?.(row) ?? id)}
         aria-haspopup="dialog" isDisabled={obsolete} onPress={(event) => {
           if (event.target instanceof HTMLElement) record.open(id, event.target);
         }}>{messages.details.label}</Button>}
       {!obsolete && rowActions?.({ id, row, busy })}
     </div>;
-  };
+  }
+
   const pending = busy ? recovery.pending : undefined;
   const presetTarget = typeof pending === "object" ? pending.presetId : undefined;
   const pendingPreset = builder?.presets.find((preset) => preset.id === presetTarget &&
@@ -165,21 +167,43 @@ export function DataTable<T>({
           {sortable && <Sort table={table} />}
         </div>
       ) : undefined}
-      settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
+      settings={showSettings && <Settings table={table} choice={choice} layout={tableLayout} onLayoutChange={setTableLayout} />}
       actions={toolbarActions} />;
   };
 
-  const grid = (
-    <RowControls.Provider value={controls}>
-      <Table variant="secondary" id={hasTabs ? resultsId : undefined} role={hasTabs ? "tabpanel" : undefined}
-        aria-label={hasTabs ? label : undefined}>
+  const recoveryView = empty && <Recovery state={empty} focusFallback={frame} />;
+
+  function renderResults() {
+    if (!activeGallery) return renderTable();
+    if (!hasRows) return <div className="tw-gallery-state">{recoveryView}</div>;
+    return (
+      <Gallery options={activeGallery} table={table} rows={rows} label={label} getRowLabel={getRowLabel}
+        selectionLabel={selectable ? selectionLabel : undefined} busy={busy} obsolete={obsolete}
+        actions={hasRowTools ? renderActions : undefined} />
+    );
+  }
+
+  function renderTable() {
+    const eligible = selectable ? rows.filter((row) => row.getCanSelect()) : [];
+    const eligibleIds = new Set(eligible.map(({ id }) => id));
+    const disabledKeys = selectable ? rows.filter(({ id }) => obsolete || !eligibleIds.has(id)).map(({ id }) => id) : [];
+    const controls = (id: string, kind: Control) => {
+      // A collection can still have mounted cells from the outgoing page.
+      if (!model || !Object.hasOwn(model.rowsById, id)) return null;
+      const row = model.rowsById[id];
+      if (kind === "actions") return renderActions(row);
+      return <SelectionBox label={messages.selection.row(getRowLabel?.(row.original) ?? id)} disabled={obsolete || !eligibleIds.has(id)} />;
+    };
+
+    return <RowControls.Provider value={controls}>
+      <Table variant="secondary">
         <Table.ScrollContainer className="tw-table-scroll">
           <Table.Content
             aria-label={label}
             className="tw-table-content"
             data-obsolete={obsolete || undefined}
-            data-single-line={layout.singleLine || undefined}
-            data-vertical-lines={layout.verticalLines || undefined}
+            data-single-line={tableLayout.singleLine || undefined}
+            data-vertical-lines={tableLayout.verticalLines || undefined}
             selectionMode={selectable ? "multiple" : "none"}
             disabledKeys={disabledKeys.length ? disabledKeys : undefined}
             disabledBehavior="selection"
@@ -199,7 +223,7 @@ export function DataTable<T>({
             <Table.Header ref={measureHeader}>
               {selectable && (
                 <Table.Column id="selection" className="tw-table-heading">
-                  <SelectionBox variant="primary" label={paginated ? messages.selection.page : messages.selection.all} disabled={obsolete || eligible.length === 0} />
+                  <SelectionBox variant="primary" label={selectionLabel} disabled={obsolete || eligible.length === 0} />
                 </Table.Column>
               )}
               {table.getFlatHeaders().map((header, index) => {
@@ -232,7 +256,7 @@ export function DataTable<T>({
             <Table.Body className="tw-table-body" data-has-rows={hasRows || undefined}
               data-refresh-effect={hasRows ? refreshEffect : undefined} data-refreshing={busy && hasRows || undefined}
               items={rows} dependencies={[table.getVisibleLeafColumns(), selectable, hasRowTools]} renderEmptyState={empty ? () => (
-              <div className="tw-table-body-state"><Recovery state={empty} focusFallback={frame} /></div>
+              <div className="tw-table-body-state">{recoveryView}</div>
             ) : undefined}>
               {(row) => (
                 <Table.Row id={row.id}>
@@ -249,19 +273,21 @@ export function DataTable<T>({
           </Table.Content>
         </Table.ScrollContainer>
       </Table>
-    </RowControls.Provider>
-  );
+    </RowControls.Provider>;
+  }
 
   return (
-    <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
+    <div className="tw-table-frame" data-layout={activeGallery ? "gallery" : "table"}
+      ref={frame} tabIndex={-1} role="region" aria-label={label}>
       {builder ? <Filters builder={builder} toolbar={toolbar} pending={pendingFilter} results={filterResults} /> : toolbar()}
       {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
-      <div className="tw-table-results">
+      <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
+        role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
         {busy && <div className="tw-refresh-label" aria-hidden="true" data-shared={sharedProgress || undefined}>
           <RefreshIndicator active={sharedProgress || !!pendingPreset || pendingAtPresetEnd} />
           {!obsolete && copy.updating}
         </div>}
-        {grid}
+        {renderResults()}
       </div>
       {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage} disabled={!!table.options.manualPagination && obsolete} />}
       <RecoveryStatus message={announcement} />

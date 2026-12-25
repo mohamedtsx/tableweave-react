@@ -16,13 +16,19 @@ Use <a href="./?path=/story/playground--workspace" target="_top">the live worksp
 | <a href="./?path=/story/playground--workspace&args=mode:server" target="_top">Server paging</a> | Wait five seconds for the first page. Try **Next page** to see progress at the pager, or a status tab to see it after the last quick filter. The previous rows and range stay together. |
 | <a href="./?path=/story/playground--workspace&args=dataset:empty" target="_top">Empty dataset</a> | See what the table shows when the app has no records. |
 | <a href="./?path=/story/playground--workspace&args=startingSearch:no-matches" target="_top">No matches</a> | Clear the search to see that the underlying dataset is still there. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:obsolete" target="_top">Retained results</a> | Compare **Retained row treatment**: Dim, Pulse, or None. Row actions and paging are disabled while the previous page is shown. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:tab-refresh;refreshEffect:pulse" target="_top">Watch the pulse</a> | Starts with cell content pulsing and the spinner after the last quick filter. Change a filter or page to load new results, or choose **Resume results** to stop the preview. With reduced motion, Pulse shows steady dimming. |
+| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:obsolete" target="_top">Retained results</a> | In Table layout, compare **Retained row treatment**: Dim, Pulse, or None. Row actions and paging are disabled while the previous page is shown. |
+| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:tab-refresh;refreshEffect:pulse;gallery:false" target="_top">Watch the pulse</a> | Starts in Table layout with cell content pulsing and the spinner after the last quick filter. Change a filter or page to load new results, or choose **Resume results** to stop the preview. With reduced motion, Pulse shows steady dimming. |
 | <a href="./?path=/story/playground--workspace&args=mode:server;responses:fail-once" target="_top">Failure and retry</a> | Retry the first load, then change a tab or page to see how a failed update keeps the previous rows and offers **Retry update**. |
 
 Server mode simulates app-owned pages in the browser. It does not send API requests or implement authorization.
 
 Try **Region → North**, then **Region → All regions** to reset only the region. The app supplies **All regions** with `id: null`. Multi-select presets such as **Work tags** still have a **Clear selection** button.
+
+## Switch between Table and Gallery
+
+Open **Settings → Layout** and choose **Gallery** to see how the example app arranges each work item. Try selecting a record and switching back to **Table**. The selection and page stay with you.
+
+Before your first choice, the workspace switches to cards when the table is narrower than 640 px. **Reset playground** restores that behavior. Turn off **Gallery** in Controls to see a table without a card renderer.
 
 ## Open a record
 

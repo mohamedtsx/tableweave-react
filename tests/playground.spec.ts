@@ -313,7 +313,7 @@ test("a failed page request keeps the narrow RTL pager stable and retries the sa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();
-  await page.goto(`${canvas}&args=mode:server;locale:ar-EG;responses:fail-once;refreshEffect:pulse`);
+  await page.goto(`${canvas}&args=mode:server;locale:ar-EG;responses:fail-once;refreshEffect:pulse;gallery:false`);
   const pager = page.getByRole("navigation", { name: "صفحات الجدول" });
   await expect(page.getByRole("status")).toContainText("جارٍ تحميل السجلات");
   await page.clock.fastForward(5_000);
@@ -424,11 +424,11 @@ test("phone filters return from the nested editor to applied rules without expan
   await expect(picker).toBeFocused();
 });
 
-test("the standalone narrow canvas opens table-first in RTL, fallback, or native markup", async ({ page, axe }) => {
+test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);
   await expect(page.getByRole("button", { name: "الفلاتر", exact: true })).toBeVisible();
-  await expect(page.getByRole("rowheader", { name: "TW-001" })).toBeInViewport();
+  await expect(page.getByRole("list", { name: "Project work" }).getByText("TW-001")).toBeInViewport();
   expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBe(390);
   const settings = page.getByRole("button", { name: "الإعدادات", exact: true });
   await settings.press("Enter");
@@ -479,26 +479,37 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(canvas);
   const table = page.getByRole("grid", { name: "Project work" });
-  await table.getByRole("row", { name: "TW-001" }).getByRole("checkbox").press("Space");
+  const gallery = page.getByRole("list", { name: "Project work" });
+  await gallery.getByRole("checkbox", { name: "Select Design review", exact: true }).press("Space");
   const bulk = page.getByRole("group", { name: "Bulk selection" });
   await expect(bulk).toContainText("1 selected");
+  await page.setViewportSize({ width: 960, height: 844 });
+  await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
+  await expect(gallery).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();
 
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
-  await page.getByRole("button", { name: "Layout", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Layout 0", exact: true }).press("Enter");
   const back = page.getByRole("button", { name: "Back to Settings" });
   await expect(back).toBeFocused();
-  await page.getByRole("checkbox", { name: "Keep cell text on one line" }).press("Space");
-  await page.getByRole("checkbox", { name: "Show vertical lines" }).press("Space");
+  await expect(page.getByRole("radio", { name: "Gallery" })).toBeChecked();
+  await page.getByRole("radio", { name: "Gallery" }).press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
+  await page.getByRole("switch", { name: "Keep cell text on one line" }).press("Space");
+  await page.getByRole("switch", { name: "Show vertical lines" }).press("Space");
   await expect(table).toHaveAttribute("data-single-line", "true");
   await expect(table).toHaveAttribute("data-vertical-lines", "true");
   await back.press("Enter");
-  await expect(page.getByRole("button", { name: "Layout", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Layout 2", exact: true })).toBeFocused();
   await page.getByRole("button", { name: /Shown columns/ }).click();
   await page.getByRole("checkbox", { name: "Updated", exact: true }).press("Space");
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await expect(bulk).toContainText("1 selected");
+  await expect(gallery).toHaveCount(0);
+  await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("gridcell", { name: /Nov 1, 2026.*11:59/ })).toBeVisible();
   await expect(table.getByRole("row", { name: "TW-002" }).getByRole("gridcell", { name: /Nov 2, 2026.*12:00/ })).toBeVisible();
 

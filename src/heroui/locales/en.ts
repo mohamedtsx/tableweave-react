@@ -5,6 +5,7 @@ export const en: Messages = {
   pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
   settings: {
     label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
+    table: "Table", gallery: "Gallery",
     singleLine: "Keep cell text on one line", verticalLines: "Show vertical lines",
     back: "Back to Settings", required: (field) => `${field} · Required`,
   },

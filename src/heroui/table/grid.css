@@ -1,8 +1,26 @@
 .tw-table-frame {
+  color: var(--foreground);
+}
+
+/* Table groups all regions together. Gallery frames only the toolbar. */
+.tw-table-frame[data-layout="table"],
+.tw-table-frame[data-layout="gallery"] > .tw-table-tools {
   border: 1px solid var(--separator);
   border-radius: var(--radius-2xl);
   background: var(--surface);
-  color: var(--foreground);
+}
+
+.tw-table-frame[data-layout="table"] > :is(.tw-filters-band, .tw-table-footer) {
+  border-block-start: 1px solid var(--separator);
+  padding: 0.75rem 1rem;
+}
+
+.tw-table-frame[data-layout="gallery"] > :is(.tw-table-tools, .tw-filters-band) {
+  margin-block-end: 1rem;
+}
+
+.tw-table-frame[data-layout="gallery"] > .tw-table-footer {
+  padding-block-start: 1rem;
 }
 
 .tw-table-heading {

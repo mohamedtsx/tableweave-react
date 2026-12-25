@@ -1,5 +1,9 @@
 # Storybook playground checks
 
+## Gallery with mobile filters
+
+Merging `e99321b` into `94b62f3`: typecheck, the static Storybook build and four focused Chromium journeys passed (server refresh, nested phone filters, narrow localized cards and bulk selection across layouts). With simulated server responses at 390px, **Effort greater than 10** showed disabled loading feedback, then **Show 8 results**. Closing the sheet revealed eight cards. Widening to 1050px preserved all eight matches in Table.
+
 ## Phone filters
 
 - Vertical spacing follow-up: the static build and phone Playwright journey passed. In touch-emulated Chromium at 390×844, 320×568 and 390×360, rule and footer buttons measured 44px tall. The footer stayed visible with two rules while the short sheet body scrolled. Checked the last option in the nested field picker, dismissal, the expanded Close target and the 320px Arabic layout. Physical device insets were not tested.
@@ -9,6 +13,14 @@
 - **Start here → Phone filters** opened a 390px canvas. The regression check waits for HeroUI to move focus after entry and finish dismissal before using the underlying controls. Earlier automation that targeted moving sheets intermittently encountered inert or detached controls.
 - Chromium checks covered cancelling an edit, reopening, Clear, duplicate, Match any, last removal and resizing at 640/641px. In the simulated server flow, progress moved from **+ Filter** to Filters on close. Emulated touch and reduced-motion checks confirmed Escape kept both selected Labels; a rejected proposal added no rule. Checked the 320px Arabic layout and 1440px desktop bar. An axe scan scoped to the empty sheet and nested field picker reported no WCAG A/AA violations for the selected 2.0/2.1 tags. No physical-device or screen-reader review.
 - First-rule follow-up: typecheck, the static build and the updated phone journey passed. **Filters → Effort → greater than → 10** opened the rules view in the same sheet with eight results. **+ Filter** opened a second sheet; cancellation restored focus. Reopening after Clear started at **Filter by**. Chromium also checked rejection and adding two Labels as the second rule with emulated touch. Focusing the sheet on entry kept the page at its original scroll position.
+
+## Gallery and layout selection
+
+- Working tree based on `9569db7`, Node 24.22.0 and pnpm 10.13.1: typecheck, package build and `publint`, and the static Storybook build passed. Served under `/tableweave/` in Chromium.
+- At 320 and 390 CSS px, the Playground showed one card per displayed record with no page overflow. Checked a wrapping updated title, readable status, emulated touch Open, Escape focus return, keyboard Replace, mixed selection, disabled blocked records and select/deselect across two pages. Reviewed the English and Arabic picker and the localized date within English sample content.
+- In a wide window, resizing the table container from 640 to 639 px switched from grid to list. With search, status and descending effort sort active, the second simulated server page kept its three IDs, selection, query and last proposal. Switching during a delayed page request preserved its original deadline and disabled obsolete selection and actions. A manual choice, including pressing the current default, survived resizing. Verified multiple columns on widening Gallery.
+- Checked recovery, hidden table-only controls, restored checkbox values, focus when a resize removes the focused setting or record, and table-only behavior with Gallery disabled. Server pages were simulated. No physical-device or screen reader session, real backend or visual sign-off.
+- Six focused Playwright journeys passed initially. After the framing refactor, reran the three covering the workspace, narrow canvas and selection; all passed. At 320 px LTR, 390 px RTL and 1440 px LTR the toolbar, cards and pager shared both edges. Gallery had a 1 px toolbar border and no outer or footer border. Verified the open builder at 1440 px, loading and empty results at 390 px, and restoration of the Table frame and footer divider at 320 and 1440 px.
 
 ## Retained rows and loading placement
 
