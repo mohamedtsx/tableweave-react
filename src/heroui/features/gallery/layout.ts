@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
 type Layout = "table" | "gallery";
@@ -10,18 +10,32 @@ export interface LayoutChoice {
 
 export function useLayoutChoice(frame: RefObject<HTMLElement | null>, breakpoint?: number): LayoutChoice | undefined {
   const [override, choose] = useState<Layout>();
-  const [responsive, setResponsive] = useState<Layout>("table");
+  const [narrowWidth, setNarrowWidth] = useState<number>();
+  const reclaimed = useRef(0);
+
+  useLayoutEffect(() => {
+    // Shorter cards can remove an ancestor's scrollbar. Measure only the gain
+    // at the switch so an ordinary one-pixel resize still crosses the breakpoint.
+    reclaimed.current = narrowWidth !== undefined && frame.current
+      ? Math.max(0, frame.current.offsetWidth - narrowWidth) : 0;
+  }, [frame, narrowWidth]);
 
   useLayoutEffect(() => {
     const element = frame.current;
-    if (!element || breakpoint === undefined || override) return;
+    if (!element || breakpoint === undefined || override) {
+      setNarrowWidth(undefined);
+      return;
+    }
     let current: Layout | undefined;
     const measure = (width: number) => {
-      const next = width < breakpoint ? "gallery" : "table";
-      if (width === 0 || next === current) return;
+      if (width === 0) return;
+      // Once the cards are narrow on their own, use the normal threshold again.
+      if (width < breakpoint) reclaimed.current = 0;
+      const next = width - reclaimed.current < breakpoint ? "gallery" : "table";
+      if (next === current) return;
       if (current && element.querySelector(".tw-table-results:focus-within")) element.focus({ preventScroll: true });
       current = next;
-      setResponsive(next);
+      setNarrowWidth(next === "gallery" ? element.offsetWidth : undefined);
     };
     measure(element.offsetWidth);
     const observer = new ResizeObserver(([entry]) => measure(entry.borderBoxSize[0].inlineSize));
@@ -29,5 +43,5 @@ export function useLayoutChoice(frame: RefObject<HTMLElement | null>, breakpoint
     return () => observer.disconnect();
   }, [frame, breakpoint, override]);
 
-  return breakpoint === undefined ? undefined : { value: override ?? responsive, choose };
+  return breakpoint === undefined ? undefined : { value: override ?? (narrowWidth === undefined ? "table" : "gallery"), choose };
 }

@@ -6,6 +6,10 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 
 const noItems: readonly Choice[] = [];
 
+function choiceLabel(id: string, labels: ReadonlyMap<string, string>, source?: ChoiceSource<string | null>) {
+  return source?.items?.find((item) => item.id === id)?.label ?? labels.get(id) ?? id;
+}
+
 export function ChoicePicker({ source, selected, showSingleSelection, onNeutral, onMultipleChange, multipleIndicator, choose, labels }: {
   source?: ChoiceSource<string | null>;
   selected: readonly string[];
@@ -44,10 +48,14 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
   const choices = load ? current?.items ?? noItems : source?.items ?? noItems;
   // Valid select IDs are nonempty strings. Use an empty key only inside the list.
   const neutral = onNeutral && choices.some(({ id }) => id === null);
-  const items = choices.map(({ id, label }) => ({ id: id ?? "", label }));
+  const items = choices.map(({ id, label }) => ({
+    id: id ?? "",
+    label: load && id !== null && selected.includes(id)
+      ? source?.items?.find((item) => item.id === id)?.label ?? label : label,
+  }));
   const unavailable = selected.filter((id) => !items.some((item) => item.id === id));
   function change(ids: string[]) {
-    for (const item of items) if (ids.includes(item.id)) labels.set(item.id, item.label);
+    if (load) for (const item of items) if (ids.includes(item.id)) labels.set(item.id, item.label);
     onMultipleChange?.(ids);
   }
   const message = load && !current ? <div role="status" className="tw-picker-empty"><Spinner size="sm" aria-hidden="true" />{copy.loadingOptions}</div>
@@ -62,14 +70,17 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
         const item = items.find((entry) => entry.id === id);
         if (!item) return;
         if (onMultipleChange) change(selected.includes(id) ? selected.filter((key) => key !== id) : [...selected, id]);
-        else { labels.set(id, item.label); choose(id); }
+        else {
+          if (load) labels.set(id, item.label);
+          choose(id);
+        }
       }}
       onSearch={load ? (search) => setRequest({ search }) : undefined}
       empty={message ? false : <div className="tw-picker-empty" role="status">{copy.noOptions}</div>}
       footer={<>
         {message}
         {unavailable.map((id) => <div className="tw-picker-retained" key={id}>
-          <span>{copy.unavailable(labels.get(id) ?? source?.items?.find((item) => item.id === id)?.label ?? id)}</span>
+          <span>{copy.unavailable(choiceLabel(id, labels, source))}</span>
            {onMultipleChange && <Button variant="ghost" size="sm" onPress={() => change(selected.filter((key) => key !== id))}>{common.remove}</Button>}
         </div>)}
         {current?.nextCursor !== undefined && current.nextCursor !== request.cursor && <Button variant="secondary" size="sm" fullWidth onPress={() => setRequest({ ...request, cursor: current.nextCursor })}>{copy.loadMore}</Button>}
@@ -79,7 +90,7 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
 
 export function displayValue(value: unknown, labels: ReadonlyMap<string, string>, source?: ChoiceSource<string | null>) {
   const display = (entry: unknown) => {
-    if (typeof entry === "string" && source) return labels.get(entry) ?? source.items?.find(({ id }) => id === entry)?.label ?? entry;
+    if (typeof entry === "string" && source) return choiceLabel(entry, labels, source);
     return typeof entry === "object" && entry !== null ? JSON.stringify(entry) : String(entry);
   };
   return Array.isArray(value) ? value.map(display).join(", ") : display(value);

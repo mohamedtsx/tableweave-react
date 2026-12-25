@@ -58,11 +58,11 @@ Consider a bookmark with two filters: **Assignee is Nadia** and **Status is Clos
 2. For fixed options, reuse the localized choice list. For remote options, resolve the exact selected IDs within the current user's authorized choice scope, independent of matching rows and option pages. Prefer labels in the existing list response or an authorized batch lookup. Deduplicate per source and skip empty lookups. Never depend on a prior visit, the first picker page or one request per ID.
 3. Supply `{ id, label }` for each selected value through `ChoiceSource.items` alongside `load`. Use localized pending and unavailable labels when necessary. Preserve the ability to clear a missing value. Avoid displaying opaque IDs or revealing whether an inaccessible record exists. Discard labels and picker state on access loss and ignore late responses from the old scope.
 
-When relevant, verify a fresh direct link with no matches, then Back/Forward and removal of an unavailable choice. Watch the label while the replacement response is pending. If the app cannot resolve labels, record the missing capability before approval.
+Verify a fresh direct link with no matches, then Back/Forward and removal of an unavailable choice when relevant. Also select a name in the picker and replace it with an updated or unavailable label. Check the summary and the reopened picker: some builds prefer a previously selected name over the app's replacement. Remount the scoped table on access changes to discard private state. If the app cannot resolve labels, record the missing capability before approval.
 
 ## Stable choice loaders
 
-The styled picker in npm `0.1.4` compares `ChoiceSource.load` by reference. Recreating the function can replace a visible list with **Loading options…** even on a cache hit. A new `items` array can update labels without changing that function.
+The styled picker in npm `0.1.4` compares `ChoiceSource.load` by reference. Recreating the function can replace a visible list with **Loading options…** even on a cache hit. Pass updated labels through `items` and keep the loader stable while the authorized option source stays the same.
 
 For example, in a component with a stable authorized client, use React's `useCallback` and the `ChoiceSource` type from `tableweave`. Adapt `client.assignees` to the app's existing reader. Here `scopeId` identifies the current access scope and `teamId` restricts the available people:
 

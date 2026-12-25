@@ -2,6 +2,7 @@ import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
+import type { ChoiceSource } from "@/table/filters/types.js";
 import { normalizeOperand } from "@/table/filters/operators.js";
 import { operatorLabel, relativeLabel, useMessages } from "@/locales/use-messages.js";
 import { Icon } from "@/ui/icons/icon.js";
@@ -10,6 +11,8 @@ import type { Draft } from "./rule-editor.js";
 import { displayValue } from "./choice-picker.js";
 import { displayDateValue } from "./date-input.js";
 import { EditorSheet, SheetAction, SheetPanel, type SheetState } from "@/ui/editor-sheet/sheet.js";
+
+type RemoteLabels = { load: NonNullable<ChoiceSource["load"]>; names: Map<string, string> };
 
 export function Filters<T>({ builder, toolbar, sheet, pending, results }: {
   builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode) => ReactNode; sheet?: SheetState; pending: boolean;
@@ -26,15 +29,21 @@ export function Filters<T>({ builder, toolbar, sheet, pending, results }: {
   const addButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   const pendingId = useRef<string>(undefined);
-  const labels = useRef(new Map<string, Map<string, string>>());
+  const previousLabels = useRef(new Map<string, RemoteLabels>());
   const active = query.rules.length > 0;
   const icon = <Icon name="filter" className={active ? "tw-filters-active" : undefined} />;
   const triggerLabel = active ? copy.applied(query.rules.length) : copy.label;
 
-  function fieldLabels(id: string) {
-    if (!labels.current.has(id)) labels.current.set(id, new Map());
-    return labels.current.get(id)!;
+  // Keep remote selections across editor unmounts, but never across sources.
+  const labels = new Map<string, RemoteLabels>();
+  for (const { id, choices } of fields) {
+    const load = choices?.load;
+    if (!load) continue;
+    const previous = previousLabels.current.get(id);
+    labels.set(id, previous?.load === load ? previous : { load, names: new Map() });
   }
+  useLayoutEffect(() => { previousLabels.current = labels; });
+  const fieldLabels = (id: string) => labels.get(id)?.names ?? new Map<string, string>();
 
   useLayoutEffect(() => {
     pendingId.current = undefined;

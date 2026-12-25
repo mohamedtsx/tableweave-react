@@ -1,5 +1,7 @@
 # Delivery queue
 
+**PR #28 stability fixes — verified locally:** Gallery accounts for width gained when the grid scrollbar disappears. Preset and rule labels follow current app values and drop remembered names when the loader changes. [Chromium checks](docs/evidence/storybook.md#pr-28-stability-checks) covered the 646px scroll panel, normal breakpoint crossings and remote labels. Typecheck, package lint and the Storybook build passed.
+
 **Integration skill follow-up — updated locally:** The [skill](.agents/skills/tableweave-integrate/SKILL.md) covers responsive layouts, restoring remote labels and keeping open pickers stable. [Compared npm capabilities, typechecked the examples and checked the copied links](docs/evidence/tableweave-integrate.md#responsive-integration-follow-up). A live consumer interview remains unverified.
 
 **Mobile integration — verified locally:** Merged the single-operator shortcut from `7cddbd0` into the shared rule editor. With Team restricted to `is` in a browser-only fixture at 320, 390 and 1280px, Chromium confirmed direct option search focus, Back on add and edit, and fixed operator text in the applied rule. Typecheck, package lint and the Storybook build passed.

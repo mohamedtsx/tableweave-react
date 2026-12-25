@@ -1,5 +1,10 @@
 # Storybook playground checks
 
+## PR 28 stability checks
+
+- On `64bc289`, a synthetic two-record table in a 646 × 200px `overflow: auto` panel switched layouts 59 times in 60 Chromium frames. With classic scrollbars enabled, the grid had 631px and shorter cards had 646px. With the fix, the same panel stayed in Gallery for 60 frames. Widening to 655px restored a 640px grid. In a taller panel without the scrollbar, 639px showed Gallery and 640px showed Table.
+- At 390 and 1024px, a synthetic remote single-choice rule and multi-select preset showed a replacement name and then “Unavailable” in the summary, selected option and retained selection after searching. Label updates did not call the loader again. Replacing the loader without supplying any labels removed the remembered names. This checked renderer behavior with synthetic data, without a real authorization service.
+
 ## Compact toolbar
 
 - Accent color follow-up: in the rebuilt Playground, Chromium reported the same blue SVG gradient color for all five pending field types. Each followed a custom `--accent` and returned to its original muted icon after completion.

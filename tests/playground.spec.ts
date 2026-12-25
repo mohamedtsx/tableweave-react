@@ -456,6 +456,26 @@ test("phone sorting edits directions in place and preserves priority across layo
   await expect(page.getByRole("columnheader", { name: /Due date/ })).toContainText("2");
 });
 
+test("Gallery stays stable when shorter cards release a scrollbar gutter", async ({ page }) => {
+  await page.goto(canvas);
+  const panel = page.getByRole("region", { name: "Live table" });
+  const grid = panel.getByRole("grid", { name: "Project work" });
+  await expect(grid).toBeVisible();
+  // Emulate a 15px classic scrollbar even when Chromium hides scrollbars.
+  await page.addStyleTag({ content: `
+    .lab-preview { width: 646px; box-sizing: border-box; }
+    .lab-preview:has([role="grid"]) { padding-right: 15px; }
+  ` });
+  const gallery = panel.getByRole("list", { name: "Project work" });
+  await expect(gallery).toBeAttached();
+  expect(await gallery.evaluate(async (list) => {
+    for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+    return list.isConnected;
+  })).toBe(true);
+  await panel.evaluate(element => { element.style.width = "655px"; });
+  await expect(grid).toBeVisible();
+});
+
 test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);
