@@ -14,6 +14,7 @@ const isolate = (value: string) => `\u2068${value}\u2069`;
 export const ar: Messages = {
   common: {
     apply: "تطبيق",
+    done: "تم",
     close: (title) => `إغلاق ${isolate(title)}`,
     clearSearch: "إزالة",
     noMatches: "لا توجد حقول مطابقة",
@@ -36,6 +37,7 @@ export const ar: Messages = {
     label: "الإعدادات",
     columns: "الأعمدة الظاهرة",
     limit: "عدد الصفوف لكل صفحة",
+    pending: "جارٍ التحميل…",
     layout: "التخطيط",
     table: "جدول",
     gallery: "معرض",
@@ -68,7 +70,7 @@ export const ar: Messages = {
     priority: (rank, direction) => `أولوية الترتيب ${rank}، ${direction}`,
     add: "+ إضافة ترتيب",
     changeField: "تغيير الحقل",
-    clear: "مسح الكل",
+    pending: "جارٍ الترتيب…",
   },
 
   filters: {

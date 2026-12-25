@@ -424,6 +424,37 @@ test("phone filters return from the nested editor to applied rules without expan
   await expect(picker).toBeFocused();
 });
 
+test("phone sorting edits directions in place and preserves priority across layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${canvas}&args=sort:multi`);
+  const picker = page.getByRole("dialog", { name: "Sort by" });
+  const rules = page.getByRole("dialog", { name: "Sort rules" });
+  const add = rules.getByRole("button", { name: "+ Add sort" });
+  const option = (name: string) => page.getByRole("option", { name, exact: true });
+  await page.getByRole("button", { name: "Sort", exact: true }).press("Enter");
+  await expect(picker).toBeFocused();
+  await option("Effort").click();
+  await option("Descending").click();
+  await expect(add).toBeFocused();
+  await add.press("Enter");
+  await expect(picker).toBeFocused();
+  await expect(picker.getByRole("option", { name: "Effort" })).toHaveCount(0);
+  await option("Due date").click();
+  await option("Ascending").click();
+  await expect(add).toBeFocused();
+  await rules.getByRole("button", { name: "Effort: Descending" }).press("Enter");
+  const edit = page.getByRole("dialog", { name: "Effort" });
+  await expect(edit).toBeFocused();
+  await expect(edit.getByRole("option", { selected: true })).toHaveText("Descending");
+  await option("Ascending").click();
+  await expect(rules.getByRole("button", { name: "Effort: Ascending" })).toBeFocused();
+  await rules.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sort, 2 applied" })).toBeFocused();
+  await page.setViewportSize({ width: 1200, height: 844 });
+  await expect(page.getByRole("columnheader", { name: /Effort/ })).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.getByRole("columnheader", { name: /Due date/ })).toContainText("2");
+});
+
 test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);
@@ -432,7 +463,7 @@ test("the narrow canvas shows cards in RTL and fallback locales and keeps native
   expect(await page.locator("html").evaluate((element) => element.scrollWidth)).toBe(390);
   const settings = page.getByRole("button", { name: "الإعدادات", exact: true });
   await settings.press("Enter");
-  await expect(settings).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("dialog", { name: "الإعدادات", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await page.goto(`${canvas}&args=locale:fr-FR`);
@@ -491,22 +522,29 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
 
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
+  const settingsSheet = page.getByRole("dialog", { name: "Settings", exact: true });
+  await expect(settingsSheet).toBeFocused();
+  await expect(settingsSheet.getByRole("button", { name: /Shown columns/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Layout 0", exact: true }).press("Enter");
-  const back = page.getByRole("button", { name: "Back to Settings" });
-  await expect(back).toBeFocused();
+  const layout = page.getByRole("dialog", { name: "Layout", exact: true });
+  await expect(layout).toBeFocused();
   await expect(page.getByRole("radio", { name: "Gallery" })).toBeChecked();
   await page.getByRole("radio", { name: "Gallery" }).press("ArrowLeft");
   await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
   await page.getByRole("switch", { name: "Keep cell text on one line" }).press("Space");
   await page.getByRole("switch", { name: "Show vertical lines" }).press("Space");
-  await expect(table).toHaveAttribute("data-single-line", "true");
-  await expect(table).toHaveAttribute("data-vertical-lines", "true");
-  await back.press("Enter");
+  await layout.getByRole("button", { name: "Done" }).press("Enter");
   await expect(page.getByRole("button", { name: "Layout 2", exact: true })).toBeFocused();
-  await page.getByRole("button", { name: /Shown columns/ }).click();
+  const columns = settingsSheet.getByRole("button", { name: /Shown columns/ });
+  await columns.click();
+  await expect(page.getByRole("dialog", { name: "Shown columns" })).toBeFocused();
   await page.getByRole("checkbox", { name: "Updated", exact: true }).press("Space");
   await page.keyboard.press("Escape");
+  await expect(columns).toBeFocused();
+  await settingsSheet.getByRole("button", { name: "Done" }).press("Enter");
   await expect(settings).toBeFocused();
+  await expect(table).toHaveAttribute("data-single-line", "true");
+  await expect(table).toHaveAttribute("data-vertical-lines", "true");
   await expect(bulk).toContainText("1 selected");
   await expect(gallery).toHaveCount(0);
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();

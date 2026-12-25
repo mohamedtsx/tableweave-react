@@ -21,6 +21,7 @@ import type { TableLayout } from "../features/settings/layout.js";
 import { Settings } from "../features/settings/settings.js";
 import { Sort } from "../features/sorting/sort.js";
 import { useMessages } from "@/locales/use-messages.js";
+import { useEditorSheet } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { Toolbar } from "./toolbar.js";
 
@@ -114,6 +115,8 @@ export function DataTable<T>({
   const selectionLabel = paginated ? messages.selection.page : messages.selection.all;
   const showPager = paginated && page && (!blocked || ((recovery?.kind === "empty" || recovery?.kind === "no-results") && page.rowCount === 0));
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
+  const sortSheet = useEditorSheet(sortable);
+  const settingsSheet = useEditorSheet(showSettings);
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
   const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
@@ -138,15 +141,17 @@ export function DataTable<T>({
   const presetTarget = typeof pending === "object" ? pending.presetId : undefined;
   const pendingPreset = builder?.presets.find((preset) => preset.id === presetTarget &&
     (preset.kind !== "tabs" || preset.options.length > 0));
-  const pendingAtPresetEnd = pendingPreset?.kind === "tabs" || (pending === "page-size" && !!hasTabs);
-  const pendingPage = Boolean(showPager && (pending === "page" || (pending === "page-size" && !pendingAtPresetEnd)));
+  const pendingSettings = pending === "page-size" && !!settingsSheet?.isOpen;
+  const pendingLimit = pending === "page-size" && !pendingSettings;
+  const pendingAtPresetEnd = pendingPreset?.kind === "tabs" || (pendingLimit && !!hasTabs);
+  const pendingPage = Boolean(showPager && (pending === "page" || (pendingLimit && !hasTabs)));
   const pendingFilter = pending === "filter" && !!builder?.enabled;
   const filterResults = busy || recovery?.kind === "loading" ? "loading"
     : recovery?.kind === "error" || recovery?.kind === "refresh-error" ? "unavailable"
     : empty ? 0 : page?.rowCount ?? "unavailable";
   const pendingSort = pending === "sort" && sortable;
   const pendingQuery = pending === "query" && (sortable || !!builder?.enabled);
-  const sharedProgress = !pendingPreset && !pendingAtPresetEnd && !pendingPage && !pendingFilter && !pendingSort && !pendingQuery;
+  const sharedProgress = !pendingPreset && !pendingAtPresetEnd && !pendingPage && !pendingFilter && !pendingSort && !pendingQuery && !pendingSettings;
   const summary = showPager ? pageSummary(page, rows.length, messages.pagination) : "";
   const copy = messages.recovery;
   const announcement = busy ? obsolete ? copy.refreshing : copy.refreshCurrent
@@ -162,12 +167,13 @@ export function DataTable<T>({
         onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
       query={filter || sortable ? (
         <div className="tw-refresh-control">
-          <RefreshIndicator active={pendingQuery || pendingBesideFilter || pendingSort} />
+          <RefreshIndicator active={pendingQuery || pendingBesideFilter || (pendingSort && !sortSheet?.isOpen)} />
           {filter}
-          {sortable && <Sort table={table} />}
+          {sortable && <Sort table={table} sheet={sortSheet} pending={pendingSort} />}
         </div>
       ) : undefined}
-      settings={showSettings && <Settings table={table} choice={choice} layout={tableLayout} onLayoutChange={setTableLayout} />}
+      settings={showSettings && <Settings table={table} choice={choice} layout={tableLayout} onLayoutChange={setTableLayout}
+        sheet={settingsSheet} pending={pendingSettings} />}
       actions={toolbarActions} />;
   };
 

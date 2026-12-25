@@ -31,9 +31,9 @@ const argTypes = {
     table: { category: find }, if: onlyStyled,
   },
   filters: { ...toggle(find, "Filter builder", "Show rules for fields outside quick filters. On phones, Filters opens the first picker directly. Use + Filter for additional rules."), if: onlyStyled },
-  sort: select<"sort">(find, "Sorting", "Off, one column, or ordered multi-sort (Shift-click headers in the HTML example).", { off: "Off", single: "Single column", multi: "Multiple columns" }),
+  sort: select<"sort">(find, "Sorting", "On phones, Sort opens a sheet. Change field replaces a single sort; + Add sort appends another. Shift-click headers in the HTML example.", { off: "Off", single: "Single column", multi: "Multiple columns" }),
   pagination: { ...toggle(find, "Client pagination", "Show pages for client data. Server simulation always uses paging."), if: { arg: "mode", eq: "client" } },
-  settings: toggle(actions, "Table settings", "Show the settings menu in HeroUI or column visibility in the HTML example."),
+  settings: toggle(actions, "Table settings", "Open Settings in a sheet on phones or a popover on desktop. The HTML example offers column visibility."),
   gallery: { ...toggle(actions, "Gallery", "Use app-designed cards below 640 px. Choose either view in Settings → Layout to override the automatic layout."), if: onlyStyled },
   customCells: { ...toggle(actions, "Custom cells", "Use the example's custom cell and date formatting."), if: onlyStyled },
   refreshEffect: { ...select<"refreshEffect">(actions, "Retained row treatment", "Fades the content inside data cells during refresh. To preview it, set Results state to Hold tab refresh. Pulse uses steady dimming if your system requests reduced motion.", {

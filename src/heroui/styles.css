@@ -1,6 +1,8 @@
 @import "./table/grid.css";
 @import "./features/pagination/pagination.css";
 @import "./ui/value-editor-popover/popover.css";
+@import "./ui/editor-sheet/sheet.css";
+@import "./ui/rule.css";
 @import "./features/settings/settings.css";
 @import "./features/gallery/gallery.css";
 @import "./features/sorting/sort.css";

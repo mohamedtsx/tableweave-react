@@ -11,7 +11,7 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker } from "./choice-picker.js";
 import { DateInput } from "./date-input.js";
-import { FilterSheet, SheetPanel, type FilterTrigger } from "./sheet.js";
+import { EditorSheet, SheetPanel, type SheetTrigger } from "@/ui/editor-sheet/sheet.js";
 
 type Step = { kind: "field" } | { kind: "operator"; fieldId: string } | { kind: "value"; fieldId: string; operator: string };
 export type Draft = Omit<FilterRule, "id">;
@@ -33,7 +33,7 @@ function Numeric({ label, value, onChange, autoFocus }: { label: string; value?:
 }
 
 export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, dates, fieldLabels, onRemove, nested }: {
-  trigger?: FilterTrigger;
+  trigger?: SheetTrigger;
   nested?: boolean;
   fields: readonly BuilderField[];
   initial: Step;
@@ -151,6 +151,6 @@ export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, da
     setOpen(next);
   } };
   return nested
-    ? <FilterSheet nested {...overlay}><SheetPanel {...panel} /></FilterSheet>
+    ? <EditorSheet nested {...overlay}><SheetPanel {...panel} /></EditorSheet>
     : <ValueEditorPopover {...overlay} {...panel} />;
 }

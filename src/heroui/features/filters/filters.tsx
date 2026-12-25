@@ -1,4 +1,4 @@
-import { Button, Dropdown, Label, ListBox, Select, Sheet, Spinner } from "@heroui/react";
+import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
@@ -10,7 +10,7 @@ import { RuleEditor } from "./rule-editor.js";
 import type { Draft } from "./rule-editor.js";
 import { displayValue } from "./choice-picker.js";
 import { displayDateValue } from "./date-input.js";
-import { FilterSheet, SheetPanel } from "./sheet.js";
+import { EditorSheet, SheetAction, SheetPanel, useEditorSheet } from "@/ui/editor-sheet/sheet.js";
 
 export function Filters<T>({ builder, toolbar, pending, results }: {
   builder: TableweaveBuilder<T>; toolbar: (trigger: ReactNode, pendingBesideTrigger: boolean) => ReactNode; pending: boolean;
@@ -19,8 +19,8 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
   const { messages: { filters: copy } } = useMessages();
   const { query, fields, apply, dates } = builder;
   const [bandOpen, setBandOpen] = useState(query.rules.length > 0);
-  const [narrow, setNarrow] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheet = useEditorSheet(builder.enabled);
+  const narrow = !!sheet;
   const [firstRule, setFirstRule] = useState(false);
   const bandId = useId();
   const serial = useRef(0);
@@ -39,16 +39,8 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
   }
 
   useLayoutEffect(() => {
-    const media = window.matchMedia("(max-width: 40rem)");
-    const update = () => {
-      setNarrow(media.matches);
-      setSheetOpen(false);
-      pendingId.current = undefined;
-    };
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [builder.enabled]);
+    pendingId.current = undefined;
+  }, [builder.enabled, narrow]);
 
   useLayoutEffect(() => {
     if (pendingId.current && query.rules.some(({ id }) => id === pendingId.current)) {
@@ -103,22 +95,19 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
     trigger={<Button ref={addButton} variant="secondary" size={narrow ? "md" : "sm"} fullWidth={narrow}>{copy.add}</Button>} />;
   const clear = active && <Button className="tw-filters-clear" variant="secondary" size="sm" onPress={() => apply({ ...query, rules: [] })}>{copy.clear}</Button>;
 
-  if (narrow) return toolbar(
-    <FilterSheet trigger={button} isOpen={sheetOpen} onOpenChange={(open) => {
+  if (sheet) return toolbar(
+    <EditorSheet trigger={button} isOpen={sheet.isOpen} onOpenChange={(open) => {
       if (open) setFirstRule(!active);
       else pendingId.current = undefined;
-      setSheetOpen(open);
+      sheet.onOpenChange(open);
     }}>
       {firstRule ? <RuleEditor {...editor} initial={{ kind: "field" }} /> : (
         <SheetPanel title={copy.label} footer={<>
           {add}
-          <Sheet.Close>
-            <Button fullWidth isDisabled={typeof results !== "number"} isPending={results === "loading"}>
-              {pending && <Spinner aria-hidden="true" size="sm" color="current" />}
-              {typeof results === "number" ? copy.showResults(results)
-                : results === "loading" ? copy.loadingResults : copy.resultsUnavailable}
-            </Button>
-          </Sheet.Close>
+          <SheetAction pending={pending} disabled={typeof results !== "number"}>
+            {typeof results === "number" ? copy.showResults(results)
+              : results === "loading" ? copy.loadingResults : copy.resultsUnavailable}
+          </SheetAction>
         </>}>
           <section className="tw-filter-sheet-rules" aria-label={copy.builder}>
             <div className="tw-filter-sheet-tools">{match}{clear}</div>
@@ -126,7 +115,7 @@ export function Filters<T>({ builder, toolbar, pending, results }: {
           </section>
         </SheetPanel>
       )}
-    </FilterSheet>, pending && !sheetOpen,
+    </EditorSheet>, pending && !sheet.isOpen,
   );
 
   const trigger = bandOpen || active ? (

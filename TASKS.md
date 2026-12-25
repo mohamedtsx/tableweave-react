@@ -1,5 +1,19 @@
 # Delivery queue
 
+**Mobile Settings — verified locally:** Settings uses the shared sheet and nested editors up to 40rem. Desktop keeps its popover. Try **Start here → Phone settings**. Typecheck, the static build, five focused Playwright journeys and [Chromium checks](docs/evidence/storybook.md#phone-settings) passed.
+
+**Sort rule end spacing — verified locally:** Added 12px after the remove button. The static build passed. Chromium measured equal insets from the field text and remove button to the outer edges at 320px, 390px and 1366px in English and Arabic.
+
+**Filter and sort rule spacing — verified locally:** The static build passed. Chromium confirmed matching field typography and borders, 28px buttons in 34px desktop rows at 1366px, and 40px fills in 44px tap targets at 390px and 320px. Single-line phone rows measured 50px. The narrow filter rule wrapped without overflow, and taps at the edges of the sort buttons worked.
+
+**Filter control corners — verified locally:** The static Storybook build passed. Chromium at 390px and 1366px confirmed a 12px radius on Clear, the rule value and the selector in both Match all and Match any states.
+
+**Sort rule removal — verified locally:** Both Sort views offer per-rule removal only. Typecheck and the static build passed. Chromium at 390px and 1366px confirmed that removing one rule preserved the other and that the field picker was available after the last removal.
+
+**Sort footer — verified locally:** The mobile Sort sheet shows **Done** and switches to **Sorting…** during a pending server sort. Typecheck, the static build, both phone journeys and a simulated server check passed. Filters retain the count.
+
+**Mobile sorting — verified locally:** Sort shares the filter sheet and nested editor layout up to 40rem. Desktop keeps its popover. Try **Start here → Phone sorting**. Typecheck, the static build, four focused Playwright journeys and [Chromium checks](docs/evidence/storybook.md#phone-sorting) passed.
+
 **Shared toolbar progress — verified locally:** Filters and Sort share one leading progress slot. Chromium measured an 8px gap and unchanged button positions before, during and after a server sort at 1440px LTR and 390px LTR and RTL. Typecheck, the static build and the server and phone Playwright journeys passed.
 
 **Mobile filter spacing — verified locally:** Improved vertical spacing and tap targets in the main and nested sheets. The static build and phone Playwright journey passed. [Chromium checks](docs/evidence/storybook.md#phone-filters) covered short screens, long pickers and Arabic layout.

@@ -11,6 +11,13 @@
   --field-placeholder: var(--muted);
 }
 
+/* Rule editors can render in a portal outside the Playground. */
+.lab,
+.tw-filters-rule,
+.tw-sort-rule {
+  font-family: system-ui, sans-serif;
+}
+
 .lab {
   --lab-border: #dce3ed;
   --lab-text: #182539;
@@ -24,7 +31,6 @@
   margin-inline: auto;
   padding: clamp(0.5rem, 2vw, 1.5rem);
   color: var(--lab-text);
-  font-family: system-ui, sans-serif;
   font-size: 0.875rem;
 }
 

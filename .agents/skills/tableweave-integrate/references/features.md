@@ -34,7 +34,7 @@ Tableweave
 │  └─ Operand validation and draft vs. applied values; explicit calendar/timezone rules
 ├─ 05 Sorting
 │  ├─ Opt in per field; single sort by default or ordered multi-sort
-│  ├─ [Styled] Searchable toolbar picker, direction, and Clear all
+│  ├─ [Styled] Searchable toolbar picker, direction, and per-rule removal
 │  └─ [Styled] Headers report direction and rank; they don't trigger sorting
 ├─ 06 Settings and column visibility [Styled]
 │  ├─ Shown columns; first data column stays visible

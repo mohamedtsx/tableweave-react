@@ -22,6 +22,16 @@
   padding-inline: 0.5rem;
 }
 
+.tw-editor-sheet :is(.tw-settings-entry, .tw-settings-option) {
+  min-block-size: var(--tap-size);
+}
+
+.tw-editor-sheet .tw-settings-entry {
+  border-radius: var(--radius-xl);
+  white-space: normal;
+  text-align: start;
+}
+
 .tw-settings-entry-content,
 .tw-settings-entry-value {
   display: flex;

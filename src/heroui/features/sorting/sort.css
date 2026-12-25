@@ -1,21 +1,27 @@
-.tw-sort-rules,
-.tw-sort-actions {
+.tw-sort-rules {
   display: grid;
   gap: 0.5rem;
 }
 
-.tw-sort-rule,
 .tw-sort-header {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.tw-sort-field {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+.tw-sort-rule {
+  padding-inline: calc(2px + 0.75rem);
 }
+
+.tw-sort-field {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.tw-sort-rule .button { flex-shrink: 0; }
+.tw-sort-rule .button:not(.button--icon-only) { margin-inline-start: auto; }
 
 .tw-sort-active {
   color: var(--accent);
@@ -24,3 +30,12 @@
 .tw-sort-asc {
   rotate: 180deg;
 }
+
+.tw-editor-sheet .tw-sort-rules { gap: var(--action-gap); }
+
+.tw-sort-hint {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.tw-sort-rules + .tw-sort-hint { margin-block-start: var(--action-gap); }

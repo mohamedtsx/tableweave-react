@@ -1,11 +1,11 @@
 import type { Messages } from "./messages.js";
 
 export const en: Messages = {
-  common: { apply: "Apply", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
+  common: { apply: "Apply", done: "Done", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
   pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
   settings: {
     label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
-    table: "Table", gallery: "Gallery",
+    table: "Table", gallery: "Gallery", pending: "Loading…",
     singleLine: "Keep cell text on one line", verticalLines: "Show vertical lines",
     back: "Back to Settings", required: (field) => `${field} · Required`,
   },
@@ -14,7 +14,7 @@ export const en: Messages = {
     multiHint: "Sorts apply in the listed order. Remove and re-add a field to change its priority.", singleHint: "Only one field is sorted at a time.", fieldHint: "Choose a field, then its sort direction.",
     back: "Back to sort", backRules: "Back to sort rules", search: "Search sortable fields", fields: "Sortable fields", direction: "Direction", ascending: "Ascending", descending: "Descending", order: "Applied sort order",
     directionFor: (field, direction) => `${field}: ${direction}`, remove: (field) => `Remove sort for ${field}`, priority: (rank, direction) => `Sort priority ${rank}, ${direction.toLowerCase()}`,
-    add: "+ Add sort", changeField: "Change field", clear: "Clear all",
+    add: "+ Add sort", changeField: "Change field", pending: "Sorting…",
   },
   filters: {
     label: "Filters", applied: (n) => `Filters, ${n} applied`, builder: "Filter builder", match: "Match rules", all: "Match all", any: "Match any",

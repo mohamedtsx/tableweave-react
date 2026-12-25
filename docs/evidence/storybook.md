@@ -1,5 +1,19 @@
 # Storybook playground checks
 
+## Phone settings
+
+- Working tree based on `c0e23f2`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. Focused Playwright journeys covered bulk selection across layouts, narrow localized cards, simulated server paging, phone filters and phone sorting.
+- Chromium: **Start here → Phone settings** opened a 390px canvas. Switched from Gallery to Table, changed switches and revealed a column. Done, Escape and emulated swipes returned focus one level at a time. Resizing across 640/641px closed the editor and retained the column change. Checked desktop Back navigation, disabled Load limit without pagination and a rejected page-size proposal.
+- During a simulated server change from 10 to 25, the disabled **Loading…** action followed Load limit back to Settings. Closing Settings returned progress to the preset area. Reopening showed **Done** when the new page arrived, with 25 cards.
+- Reviewed Arabic menu arrows and Layout at 320px and the scrollable column list at 360px height. Scoped axe scans of Settings and all three editors reported no WCAG 2.0/2.1 A/AA violations. No physical-device or screen reader review.
+
+## Phone sorting
+
+- Working tree based on `c0e23f2`: `pnpm typecheck` and `pnpm build-storybook --quiet` passed. **Start here → Phone sorting** opened a 390px canvas. In Chromium, the first direction opened the rules view, a second field used a nested picker and changing the primary direction preserved the secondary rank after switching to Table.
+- Checked single-field replacement, Back, Escape, rejected sorting, individual removal, reopening, the final available field, and resizing across 640/641px. After adding the last field, focus moved to its direction when the add button disappeared. Closing during a server sort moved progress to the toolbar.
+- Footer follow-up: the phone filter and sort journeys passed. With a simulated server request at 390px, the disabled **Sorting…** button showed a spinner while Close remained available. **Done** returned focus to Sort without displaying a count or starting another refresh.
+- Reviewed 320px Arabic and 390px English layouts, including a 360px-high viewport. Scoped axe scans of the field picker, applied rules and nested direction list reported no WCAG 2.0/2.1 A/AA violations. Touch was emulated; no physical-device or screen reader review.
+
 ## Gallery with mobile filters
 
 Merging `e99321b` into `94b62f3`: typecheck, the static Storybook build and four focused Chromium journeys passed (server refresh, nested phone filters, narrow localized cards and bulk selection across layouts). With simulated server responses at 390px, **Effort greater than 10** showed disabled loading feedback, then **Show 8 results**. Closing the sheet revealed eight cards. Widening to 1050px preserved all eight matches in Table.

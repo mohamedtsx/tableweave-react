@@ -5,10 +5,10 @@ type Phrase = (label: string) => string;
 type Count = (count: number) => string;
 
 export interface Messages {
-  common: Text<"apply" | "clearSearch" | "noMatches" | "noFields" | "remove" | "retry"> & { close: Phrase };
+  common: Text<"apply" | "done" | "clearSearch" | "noMatches" | "noFields" | "remove" | "retry"> & { close: Phrase };
   pagination: Text<"label" | "previous" | "next" | "empty"> & { page: Count; range: (first: number, last: number, total: number) => string };
-  settings: Text<"label" | "columns" | "limit" | "layout" | "table" | "gallery" | "singleLine" | "verticalLines" | "back"> & { required: Phrase };
-  sorting: Text<"label" | "rules" | "by" | "multiHint" | "singleHint" | "fieldHint" | "about" | "back" | "backRules" | "search" | "fields" | "direction" | "ascending" | "descending" | "order" | "add" | "changeField" | "clear"> & {
+  settings: Text<"label" | "columns" | "limit" | "layout" | "table" | "gallery" | "singleLine" | "verticalLines" | "back" | "pending"> & { required: Phrase };
+  sorting: Text<"label" | "rules" | "by" | "multiHint" | "singleHint" | "fieldHint" | "about" | "back" | "backRules" | "search" | "fields" | "direction" | "ascending" | "descending" | "order" | "add" | "changeField" | "pending"> & {
     applied: Count; directionFor: (field: string, direction: string) => string; remove: Phrase; priority: (rank: number, direction: string) => string;
   };
   filters: Text<"label" | "builder" | "match" | "all" | "any" | "options" | "duplicate" | "negate" | "add" | "clear" | "by" | "operators" | "value" | "backFields" | "backOperators" | "search" | "fields" | "enterText" | "number" | "min" | "max" | "decrement" | "increment" | "choose" | "placeholder" | "chooseMany" | "boolean" | "true" | "false" | "relative" | "presets" | "loadingOptions" | "optionsFailed" | "searchOptions" | "noOptions" | "loadMore"> & {

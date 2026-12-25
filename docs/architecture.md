@@ -40,6 +40,8 @@ src/
     │   ├── selection/                # Floating bulk actions
     │   └── details/                  # Deprecated built-in drawer
     └── ui/
+        ├── editor-sheet/             # Mobile Filters, Sort and Settings panels, nested editors and footer action
+        ├── rule.css                  # Shared filter and sort rule sizing and borders
         ├── searchable-picker/       # Inline HeroUI SearchField and ListBox
         ├── icons/                    # Typed Icon, SVG assets, styles, attribution
         └── value-editor-popover/     # Shared popover and its styles
