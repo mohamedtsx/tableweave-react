@@ -42,3 +42,45 @@
 .tw-limit-check {
   margin-inline-start: auto;
 }
+
+.tw-layout-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.tw-layout-switches {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tw-layout-switches .tw-settings-option {
+  justify-content: space-between;
+}
+
+.tw-layout-choices + .tw-layout-switches {
+  margin-block-start: 1rem;
+}
+
+.tw-layout-card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  min-block-size: 4rem;
+  padding-block: 0.5rem;
+  border: 1px solid var(--separator);
+}
+
+.tw-layout-card[data-selected] {
+  border: 2px solid var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.tw-layout-card[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tw-layout-icon {
+  color: var(--muted);
+}

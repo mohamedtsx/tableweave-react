@@ -37,6 +37,8 @@ export const ar: Messages = {
     columns: "الأعمدة الظاهرة",
     limit: "عدد الصفوف لكل صفحة",
     layout: "التخطيط",
+    table: "جدول",
+    gallery: "معرض",
     singleLine: "عرض نص الخلايا في سطر واحد",
     verticalLines: "إظهار الخطوط بين الأعمدة",
     back: "عودة",

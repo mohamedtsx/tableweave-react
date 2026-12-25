@@ -8,7 +8,7 @@ export type Config = {
   mode: "client" | "server"; renderer: "styled" | "headless"; dataset: Dataset;
   locale: "en" | "ar-EG" | "fr-FR"; policy: "accept" | "reject" | "local";
   selection: "all" | "eligible" | "none" | "off"; sort: "off" | "single" | "multi";
-  pagination: boolean; filters: boolean; settings: boolean; details: boolean;
+  pagination: boolean; filters: boolean; settings: boolean; gallery: boolean; details: boolean;
   toolbarActions: boolean; rowActions: boolean; bulkActions: boolean; customCells: boolean;
   presets: readonly PresetId[]; directory: DirectoryMode; recovery: Recovery;
   startingSearch: "none" | "no-matches";
@@ -19,7 +19,7 @@ export type Config = {
 export const defaults: Config = {
   mode: "client", dataset: "full", renderer: "styled", locale: "en",
   presets: ["status", "search", "region", "planned"], filters: true, sort: "single", pagination: true,
-  settings: true, customCells: true, selection: "eligible", details: true, toolbarActions: true, rowActions: true, bulkActions: true,
+  settings: true, gallery: true, customCells: true, selection: "eligible", details: true, toolbarActions: true, rowActions: true, bulkActions: true,
   policy: "accept", startingSearch: "none", recovery: "ready", directory: "normal",
   refreshEffect: "dim", responses: "delayed",
 };

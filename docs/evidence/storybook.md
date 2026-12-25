@@ -1,5 +1,13 @@
 # Storybook playground checks
 
+## Gallery and layout selection
+
+- Working tree based on `9569db7`, Node 24.22.0 and pnpm 10.13.1: typecheck, package build and `publint`, and the static Storybook build passed. Served under `/tableweave/` in Chromium.
+- At 320 and 390 CSS px, the Playground showed one card per displayed record with no page overflow. Checked a wrapping updated title, readable status, emulated touch Open, Escape focus return, keyboard Replace, mixed selection, disabled blocked records and select/deselect across two pages. Reviewed the English and Arabic picker and the localized date within English sample content.
+- In a wide window, resizing the table container from 640 to 639 px switched from grid to list. With search, status and descending effort sort active, the second simulated server page kept its three IDs, selection, query and last proposal. Switching during a delayed page request preserved its original deadline and disabled obsolete selection and actions. A manual choice, including pressing the current default, survived resizing. Verified multiple columns on widening Gallery.
+- Checked recovery, hidden table-only controls, restored checkbox values, focus when a resize removes the focused setting or record, and table-only behavior with Gallery disabled. Server pages were simulated. No physical-device or screen reader session, real backend or visual sign-off.
+- Six focused Playwright journeys passed initially. After the framing refactor, reran the three covering the workspace, narrow canvas and selection; all passed. At 320 px LTR, 390 px RTL and 1440 px LTR the toolbar, cards and pager shared both edges. Gallery had a 1 px toolbar border and no outer or footer border. Verified the open builder at 1440 px, loading and empty results at 390 px, and restoration of the Table frame and footer divider at 320 and 1440 px.
+
 ## Retained rows and loading placement
 
 - On the working tree based on `65b3127`, `pnpm typecheck`, `pnpm check:package`, `pnpm build-storybook`, and five focused Playwright journeys passed against the static build under `/tableweave/`.

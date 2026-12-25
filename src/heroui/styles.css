@@ -2,6 +2,7 @@
 @import "./features/pagination/pagination.css";
 @import "./ui/value-editor-popover/popover.css";
 @import "./features/settings/settings.css";
+@import "./features/gallery/gallery.css";
 @import "./features/sorting/sort.css";
 @import "./features/recovery/recovery.css";
 @import "./features/filters/filters.css";
