@@ -40,6 +40,7 @@
 }
 
 .tw-rule-button { height: 28px; }
+.tw-rule-operator { padding-inline: 0.5rem; font-size: var(--text-sm); }
 
 .tw-filters-clear { margin-inline-start: auto; }
 .tw-filters-active { color: var(--accent); }

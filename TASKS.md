@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[Single-operator shortcut (#24)](https://github.com/mohamedtsx/tableweave-react/issues/24) — verified locally:** Reproduced the one-item menu on `9569db7`. In a controlled Chromium fixture at 1280 and 390 px, the [styled rule editor](docs/behavior.md#presets-and-filter-rules) opened **Customer is** with option search focused. Keyboard and pointer add/edit, Back, Escape with page and selection preserved, fixed operator text, and explicit multi-operator and operand-free choices passed. Typecheck and package lint passed.
+
 **Pulse preview interaction — verified locally:** The preview identifies the hold and resumes normal requests after an accepted query change. **Resume results** ends the preview without reloading the current page. In-app Chromium checks and three focused Playwright journeys passed.
 
 **Data-cell pulse preview — verified locally:** Pulse fades only content inside data cells. **Watch the pulse** holds a tab refresh with its spinner after the last preset. Typecheck, the static build, four focused Playwright checks, and [direct opacity and spinner checks](docs/evidence/storybook.md#retained-rows-and-loading-placement) passed.
