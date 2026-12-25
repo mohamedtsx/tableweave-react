@@ -9,9 +9,9 @@ import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
 import { Presets } from "../features/filters/presets/presets.js";
-import { Pagination } from "../features/pagination/pagination.js";
-import { Recovery, RefreshIndicator } from "../features/recovery/recovery.js";
-import type { TableRecovery } from "../features/recovery/recovery.js";
+import { pageSummary, Pagination } from "../features/pagination/pagination.js";
+import { Recovery, RecoveryStatus, RefreshIndicator } from "../features/recovery/recovery.js";
+import type { TableRecovery, TableRefreshEffect } from "../features/recovery/recovery.js";
 import { Bulk } from "../features/selection/bulk.js";
 import type { BulkSelection } from "../features/selection/bulk.js";
 import type { TableLayout } from "../features/settings/layout.js";
@@ -27,6 +27,8 @@ export interface DataTableProps<T> {
   getRowLabel?: (row: T) => string;
   showSettings?: boolean;
   recovery?: TableRecovery;
+  /** Retained-row treatment while refreshing. Defaults to "dim". */
+  refreshEffect?: TableRefreshEffect;
   bulkActions?: (selection: BulkSelection<T>) => ReactNode;
   toolbarActions?: ReactNode;
   /** Render app actions, such as opening a drawer or navigating to a record by ID. */
@@ -52,11 +54,29 @@ function SelectionBox({ label, disabled, variant = "secondary" }: { label: strin
   );
 }
 
-export function DataTable<T>({ table, label, getRowLabel, showSettings = false, recovery: status, bulkActions, toolbarActions, rowActions, details }: DataTableProps<T>) {
+export function DataTable<T>({
+  table, label, getRowLabel, showSettings = false, recovery: status, refreshEffect = "dim",
+  bulkActions, toolbarActions, rowActions, details,
+}: DataTableProps<T>) {
   const { messages } = useMessages();
   const [layout, setLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
   const frame = useRef<HTMLDivElement>(null);
+  const actionSizes = useRef<ResizeObserver>(null);
   const resultsId = useId();
+  const measureActionSize = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+    // Obsolete rows remove the actions. Keep their width and the height of
+    // each action group, including groups that wrap on narrow screens.
+    const observer = actionSizes.current ??= new ResizeObserver((entries) => {
+      for (const { target, borderBoxSize: [size] } of entries) {
+        if (!(target instanceof HTMLElement) || target.closest(".tw-table-content[data-obsolete]")) continue;
+        if (target.classList.contains("tw-row-tools")) target.style.setProperty("--tw-actions-height", `${size.blockSize}px`);
+        else target.style.setProperty("--tw-actions-width", `${size.inlineSize}px`);
+      }
+    });
+    observer.observe(element, { box: "border-box" });
+    return () => observer.unobserve(element);
+  }, []);
   const measureHeader = useCallback((header: HTMLTableSectionElement | HTMLDivElement | null) => {
     const scroll = header?.closest<HTMLElement>(".tw-table-scroll");
     if (!header || !scroll) return;
@@ -80,6 +100,8 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const selectable = !blocked && (selection === true || typeof selection === "function");
   const obsolete = retained?.obsolete === true;
   const busy = recovery?.kind === "refreshing";
+  const hasRows = rows.length > 0;
+  const hasRowTools = Boolean(details || rowActions);
   const selectedIds = selectable ? Object.entries(table.getState().rowSelection).flatMap(([id, selected]) => selected ? [id] : []) : [];
   const eligible = selectable ? rows.filter((row) => row.getCanSelect()) : [];
   const eligibleIds = new Set(eligible.map(({ id }) => id));
@@ -89,7 +111,6 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
   const sortable = table.getAllLeafColumns().some((column) => column.getCanSort());
   const sorting = table.getState().sorting;
   const builder = getTableweaveBuilder(table);
-  const hasPresets = Boolean(builder?.presets.length);
   const hasTabs = builder?.presets.some((preset) => preset.kind === "tabs" && preset.options.length > 0);
   const empty: TableRecovery | undefined = retained ? undefined : recovery ?? (table.getRowCount() === 0
     ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined);
@@ -98,13 +119,12 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
     const loaded = table.getCoreRowModel().rowsById;
     if (Object.hasOwn(loaded, id)) return loaded[id].original;
   }, busy, frame);
-  const hasRowTools = Boolean(details || rowActions);
   const controls = (id: string, kind: Control) => {
     // A collection can still have mounted cells from the outgoing page.
     if (!model || !Object.hasOwn(model.rowsById, id)) return null;
     const row = model.rowsById[id].original;
     if (kind === "selection") return <SelectionBox label={messages.selection.row(getRowLabel?.(row) ?? id)} disabled={obsolete || !eligibleIds.has(id)} />;
-    return <div className="tw-row-tools">
+    return <div className="tw-row-tools" ref={measureActionSize}>
       {details && <Button size="sm" variant="ghost" aria-label={messages.details.forRow(getRowLabel?.(row) ?? id)}
         aria-haspopup="dialog" isDisabled={obsolete} onPress={(event) => {
           if (event.target instanceof HTMLElement) record.open(id, event.target);
@@ -112,19 +132,39 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
       {!obsolete && rowActions?.({ id, row, busy })}
     </div>;
   };
-  const pending = recovery?.kind === "refreshing" ? recovery.pending : undefined;
-  const toolbar = (filter?: ReactNode) => {
-    const hasQuery = Boolean(filter || sortable);
-    const queryBusy = busy && pending === "query" && hasQuery;
+  const pending = busy ? recovery.pending : undefined;
+  const presetTarget = typeof pending === "object" ? pending.presetId : undefined;
+  const pendingPreset = builder?.presets.find((preset) => preset.id === presetTarget &&
+    (preset.kind !== "tabs" || preset.options.length > 0));
+  const pendingAtPresetEnd = pendingPreset?.kind === "tabs" || (pending === "page-size" && !!hasTabs);
+  const pendingPage = Boolean(showPager && (pending === "page" || (pending === "page-size" && !pendingAtPresetEnd)));
+  const pendingFilter = pending === "filter" && !!builder?.enabled;
+  const pendingSort = pending === "sort" && sortable;
+  const pendingQuery = pending === "query" && (sortable || !!builder?.enabled);
+  const sharedProgress = !pendingPreset && !pendingAtPresetEnd && !pendingPage && !pendingFilter && !pendingSort && !pendingQuery;
+  const summary = showPager ? pageSummary(page, rows.length, messages.pagination) : "";
+  const copy = messages.recovery;
+  const announcement = busy ? obsolete ? copy.refreshing : copy.refreshCurrent
+    : retained || empty?.kind === "error" ? "" : empty ? copy[empty.kind] : `${copy.ready} ${summary}`.trimEnd();
+
+  const toolbar = (filter?: ReactNode, pendingBesideFilter = false) => {
     return <Toolbar
-      presets={hasPresets ? <Presets builder={builder} resultsId={resultsId} refreshing={busy && !queryBusy}
-        pendingPreset={typeof pending === "object" ? pending.presetId : undefined} /> : undefined}
-      refresh={!hasPresets && (busy || selectable || hasQuery || showSettings || toolbarActions)
-        ? <RefreshIndicator active={busy && !queryBusy} local={false} /> : undefined}
+      presets={builder && builder.presets.length > 0
+        ? <Presets builder={builder} resultsId={resultsId} pendingPreset={pendingPreset?.id} pendingAtEnd={pendingAtPresetEnd} />
+        : undefined}
       selectable={selectable}
       bulk={selectedIds.length ? (restore) => <Bulk table={table} ids={selectedIds} busy={busy} obsolete={obsolete} actions={bulkActions}
         onClear={() => { restore(); table.resetRowSelection(true); }} /> : undefined}
-      query={hasQuery ? <><RefreshIndicator active={queryBusy} local={false} />{filter}{sortable && <Sort table={table} />}</> : undefined}
+      query={filter || sortable ? <>
+        {filter && <div className="tw-refresh-control">
+          <RefreshIndicator active={pendingQuery || pendingBesideFilter} />
+          {filter}
+        </div>}
+        {sortable && <div className="tw-refresh-control">
+          <RefreshIndicator active={pendingSort || (!filter && pendingQuery)} />
+          <Sort table={table} />
+        </div>}
+      </> : undefined}
       settings={showSettings && <Settings table={table} layout={layout} onLayoutChange={setLayout} />}
       actions={toolbarActions} />;
   };
@@ -137,6 +177,7 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
           <Table.Content
             aria-label={label}
             className="tw-table-content"
+            data-obsolete={obsolete || undefined}
             data-single-line={layout.singleLine || undefined}
             data-vertical-lines={layout.verticalLines || undefined}
             selectionMode={selectable ? "multiple" : "none"}
@@ -184,17 +225,21 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
                   </Table.Column>
                 );
               })}
-              {hasRowTools && <Table.Column id="actions" className="tw-table-heading">{messages.details.actions}</Table.Column>}
+              {hasRowTools && <Table.Column id="actions" className="tw-table-heading tw-table-actions-heading" ref={measureActionSize}>
+                {messages.details.actions}
+              </Table.Column>}
             </Table.Header>
-            <Table.Body items={rows} dependencies={[table.getVisibleLeafColumns(), selectable, hasRowTools]} renderEmptyState={empty ? () => (
-              <div className="tw-table-body-state"><Recovery state={empty} /></div>
+            <Table.Body className="tw-table-body" data-has-rows={hasRows || undefined}
+              data-refresh-effect={hasRows ? refreshEffect : undefined} data-refreshing={busy && hasRows || undefined}
+              items={rows} dependencies={[table.getVisibleLeafColumns(), selectable, hasRowTools]} renderEmptyState={empty ? () => (
+              <div className="tw-table-body-state"><Recovery state={empty} focusFallback={frame} /></div>
             ) : undefined}>
               {(row) => (
                 <Table.Row id={row.id}>
                   {selectable && <Table.Cell><RowControl id={row.id} kind="selection" /></Table.Cell>}
                   {row.getVisibleCells().map((cell) => (
                     <Table.Cell key={cell.id} className="tw-table-data-cell">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      <div className="tw-table-cell-content">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
                     </Table.Cell>
                   ))}
                   {hasRowTools && <Table.Cell><RowControl id={row.id} kind="actions" /></Table.Cell>}
@@ -209,10 +254,17 @@ export function DataTable<T>({ table, label, getRowLabel, showSettings = false, 
 
   return (
     <div className="tw-table-frame" ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      {builder ? <Filters builder={builder} toolbar={toolbar} /> : toolbar()}
-      {retained?.kind === "refresh-error" && <Recovery state={retained} />}
-      {grid}
-      {showPager && <Pagination table={table} page={page} disabled={!!table.options.manualPagination && obsolete} />}
+      {builder ? <Filters builder={builder} toolbar={toolbar} pending={pendingFilter} /> : toolbar()}
+      {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
+      <div className="tw-table-results">
+        {busy && <div className="tw-refresh-label" aria-hidden="true" data-shared={sharedProgress || undefined}>
+          <RefreshIndicator active={sharedProgress || !!pendingPreset || pendingAtPresetEnd} />
+          {!obsolete && copy.updating}
+        </div>}
+        {grid}
+      </div>
+      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage} disabled={!!table.options.manualPagination && obsolete} />}
+      <RecoveryStatus message={announcement} />
       {details && record.panel}
     </div>
   );

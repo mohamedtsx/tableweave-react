@@ -46,7 +46,7 @@ function SummaryTrigger({ range, label, summary, showLabel, pending }: NonNullab
           {summary && showLabel && <><bdi>{label}</bdi>{": "}</>}
           <bdi>{summary ?? label}</bdi>
         </span>
-        {pending ? <Spinner size="sm" aria-hidden="true" /> : <TriggerIndicator />}
+        <TriggerIndicator>{pending ? <Spinner size="sm" aria-hidden="true" /> : undefined}</TriggerIndicator>
       </Trigger>
     </DateField.Group>
   );
