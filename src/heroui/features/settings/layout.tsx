@@ -19,12 +19,11 @@ export function Layout({ choice, value, onChange }: {
   return <>
     {choice && (
       <RadioGroup aria-label={settings.layout} orientation="horizontal" variant="secondary" className="tw-layout-choices"
-        value={choice.value} onChange={(next) => {
-          if (next === "table" || next === "gallery") choice.choose(next);
+        value={choice.selected} onChange={(next) => {
+          if (next === "auto" || next === "table" || next === "gallery") choice.choose(next);
         }}>
-        {(["table", "gallery"] as const).map((name) => (
-          // Pressing the active responsive default is an explicit choice too.
-          <Radio key={name} value={name} onPress={name === choice.value ? () => choice.choose(name) : undefined}>
+        {(["auto", "table", "gallery"] as const).map((name) => (
+          <Radio key={name} value={name}>
             <Radio.Content className="tw-editor-radio-row tw-layout-card">
               <Icon name={name} className="tw-layout-icon" />
               <Label>{settings[name]}</Label>

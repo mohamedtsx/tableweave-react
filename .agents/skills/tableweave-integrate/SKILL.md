@@ -1,6 +1,6 @@
 ---
 name: tableweave-integrate
-description: Add or adapt a Tableweave table in an existing React app, including responsive cards (Gallery), filters, actions and server paging. Inspect installed support, agree on behavior and files, and wait for approval before editing.
+description: Add or adapt a Tableweave table in an existing React app, including saved Settings, responsive cards (Gallery), filters, actions and server paging. Inspect installed support, agree on behavior and files, and wait for approval before editing.
 metadata:
   status: internal-preview
 ---
@@ -38,6 +38,8 @@ After presenting the plan, ask **“Approve this table plan and these file chang
 Use only the installed public entries. Wire the complete table into the approved screen using the app's domain types, data/auth ownership, routes, localization, styling and real approved actions. Reuse app primitives. A fixture-only preview is complete only if it was approved; no fake rows or dead actions in an app integration. Don't hide unsupported operations by approximating them on a page.
 
 For [responsive presentation](references/integration.md#responsive-presentation), keep one table instance, query and pager. Use the installed renderer's controls. Only add a card renderer when approved and supported.
+
+For [saved Settings](references/integration.md#settings-and-preferences), separate sparse overrides from the accepted query. Confirm the app's storage scope, load-limit precedence and Reset behavior before adding writes.
 
 For server paging, reuse the app's query/cache layer. Reflect accepted intent while a request is pending. Keep displayed rows, totals and page coordinates together under the app's retention policy. Follow the [server page](references/integration.md#known-total-server-page) and [progress](references/integration.md#retained-request-feedback) guidance. Keep option loaders stable as labels and rows change. Discard scoped data on access loss, including cached choices and selected labels.
 

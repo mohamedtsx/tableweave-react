@@ -56,18 +56,22 @@ test("stored builder separates duplicate rule identities and rejects invalid lin
   }
 });
 
-test("server HTML includes the required column but omits initially hidden headers and cells", async ({ page }) => {
+test("server HTML keeps the required column and restores only optional columns from preferences", async ({ page }) => {
   const rows = [{ id: "A1", language: "French" }];
-  function Articles() {
-    const table = useTableweave({ rows, initialColumnVisibility: { id: false, language: false }, columns: [
+  function Articles({ restore }: { restore: boolean }) {
+    const table = useTableweave({ rows, initialColumnVisibility: { id: false, language: false },
+      preferences: restore ? { columnVisibility: { id: false, language: true } } : undefined, columns: [
       { id: "id", header: "Reference", accessor: row => row.id },
       { id: "language", header: "Language", accessor: row => row.language },
     ] });
     return createElement(DataTable<typeof rows[number]>, { table, label: "Articles" });
   }
-  await page.setContent(renderToString(createElement(Articles)));
+  await page.setContent(renderToString(createElement(Articles, { restore: false })));
   await expect(page.getByRole("columnheader")).toHaveText(["Reference"]);
   await expect(page.locator("tbody td")).toHaveText(["A1"]);
+  await page.setContent(renderToString(createElement(Articles, { restore: true })));
+  await expect(page.getByRole("columnheader")).toHaveText(["Reference", "Language"]);
+  await expect(page.locator("tbody td")).toHaveText(["A1", "French"]);
 });
 
 test("the public manager opens its guide and reproduces a shared scenario", async ({ page }) => {
@@ -476,6 +480,55 @@ test("Gallery stays stable when shorter cards release a scrollbar gutter", async
   await expect(grid).toBeVisible();
 });
 
+test("controlled layout choices follow the table width and reset together with the load limit", async ({ page }) => {
+  await page.goto(`${canvas}&args=mode:server;responses:immediate`);
+  const panel = page.getByRole("region", { name: "Live table" });
+  const grid = panel.getByRole("grid", { name: "Project work" });
+  const gallery = panel.getByRole("list", { name: "Project work" });
+  const pager = panel.getByRole("navigation", { name: "Table pages" });
+  const settings = panel.getByRole("button", { name: "Settings", exact: true });
+  const resize = (width: string) => panel.evaluate((element, value) => { element.style.width = value; }, width);
+  async function chooseLayout(name: "Gallery" | "Table") {
+    await settings.press("Enter");
+    await page.getByRole("button", { name: "Layout 0" }).press("Enter");
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
+    await page.getByRole("radio", { name, exact: true }).press("Space");
+    await page.keyboard.press("Escape");
+    await expect(settings).toBeFocused();
+  }
+
+  await expect(grid).toBeVisible();
+  await chooseLayout("Gallery");
+  await expect(gallery).toBeVisible();
+  // Keep the viewport wide: the narrow frame has room for one card, with space left over.
+  await resize("500px");
+  const card = gallery.getByRole("article").first();
+  await expect(card).toBeVisible();
+  const width = await card.evaluate(element => element.getBoundingClientRect().width);
+  expect(width).toBeGreaterThanOrEqual(280);
+  expect(width).toBeLessThanOrEqual(420);
+  await chooseLayout("Table");
+  await expect(grid).toBeVisible();
+  await resize("");
+  await expect(gallery).toBeVisible();
+  await expect(page.locator('pre[aria-label="Last proposal"]')).toHaveText("No changes proposed yet.");
+
+  await settings.press("Enter");
+  await page.getByRole("button", { name: /Load limit/ }).press("Enter");
+  await page.getByRole("radio", { name: "25", exact: true }).press("Space");
+  await page.keyboard.press("Escape");
+  await expect(pager).toContainText("1–25 of 48");
+  await pager.getByRole("button", { name: "Next page" }).click();
+  await expect(pager).toContainText("26–48 of 48");
+  await settings.press("Enter");
+  await page.getByRole("button", { name: "Reset to defaults" }).press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(pager).toContainText("1–10 of 48");
+  await expect(grid).toBeVisible();
+  await resize("500px");
+  await expect(gallery).toBeVisible();
+});
+
 test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${canvas}&args=locale:ar-EG`);
@@ -555,8 +608,9 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await page.getByRole("button", { name: "Layout 0", exact: true }).press("Enter");
   const layout = page.getByRole("dialog", { name: "Layout", exact: true });
   await expect(layout).toBeFocused();
-  await expect(page.getByRole("radio", { name: "Gallery" })).toBeChecked();
-  await page.getByRole("radio", { name: "Gallery" }).press("ArrowLeft");
+  const auto = layout.getByRole("radio", { name: "Auto" });
+  await expect(auto).toBeChecked();
+  await auto.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
   await page.getByRole("switch", { name: "Keep cell text on one line" }).press("Space");
   await page.getByRole("switch", { name: "Show vertical lines" }).press("Space");
@@ -577,6 +631,20 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("gridcell", { name: /Nov 1, 2026.*11:59/ })).toBeVisible();
   await expect(table.getByRole("row", { name: "TW-002" }).getByRole("gridcell", { name: /Nov 2, 2026.*12:00/ })).toBeVisible();
+  await page.setViewportSize({ width: 960, height: 844 });
+  await settings.press("Enter");
+  await page.getByRole("button", { name: "Layout 2", exact: true }).press("Enter");
+  await expect(page.getByRole("radio", { name: "Table", exact: true })).toBeChecked();
+  await page.getByRole("button", { name: "Back to Settings" }).press("Enter");
+  await page.getByRole("button", { name: "Reset to defaults" }).press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(table).toBeVisible();
+  await expect(table.getByRole("columnheader", { name: /Updated/ })).toHaveCount(0);
+  await expect(table).not.toHaveAttribute("data-single-line", "true");
+  await expect(table).not.toHaveAttribute("data-vertical-lines", "true");
+  await expect(page.locator('pre[aria-label="Last proposal"]')).toHaveText("No changes proposed yet.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();
   await bulk.getByRole("button", { name: "Clear selection" }).press("Enter");
   await expect(bulk).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "All work" })).toBeFocused();

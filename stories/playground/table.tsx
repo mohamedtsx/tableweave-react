@@ -3,7 +3,7 @@ import { flexRender } from "@tanstack/react-table";
 import type { Row, Table } from "@tanstack/react-table";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { getTableweaveBuilder, getTableweavePage, useTableweave } from "tableweave";
-import type { TableweaveOptions, TableweavePage, TableweaveQuery } from "tableweave";
+import type { TableweaveOptions, TableweavePage, TableweavePreferences, TableweaveQuery } from "tableweave";
 import { DataTable } from "tableweave/heroui";
 import type { TablePendingTarget, TableRecovery } from "tableweave/heroui";
 import { serverCriteria } from "./config.js";
@@ -93,7 +93,9 @@ export function ServerTable(props: Props) {
   const pending = (config.recovery === "ready" || config.recovery === "tab-refresh") && !current ? target : undefined;
   const page = immediate && !ready ? fixturePage(matching, pageIndex, pageSize)
     : recovery === "ready" || retains(recovery) ? response?.page : undefined;
-  const table = useTableweave({ ...options, initialColumnVisibility, query, onQueryChange: onQuery, server: { page } });
+  const [preferences, setPreferences] = useState<TableweavePreferences>({});
+  const table = useTableweave({ ...options, initialColumnVisibility, query, onQueryChange: onQuery, server: { page },
+    preferences, onPreferencesChange: setPreferences, defaultPageSize: 10 });
   const empty = page?.rowCount === 0 && recovery === "ready" ? (rows.length ? "no-results" : "empty") : undefined;
   return <Preview {...props} table={table} recoveryState={recovery} pending={pending}
     automaticallyObsolete={!current} empty={empty} restore={() => {

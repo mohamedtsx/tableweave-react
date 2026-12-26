@@ -50,6 +50,27 @@ return <DataTable table={table} label={label} recovery={recovery} rowActions={ro
 - Keep requests and authorized choice loaders app-owned. Validate response row IDs/types, count and actual page facts before caching, using existing schemas. For richer endpoints, allowlist fields/operations and serialize normalized effective filters, ordered sorts with a deterministic tie-breaker, and pagination in the scope-aware request key. Ignore drafts, presentation state and obsolete responses. Use cancellation/late-response protection. Apply criteria to all eligible records before paging, never to the returned slice.
 - Retain a snapshot only within app policy and scope. Mark older-criteria results obsolete while loading or on refresh failure. On access loss hide rows/totals/actions immediately and clear scope-bound cache/UI as appropriate; a keyed scoped remount may help with table-local selection/details. Preserve existing offline/fallback paths and never replace the app's authorization or mutation logic.
 
+## Settings and preferences
+
+Check the [0.1.6 capabilities](features.md#version-specific-capabilities) first. Omit `preferences` for per-mount Settings. To control Settings, pass the app's current overrides (including `{}` for defaults) and accept changes promptly. Query control is independent. For example, with an app-owned server page:
+
+```tsx
+import type { TableweavePreferences } from "tableweave";
+
+// Inside the table component, using the app's validated settings and handler:
+const preferences: TableweavePreferences = savedOverrides ?? {};
+const table = useTableweave({
+  columns, query, onQueryChange, server: { page: snapshot },
+  preferences, onPreferencesChange, defaultPageSize: 25,
+});
+return <DataTable table={table} label={label} recovery={recovery} showSettings />;
+```
+
+- **Store overrides only.** All fields are optional: `layout?: { desktop?: "table" | "gallery"; mobile?: "table" | "gallery" }`, `pageSize?: number`, `columnVisibility?: Record<string, boolean>`, `singleLineCells?: boolean`, `verticalLines?: boolean`. Replace this table's overrides with the callback's complete next value. Merging into the old object can resurrect cleared settings. Omitted values inherit current defaults, including `initialColumnVisibility`. Ignore invalid values and unknown or required column IDs.
+- **Resolve paging once.** Build the accepted query using a valid explicit URL size first, then a supported saved size, then the configured default (25 in the example). Preserve the distinction between absent and explicit sizes through URL validation. Use that same query for the first request, cache key and controls. `defaultPageSize` sets the Reset target; it doesn't override accepted pagination. A different Load limit proposes page one through `onQueryChange`. Never issue a second record read from the preference callback.
+- **Reset to defaults** clears all overrides for this table, including both layout widths, visibility, both switches and remembered size. If the current load limit differs from `defaultPageSize`, Reset proposes the default size on page one. Otherwise keep the page. Preserve filters, sorting, selection and other tables.
+- **Persist safely.** Only explicit Settings edits trigger saves. Update controlled state immediately; debounce storage writes per account and stable table key. Authorize and validate server reads and writes. Keep the latest edit through slow responses or save failures and use the app's recovery policy. On logout, account change or access loss, cancel pending saves, discard scoped state and ignore late responses. Never save on resize, hydration or incoming query/history changes. Display-only edits must not navigate, invalidate lists or fetch records.
+
 ## Applied choice labels
 
 Consider a bookmark with two filters: **Assignee is Nadia** and **Status is Closed**. Even if Nadia has no closed records, the user needs her name to understand and remove the filter.
@@ -62,7 +83,7 @@ Verify a fresh direct link with no matches, then Back/Forward and removal of an 
 
 ## Stable choice loaders
 
-The styled picker in npm `0.1.4` compares `ChoiceSource.load` by reference. Recreating the function can replace a visible list with **Loading options…** even on a cache hit. Pass updated labels through `items` and keep the loader stable while the authorized option source stays the same.
+The styled picker uses `ChoiceSource.load` identity. Recreating the function can replace a visible list with **Loading options…** even on a cache hit. Pass updated labels through `items` and keep the loader stable while the authorized option source stays the same.
 
 For example, in a component with a stable authorized client, use React's `useCallback` and the `ChoiceSource` type from `tableweave`. Adapt `client.assignees` to the app's existing reader. Here `scopeId` identifies the current access scope and `teamId` restricts the available people:
 
@@ -110,7 +131,9 @@ Keep these behaviors distinct when supported:
 
 | What adapts | What drives it |
 | --- | --- |
-| Table or Gallery | Table frame width below `gallery.breakpoint` (default 640 CSS px) shows cards. `minCardWidth` defaults to 280 CSS px. Automatic switching works without Settings. If enabled, Settings → Layout lets a user override it until remount. |
+| Table or Gallery | With `gallery`, automatic switching uses table frame width, even without Settings. Below `gallery.breakpoint` (default 640 CSS px) is mobile/Gallery; at or above it is desktop/Table. |
+| Layout choice (0.1.6) | With Gallery and Settings enabled, **Auto** is selected by default. With controlled preferences, Table or Gallery overrides only the current frame category; Auto removes only that override. With uncontrolled preferences, a manual choice follows resizing across both categories until Auto, Reset or remount. |
+| Card width (0.1.6) | `gallery.minCardWidth` defaults to 280 CSS px; optional `gallery.maxCardWidth` defaults to 420 CSS px. Cards shrink in narrower frames. A sparse last row stays aligned to the logical start. |
 | Compact toolbar | Table container up to 40rem. Tabs fill a row. Search grows beside adjacent fields in preset order and wraps when needed. |
 | Filters, Sort and Settings editors | Viewport up to 40rem opens bottom sheets. A narrow panel on a wide screen can have compact controls with desktop editors. |
 | Bulk actions | The floating count and × use the existing selection. Supply approved controls via `bulkActions`; the renderer opens them in **Actions** on any screen size. Dismissing preserves selection; × on the bar clears it. Avoid a duplicate Clear button. |
@@ -137,7 +160,8 @@ Add a permanent test only if the app requires it or the developer approves guard
 
 Pick the journey that exposes the agreed risk. Use local/dev data only. Examples:
 
-- **Responsive records:** At 320 and 390 CSS px, check a long name, status and independent selection/action controls by touch and keyboard. Resize the container inside a wide window before any manual layout override. Confirm only the active results are reachable, query/page/selection survive, and switching alone makes no request.
+- **Responsive records:** At 320 and 390 CSS px, check a long name, status and independent selection/action controls by touch and keyboard. Resize the frame inside a wide window and inspect a sparse row in wide Gallery. Confirm only the active results are reachable, query/page/selection survive, and switching alone makes no record request.
+- **Saved Settings:** Override both layouts and revisit. Auto should clear one side; a single Reset should clear both. Check an explicit URL size against a different saved size, Reset with and without a size change, and logout with a pending save. Count preference writes separately from record reads.
 - **Compact controls:** With two applied rules, check the count, open and dismiss an unfinished edit, and verify focus returns with unchanged results. Check Sort and Settings if enabled. Include RTL when relevant.
 - **Server data:** Check page correction, a delayed preset change with one progress indicator, or access loss with no stale rows, totals or actions.
 - **App interactions:** Check an ineligible row, a missing value in a compound cell, or canceling an edit in a deep-linked sheet without losing the query.

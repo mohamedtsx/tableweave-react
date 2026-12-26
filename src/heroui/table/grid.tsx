@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useId, useRef, useState } from 
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
+import { getTablePreferences } from "@/table/preferences.js";
 import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
@@ -30,7 +31,7 @@ export interface DataTableProps<T> {
   label: string;
   getRowLabel?: (row: T) => string;
   showSettings?: boolean;
-  /** Opt into responsive cards and the Table / Gallery picker in Settings. */
+  /** Opt into responsive cards and the Auto / Table / Gallery picker in Settings. */
   gallery?: GalleryOptions<T>;
   recovery?: TableRecovery;
   /** Retained-row treatment while refreshing. Defaults to "dim". */
@@ -65,9 +66,16 @@ export function DataTable<T>({
   bulkActions, toolbarActions, rowActions, details, gallery,
 }: DataTableProps<T>) {
   const { messages } = useMessages();
-  const [tableLayout, setTableLayout] = useState<TableLayout>({ singleLine: false, verticalLines: false });
+  const preferences = getTablePreferences(table);
+  const tableLayout: TableLayout = {
+    singleLine: preferences.value.singleLineCells ?? false,
+    verticalLines: preferences.value.verticalLines ?? false,
+  };
+  function setTableLayout({ singleLine, verticalLines }: TableLayout) {
+    preferences.change({ ...preferences.value, singleLineCells: singleLine, verticalLines });
+  }
   const frame = useRef<HTMLDivElement>(null);
-  const choice = useLayoutChoice(frame, gallery ? gallery.breakpoint ?? 640 : undefined);
+  const choice = useLayoutChoice(frame, gallery ? gallery.breakpoint ?? 640 : undefined, preferences);
   const activeGallery = choice?.value === "gallery" ? gallery : undefined;
   const actionSizes = useRef<ResizeObserver>(null);
   const resultsId = useId();
