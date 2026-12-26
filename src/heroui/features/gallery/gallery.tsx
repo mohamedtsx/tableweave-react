@@ -19,6 +19,8 @@ export interface GalleryOptions<T> {
   breakpoint?: number;
   /** Preferred minimum card width in CSS pixels. Defaults to 280. */
   minCardWidth?: number;
+  /** Maximum card width in CSS pixels. Defaults to 420 and caps the preferred minimum. */
+  maxCardWidth?: number;
 }
 
 export function Gallery<T>({ options, table, rows, label, getRowLabel, selectionLabel, busy, obsolete, actions }: {
@@ -33,8 +35,9 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
   actions?: (row: Row<T>) => ReactNode;
 }) {
   const { messages: { selection } } = useMessages();
-  const { minCardWidth = 280, renderCard } = options;
-  const width = Number.isFinite(minCardWidth) && minCardWidth > 0 ? minCardWidth : 280;
+  const { minCardWidth = 280, maxCardWidth = 420, renderCard } = options;
+  const maximum = Number.isFinite(maxCardWidth) && maxCardWidth > 0 ? maxCardWidth : 420;
+  const minimum = Math.min(maximum, Number.isFinite(minCardWidth) && minCardWidth > 0 ? minCardWidth : 280);
   const selectable = selectionLabel !== undefined;
 
   function renderItem(row: Row<T>) {
@@ -50,7 +53,7 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
     ) : null;
 
     return (
-      <li key={row.id}>
+      <li key={row.id} style={{ maxInlineSize: maximum }}>
         {renderCard({
           id: row.id, row: row.original, busy, obsolete, selected,
           selection: checkbox,
@@ -73,7 +76,7 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
         </Checkbox>
       )}
       <ul className="tw-gallery-list" role="list" aria-label={label}
-        style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${width}px), 1fr))` }}>
+        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minimum}px), 1fr))` }}>
         {rows.map(renderItem)}
       </ul>
     </div>

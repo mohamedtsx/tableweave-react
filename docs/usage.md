@@ -75,7 +75,30 @@ const table = useTableweave({
 return <DataTable table={table} label="Articles" showSettings />;
 ```
 
-For SSR, supply the same initial values on the server and client. An effect runs too late to change the server HTML. Users can reveal columns in **Settings → Shown columns**. The hook reads the map once per mount; to remember choices across reloads, supply saved preferences on the next mount. Hiding a column does not restrict access to the row data.
+For SSR, supply the same initial values on the server and client. An effect runs too late to change the server HTML. Users can reveal columns in **Settings → Shown columns**. The hook reads the initial map once per mount. Hiding a column does not restrict access to the row data.
+
+### Remember personal settings
+
+For controlled settings, keep `TableweavePreferences` (from `tableweave`) in your application. Pass an empty object for a new user. For example, given client `rows` and `columns`:
+
+```tsx
+const [preferences, setPreferences] = useState<TableweavePreferences>(saved);
+const table = useTableweave({
+  rows, columns,
+  initialColumnVisibility: { author: false },
+  initialPageSize: saved.pageSize ?? 25,
+  defaultPageSize: 25,
+  preferences,
+  onPreferencesChange(next) {
+    setPreferences(next);
+    scheduleSave(next);
+  },
+});
+```
+
+`scheduleSave` is app code. Debounce writes per account and table, authorize each write on the server and drop pending work on logout. Store only overrides. Optional fields are `columnVisibility`, `singleLineCells`, `verticalLines`, `pageSize` and `layout` (optional `desktop` and `mobile` choices of `"table"` or `"gallery"`). Auto is an absent choice. **Reset to defaults** clears overrides for the whole table. The required first column stays visible.
+
+For [server paging](server-recipe.md), set the accepted query's page size before fetching: use a valid URL value, then the saved size, then the configured default. Omit `initialPageSize` in server mode. Use `onQueryChange` for page requests. Saving display preferences or resizing must not fetch rows.
 
 ## Show records as cards
 
@@ -93,6 +116,7 @@ Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card
   gallery={{
     breakpoint: 640,
     minCardWidth: 280,
+    maxCardWidth: 420,
     renderCard: ({ row, selection, actions }) => (
       <article>
         {selection}
@@ -105,7 +129,7 @@ Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card
 />
 ```
 
-Both sizes are optional and measured in CSS pixels. Below `breakpoint`, cards appear automatically even without Settings. **Settings → Layout** lets users override the [responsive layout](behavior.md#gallery) until remount. Omit `gallery` for a table at all widths.
+These optional sizes are in CSS pixels; the example shows the defaults. **Settings → Layout → Auto** uses Gallery below `breakpoint`, including when Settings is hidden. With controlled preferences, a manual choice applies on the current side of the breakpoint. Without them, manual choices follow resizing until Auto, Reset or remount. Omit `gallery` for a table at all widths.
 
 Place `selection` and `actions` once each outside other clickable elements. Use `rowActions` for interactive tools so Tableweave can withhold them on obsolete results. The `CardContext<T>` type from `tableweave/heroui` also provides `id`, `selected`, `busy` and `obsolete`. Disable any extra interactions on obsolete cards. Hidden columns do not restrict the fields passed to a card. See the [Playground card](../stories/playground/data.tsx) for an example with status and localized dates.
 

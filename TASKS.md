@@ -1,5 +1,7 @@
 # Delivery queue
 
+**0.1.6 preferences and Gallery sizing — verified locally:** Owner authorized the public API, Auto as the default choice, Reset to defaults, bounded cards, PR to develop and public preview release. [Candidate checks](docs/evidence/0.1.6-preview.md) cover query isolation, required columns, responsive selection, reset and separate packed consumers. Verify CI and registry integrity before handing off.
+
 **0.1.5 npm public preview — published:** Both `latest` and `preview` resolve to [tableweave@0.1.5](https://www.npmjs.com/package/tableweave/v/0.1.5). A clean anonymous `npm install tableweave` matched the [verified release tarball](docs/evidence/0.1.5-preview.md).
 
 **PR #28 stability fixes — verified locally:** Gallery accounts for width gained when the grid scrollbar disappears. Preset and rule labels follow current app values and drop remembered names when the loader changes. [Chromium checks](docs/evidence/storybook.md#pr-28-stability-checks) covered the 646px scroll panel, normal breakpoint crossings and remote labels. Typecheck, package lint and the Storybook build passed.

@@ -13,7 +13,8 @@ Use concrete outcomes rather than feature labels alone: “Status tabs open on A
 ### What users will get
 
 **Columns in initial order:** [Field names with display format and any approved initially hidden columns. For compound cells, name the parts, fallbacks, and raw fields used by search or sort.]
-**Presentation:** [App theme and locale. For narrow layouts, specify Table or automatic Gallery, first-line and supporting fields, existing actions, preset order and any manual override. Identify what stays unchanged on desktop and across resize.]
+**Presentation:** [App theme and locale. Specify Table or automatic Gallery, card width bounds, first-line and supporting fields, existing actions and preset order. Explain Auto, whether manual choices apply to one frame category or both, and what stays unchanged across resize.]
+**Settings:** [Omitted, per mount or app-controlled. Name initial visibility, default load limit and what Reset restores across both widths. State when it returns to page one.]
 
 | Included | What users will see or do | Decision source / owner |
 | --- | --- | --- |
@@ -26,6 +27,7 @@ Use concrete outcomes rather than feature labels alone: “Status tabs open on A
 
 - **Source and permissions:** [Screen, stable row key, authorized records, fields and actions, local data or approved fixture. Name the owners of accepted intent, recovery and any writes.]
 - **Server pages, if used:** [Supported operations, retained snapshot and pending behavior, cache scope, and how a denial clears private data.]
+- **Saved preferences, if used:** [Account and table key, storage owner, authorized reads, debounced saves, failure recovery and cleanup on scope change. Explain how explicit URL size, saved size and default feed the accepted query. Display-only changes cause no record reads.]
 - **Remote choices, if used:** [Where saved IDs get labels on direct entry and zero matches, pending/unavailable copy, what changes the option source, and which row updates preserve the open picker.]
 - **Record view, if used:** [Owner, data source, permissions and open/edit/cancel/close behavior.]
 

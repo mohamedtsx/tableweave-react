@@ -8,6 +8,8 @@ import { compilePresets, defaultPresetValues, presetOwnership } from "./filters/
 import type { BuilderQuery, FilterDates, FilterDefinition, TableweavePreset, TableweaveQuery } from "./filters/types.js";
 import { pageMeta } from "./page.js";
 import type { TableweavePage } from "./page.js";
+import { useTablePreferences, validPageSize } from "./preferences.js";
+import type { TableweavePreferences } from "./preferences.js";
 import { criteriaKeys, normalizeQuery, transitionQuery } from "./query.js";
 
 export interface TableweaveColumn<T> {
@@ -23,6 +25,11 @@ interface TableweaveConfig<T> {
   columns: readonly TableweaveColumn<T>[];
   /** Set optional column IDs to false to hide them on the first render. Read once per mount. */
   initialColumnVisibility?: Record<string, boolean>;
+  /** Supply sparse overrides to control Settings. Omit for per-mount state. */
+  preferences?: TableweavePreferences;
+  onPreferencesChange?: (next: TableweavePreferences) => void;
+  /** Load limit restored by Reset to defaults. Defaults to initialPageSize or 10. */
+  defaultPageSize?: number;
   selectable?: boolean | ((row: T) => boolean);
   multiSort?: boolean;
   presets?: readonly TableweavePreset<T>[];
@@ -60,25 +67,15 @@ function defaultId(row: unknown): unknown {
   if (row !== null && (typeof row === "object" || typeof row === "function") && "id" in row) return row.id;
 }
 
-export function useTableweave<T>({
-  rows,
-  columns,
-  getRowId,
-  initialColumnVisibility,
-  selectable = false,
-  initialPageSize,
-  multiSort = false,
-  initialBuilder,
-  presets = noPresets,
-  dates: dateOptions,
-  query: controlled,
-  onQueryChange,
-  server,
-}: TableweaveOptions<T>) {
+export function useTableweave<T>(options: TableweaveOptions<T>) {
+  const {
+    rows, columns, getRowId, selectable = false, initialPageSize, multiSort = false, initialBuilder,
+    presets = noPresets, dates: dateOptions, query: controlled, onQueryChange, server, preferences,
+  } = options;
   if (server && (!controlled || !onQueryChange || rows !== undefined || initialPageSize !== undefined || initialBuilder !== undefined)) {
     throw new Error("Server mode requires query and onQueryChange and does not accept rows, initialPageSize, or initialBuilder.");
   }
-  if (initialPageSize !== undefined && (!Number.isSafeInteger(initialPageSize) || initialPageSize < 1)) {
+  if (initialPageSize !== undefined && !validPageSize(initialPageSize)) {
     throw new RangeError("initialPageSize must be a positive integer");
   }
   const definitions = useMemo<ColumnDef<T>[]>(
@@ -92,23 +89,17 @@ export function useTableweave<T>({
     })),
     [columns],
   );
-  const [initialState] = useState(() => {
-    if (!initialColumnVisibility) return;
-    // TanStack enforces enableHiding on toggles, but not on initial visibility.
-    const columnVisibility: Record<string, boolean> = {};
-    for (const { id, enableHiding } of definitions) {
-      if (id && enableHiding && initialColumnVisibility[id] === false) columnVisibility[id] = false;
-    }
-    return { columnVisibility };
-  });
-
   const { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone, now = clock, relative = relativeDates } = dateOptions ?? {};
   const dates = useMemo(() => ({ timeZone, now, relative }), [timeZone, now, relative]);
   const fields = useMemo(() => builderFields(columns, presetOwnership(presets, columns)), [columns, presets]);
   const sortable = useMemo(() => new Set(columns.filter(({ sortable }) => sortable).map(({ id }) => id)), [columns]);
   const builderEnabled = columns.some(({ filter }) => filter !== undefined);
   const [internal, setQuery] = useState<TableweaveQuery>(() => ({
-    builder: initialBuilder ?? emptyBuilder, presets: defaultPresetValues(presets), sorting: [], pagination: { pageIndex: 0, pageSize: initialPageSize ?? 10 },
+    builder: initialBuilder ?? emptyBuilder, presets: defaultPresetValues(presets), sorting: [],
+    pagination: {
+      pageIndex: 0,
+      pageSize: initialPageSize !== undefined && validPageSize(preferences?.pageSize) ? preferences.pageSize : initialPageSize ?? 10,
+    },
   }));
   const queryConfig = { fields, dates, presets, sortable, multiSort };
   const query = normalizeQuery(controlled ?? internal, queryConfig);
@@ -137,10 +128,12 @@ export function useTableweave<T>({
     return true;
   };
 
+  const settings = useTablePreferences(options, query.pagination.pageSize, (pageSize) =>
+    propose({ ...query, pagination: { pageIndex: 0, pageSize } }));
   const table = useReactTable<T>({
     data: (manual ? page?.rows : rows) ?? noRows,
     columns: definitions,
-    initialState,
+    initialState: settings.initialState,
     getRowId: (row) => {
       const id = getRowId ? getRowId(row) : defaultId(row);
       if (typeof id !== "string" || !id.trim()) throw new Error("Tableweave requires a nonblank string row ID. Provide row.id or getRowId.");
@@ -155,10 +148,12 @@ export function useTableweave<T>({
     rowCount: page?.rowCount,
     getSortedRowModel: manual ? undefined : getSortedRowModel(),
     autoResetPageIndex: false,
-    state: { globalFilter: predicate, sorting: query.sorting, pagination: query.pagination },
+    state: { globalFilter: predicate, sorting: query.sorting, pagination: query.pagination, columnVisibility: settings.columnVisibility },
+    onColumnVisibilityChange: settings.onColumnVisibilityChange,
     onSortingChange: (update) => propose({ ...query, sorting: functionalUpdate(update, query.sorting) }),
     onPaginationChange: (update) => propose({ ...query, pagination: functionalUpdate(update, query.pagination) }),
     meta: {
+      ...settings.meta,
       ...(page && pageMeta(page)),
       ...((builderEnabled || presets.length) && builderMeta<T>({ fields, enabled: builderEnabled, dates, query: query.builder,
         apply: (builder) => propose({ ...query, builder }), presets, values: query.presets,

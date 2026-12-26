@@ -12,6 +12,7 @@
 
 .tw-gallery-list {
   display: grid;
+  justify-items: start;
   gap: 1rem;
   list-style: none;
   padding: 0;
@@ -19,6 +20,7 @@
 }
 
 .tw-gallery-list > li {
+  inline-size: 100%;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }

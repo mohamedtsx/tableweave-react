@@ -40,7 +40,9 @@ Tableweave
 ├─ 06 Settings and column visibility [Styled]
 │  ├─ Shown columns; first data column stays visible
 │  ├─ Load limit: 10/25/50/100 when paginated; part of the same Settings menu
-│  └─ [0.1.1] Layout: keep cell text on one line; show vertical lines
+│  ├─ [0.1.1] Layout: keep cell text on one line; show vertical lines
+│  ├─ [0.1.6] Reset to defaults; with Gallery: Auto, Table or Gallery
+│  └─ [0.1.6] Controlled overrides; [App] persistence per account and table
 ├─ 07 Pagination and results summary
 │  ├─ Optional client paging over the complete dataset
 │  ├─ [App] Server snapshot with known total and actual page/size
@@ -86,18 +88,27 @@ Check the entry the consuming package resolves, including workspace links and ov
 | Gallery | Styled `DataTableProps<T>.gallery` accepts `renderCard` | No | No | Yes |
 | Compact toolbar, phone editor sheets, bulk Actions sheet | Check each renderer behavior separately | No | No | Yes |
 
-These are observations about the named npm tarballs. Other builds, including local builds labeled `0.1.4`, can differ. Check the installed contract even if a feature appears in a demo. An unavailable optional feature can be omitted with agreement. If required, pause for a decision before planning implementation.
+The table above describes the named npm tarballs. For the `0.1.6` source contract, check these additions separately against the installed build:
+
+| Addition over `0.1.5` | What to check |
+| --- | --- |
+| [Controlled Settings](integration.md#settings-and-preferences) | Root exports `TableweavePreferences`; `useTableweave` accepts `preferences`, `onPreferencesChange` and `defaultPageSize`. |
+| Reset and Auto | Styled Settings offers **Reset to defaults**. With `gallery`, Layout starts on **Auto** and supports independent controlled desktop and mobile overrides. |
+| Bounded cards | `DataTable` accepts optional `gallery.maxCardWidth` (default 420 CSS px) alongside `minCardWidth` (preferred minimum 280 CSS px). |
+
+Local and registry builds can differ even at the same version. An unavailable optional feature can be omitted with agreement. If required, pause for a decision before planning implementation.
 
 - **Intermediate release:** npm `0.1.3` includes `initialColumnVisibility` and single-select reset/default support. The builder serialization helpers arrive in `0.1.4`.
 - **Controlled search:** In npm `0.1.4`, accepting the last submitted search preserves a newer draft and its debounce. A different external term resets the draft. Keep acceptance separate from row arrival.
 - **Date cell formatters:** `formatDate`, `formatDateRange`, and `formatTimestamp` are root exports in npm `0.1.1`, not in npm `0.1.0`. Use them only when the installed root entry exports them. Otherwise reuse the app's formatters. Keep date-only values distinct from timestamps and preserve the raw accessor for sorting and filtering.
-- **Settings → Layout:** npm `0.1.1` adds **Keep cell text on one line** and **Show vertical lines** under the styled Settings menu. They're not in npm `0.1.0`. Verify the installed renderer before offering them. They are presentation settings, not query options or standalone public props.
+- **Settings → Layout:** npm `0.1.1` adds **Keep cell text on one line** and **Show vertical lines**. In `0.1.6`, control them through `preferences.singleLineCells` and `preferences.verticalLines`. Keep both out of the query.
 
 ## Model and styled renderer
 
 - `tableweave` exports `useTableweave`, `getTableweavePage`, `getTableweaveBuilder` and types including `TableweaveColumn<T>`, `TableweaveQuery`, `TableweavePage<T>`, `FilterDefinition` and `TableweavePreset<T>`. React and React DOM 19 are peers; this entry is CSS-free. The styled entry `tableweave/heroui` exports `DataTable`, `DataTableProps<T>`, `TableRecovery`, `BulkSelection<T>`, and row/details context types. Styled peers at this baseline: `@heroui/react` and `@heroui/styles` `^3.2.8`, Tailwind `^4`. Import `tableweave/heroui.css` after the app's Tailwind and HeroUI styles. Use headless only when the app intends to render and implement its own interaction UI.
 - A column has `id`, string `header`, `accessor(row)` and optional `cell(row)`, `sortable`, `filter`. Keep a raw semantic accessor separate from formatted cells. Use stable unique nonblank string `row.id` or explicit `getRowId`; never use indexes. First data column is the row header and is locked in Settings. Flat columns only; there is no reorder, grouped headers or arbitrary locking.
-- If the installed version supports it, pass `initialColumnVisibility: { updated: false }` to `useTableweave` to start optional columns hidden. Supply the same map for SSR and hydration. Users can reveal columns in Settings; don't reapply defaults in an effect or use visibility to hide data the user must not receive.
+- Where supported, `initialColumnVisibility: { updated: false }` sets a baseline for optional columns. Supply matching defaults and overrides for SSR and hydration. Users can reveal columns in Settings; don't reapply defaults in an effect or use visibility to hide data the user must not receive.
+- In `0.1.6`, a paginated client with uncontrolled query can start at a valid `preferences.pageSize`. `initialPageSize` still enables client paging. `defaultPageSize` defaults to `initialPageSize` or 10. For a controlled query, [resolve the size in the app](integration.md#settings-and-preferences).
 - Client mode takes the complete `rows` and `columns`. Set `initialPageSize` to enable client paging, even with controlled intent; omit it for no client pager. `initialBuilder` is optional. `TableweaveQuery` contains `builder`, `presets`, `sorting` and zero-based `pagination`. When controlling it, supply `query` and `onQueryChange` together. Only the query supplied back is accepted. Effective filters reset page and clear selection; sort/size reset page and retain selection; paging and visibility retain selection. URL changes initiated by the app must express the intended page explicitly.
 - Server mode takes `columns`, top-level `query` / `onQueryChange`, and `server: { page }`, not `rows` or client initial options. A `TableweavePage<T>` has `rows`, `rowCount`, and actual `pagination: { pageIndex, pageSize }`. `undefined` means no snapshot, not an empty result. Query is requested intent; `getTableweavePage(table)` reads displayed facts. No automatic fetch or local reprocessing of server pages. Requires a known total and page index; no cursor-only table mode.
 - Sort is opt-in per field (`sortable: true`), via the toolbar, not a header click. Single by default, ordered multi-sort with `multiSort: true`. `showSettings` enables the combined visibility/load-limit UI, with stock choices 10/25/50/100; no styled visibility-only switch. Omit it for fixed-size server paging (such as 20). Do not mount another pager on the same flow.
