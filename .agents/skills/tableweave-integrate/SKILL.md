@@ -39,7 +39,7 @@ Use only the installed public entries. Wire the complete table into the approved
 
 For [responsive presentation](references/integration.md#responsive-presentation), keep one table instance, query and pager. Use the installed renderer's controls. Only add a card renderer when approved and supported.
 
-For [saved Settings](references/integration.md#settings-and-preferences), separate sparse overrides from the accepted query. Confirm the app's storage scope, load-limit precedence and Reset behavior before adding writes.
+For [saved Settings](references/integration.md#settings-and-preferences), separate sparse overrides from the accepted query. Confirm the app's storage scope, load-limit precedence and per-width layout behavior before adding writes.
 
 For server paging, reuse the app's query/cache layer. Reflect accepted intent while a request is pending. Keep displayed rows, totals and page coordinates together under the app's retention policy. Follow the [server page](references/integration.md#known-total-server-page) and [progress](references/integration.md#retained-request-feedback) guidance. Keep option loaders stable as labels and rows change. Discard scoped data on access loss, including cached choices and selected labels.
 

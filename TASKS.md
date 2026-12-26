@@ -1,6 +1,6 @@
 # Delivery queue
 
-**0.1.7 Gallery first paint — verified locally:** [#30](https://github.com/mohamedtsx/tableweave-react/issues/30). Owner approved fixing saved Gallery and Auto on initial load, PR to develop and a public preview release. [Candidate checks](docs/evidence/0.1.7-preview.md) cover first paint, hydration, resizing, the renderer and both packed quickstarts. Verify CI and published archives before handoff.
+**0.1.7 Gallery and Settings — verified locally:** [#31](https://github.com/mohamedtsx/tableweave-react/pull/31). Owner approved the first-paint fix, removal of whole-table reset, Auto last and selected by default, merge to develop and a public preview release. [Candidate checks](docs/evidence/0.1.7-preview.md) cover both changes. Verify CI and published archives before handoff.
 
 **0.1.6 preferences and Gallery sizing — published:** [PR #29](https://github.com/mohamedtsx/tableweave-react/pull/29) merged after CI. Both npm tags and the GitHub archive matched the [verified preview](docs/evidence/0.1.6-preview.md).
 

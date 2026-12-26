@@ -508,7 +508,7 @@ test("Gallery stays stable when shorter cards release a scrollbar gutter", async
   await expect(grid).toBeVisible();
 });
 
-test("controlled layout choices follow the table width and reset together with the load limit", async ({ page }) => {
+test("Auto clears only the current width and preserves the load limit and page", async ({ page }) => {
   await page.goto(`${canvas}&args=mode:server;responses:immediate`);
   const panel = page.getByRole("region", { name: "Live table" });
   const grid = panel.getByRole("grid", { name: "Project work" });
@@ -516,10 +516,12 @@ test("controlled layout choices follow the table width and reset together with t
   const pager = panel.getByRole("navigation", { name: "Table pages" });
   const settings = panel.getByRole("button", { name: "Settings", exact: true });
   const resize = (width: string) => panel.evaluate((element, value) => { element.style.width = value; }, width);
-  async function chooseLayout(name: "Gallery" | "Table") {
+  async function chooseLayout(name: "Gallery" | "Table" | "Auto", current = "Auto") {
     await settings.press("Enter");
+    await expect(page.getByRole("button", { name: "Reset to defaults" })).toHaveCount(0);
     await page.getByRole("button", { name: "Layout 0" }).press("Enter");
-    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
+    await expect(page.getByRole("radiogroup", { name: "Layout" }).getByRole("radio")).toHaveCount(3);
+    await expect(page.getByRole("radio", { name: current, exact: true })).toBeChecked();
     await page.getByRole("radio", { name, exact: true }).press("Space");
     await page.keyboard.press("Escape");
     await expect(settings).toBeFocused();
@@ -548,13 +550,14 @@ test("controlled layout choices follow the table width and reset together with t
   await expect(pager).toContainText("1–25 of 48");
   await pager.getByRole("button", { name: "Next page" }).click();
   await expect(pager).toContainText("26–48 of 48");
-  await settings.press("Enter");
-  await page.getByRole("button", { name: "Reset to defaults" }).press("Enter");
-  await page.keyboard.press("Escape");
-  await expect(pager).toContainText("1–10 of 48");
+  await chooseLayout("Auto", "Gallery");
+  await expect(pager).toContainText("26–48 of 48");
   await expect(grid).toBeVisible();
   await resize("500px");
+  await expect(grid).toBeVisible();
+  await chooseLayout("Auto", "Table");
   await expect(gallery).toBeVisible();
+  await expect(pager).toContainText("26–48 of 48");
 });
 
 test("the narrow canvas shows cards in RTL and fallback locales and keeps native markup in headless mode", async ({ page, axe }) => {
@@ -632,13 +635,19 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await settings.click();
   const settingsSheet = page.getByRole("dialog", { name: "Settings", exact: true });
   await expect(settingsSheet).toBeFocused();
+  await expect(settingsSheet.getByRole("button", { name: "Reset to defaults" })).toHaveCount(0);
   await expect(settingsSheet.getByRole("button", { name: /Shown columns/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Layout 0", exact: true }).press("Enter");
   const layout = page.getByRole("dialog", { name: "Layout", exact: true });
   await expect(layout).toBeFocused();
   const auto = layout.getByRole("radio", { name: "Auto" });
+  await expect(layout.getByRole("radio").nth(0)).toHaveAccessibleName("Table");
+  await expect(layout.getByRole("radio").nth(1)).toHaveAccessibleName("Gallery");
+  await expect(layout.getByRole("radio").nth(2)).toHaveAccessibleName("Auto");
   await expect(auto).toBeChecked();
-  await auto.press("ArrowRight");
+  await auto.press("ArrowLeft");
+  await expect(layout.getByRole("radio", { name: "Gallery" })).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
   await page.getByRole("switch", { name: "Keep cell text on one line" }).press("Space");
   await page.getByRole("switch", { name: "Show vertical lines" }).press("Space");
@@ -663,13 +672,12 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await settings.press("Enter");
   await page.getByRole("button", { name: "Layout 2", exact: true }).press("Enter");
   await expect(page.getByRole("radio", { name: "Table", exact: true })).toBeChecked();
-  await page.getByRole("button", { name: "Back to Settings" }).press("Enter");
-  await page.getByRole("button", { name: "Reset to defaults" }).press("Enter");
+  await page.getByRole("radio", { name: "Auto" }).press("Space");
   await page.keyboard.press("Escape");
   await expect(table).toBeVisible();
-  await expect(table.getByRole("columnheader", { name: /Updated/ })).toHaveCount(0);
-  await expect(table).not.toHaveAttribute("data-single-line", "true");
-  await expect(table).not.toHaveAttribute("data-vertical-lines", "true");
+  await expect(table.getByRole("columnheader", { name: /Updated/ })).toBeVisible();
+  await expect(table).toHaveAttribute("data-single-line", "true");
+  await expect(table).toHaveAttribute("data-vertical-lines", "true");
   await expect(page.locator('pre[aria-label="Last proposal"]')).toHaveText("No changes proposed yet.");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();

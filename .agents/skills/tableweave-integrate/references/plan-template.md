@@ -14,7 +14,7 @@ Use concrete outcomes rather than feature labels alone: “Status tabs open on A
 
 **Columns in initial order:** [Field names with display format and any approved initially hidden columns. For compound cells, name the parts, fallbacks, and raw fields used by search or sort.]
 **Presentation:** [App theme and locale. Specify Table or automatic Gallery, card width bounds, first-line and supporting fields, existing actions and preset order. Explain Auto, whether manual choices apply to one frame category or both, and what stays unchanged across resize.]
-**Settings:** [Omitted, per mount or app-controlled. Name initial visibility, default load limit and what Reset restores across both widths. State when it returns to page one.]
+**Settings:** [Omitted, per mount or app-controlled. Name initial visibility and the default load limit. Explain how changing the limit returns to page one.]
 
 | Included | What users will see or do | Decision source / owner |
 | --- | --- | --- |

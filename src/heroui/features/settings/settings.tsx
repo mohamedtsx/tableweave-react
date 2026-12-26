@@ -3,7 +3,6 @@ import type { Table } from "@tanstack/react-table";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useMessages } from "@/locales/use-messages.js";
-import { getTablePreferences } from "@/table/preferences.js";
 import { EditorSheet, SheetAction, SheetPanel, type SheetState } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
@@ -99,12 +98,6 @@ export function Settings<T>({ table, choice, layout, onLayoutChange, sheet, pend
       {!gallery && entry("columns", visible.length)}
       {entry("limit", paginated ? pageSize : "—")}
       {entry("layout", activeSwitches)}
-      <Button size="sm" variant="ghost" className="tw-settings-entry" onPress={() => getTablePreferences(table).reset()}>
-        <span className="tw-settings-entry-content">
-          <span>{copy.reset}</span>
-          <Icon name="reset" className="tw-settings-entry-value" />
-        </span>
-      </Button>
     </div>
   );
   function onOpenChange(open: boolean) {

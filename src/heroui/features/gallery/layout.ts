@@ -68,7 +68,7 @@ export function useLayoutChoice(frame: RefObject<HTMLElement | null>, breakpoint
     choose(layout) {
       const next = { ...preferences.value };
       if (!preferences.controlled) {
-        // Local manual choices follow resizing until Auto or Reset clears both.
+        // Local manual choices follow resizing until Auto clears both.
         if (layout === "auto") delete next.layout;
         else next.layout = { desktop: layout, mobile: layout };
       } else {

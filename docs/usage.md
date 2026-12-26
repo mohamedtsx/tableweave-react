@@ -96,7 +96,7 @@ const table = useTableweave({
 });
 ```
 
-`scheduleSave` is app code. Debounce writes per account and table, authorize each write on the server and drop pending work on logout. Store only overrides. Optional fields are `columnVisibility`, `singleLineCells`, `verticalLines`, `pageSize` and `layout` (optional `desktop` and `mobile` choices of `"table"` or `"gallery"`). Auto is an absent choice. **Reset to defaults** clears overrides for the whole table. The required first column stays visible.
+`scheduleSave` is app code. Debounce writes per account and table, authorize each write on the server and drop pending work on logout. Store only overrides. Optional fields are `columnVisibility`, `singleLineCells`, `verticalLines`, `pageSize` and `layout` (optional `desktop` and `mobile` choices of `"table"` or `"gallery"`). Auto is an absent choice. Returning a setting to its default removes that override. The required first column stays visible.
 
 For [server paging](server-recipe.md), set the accepted query's page size before fetching: use a valid URL value, then the saved size, then the configured default. Omit `initialPageSize` in server mode. Use `onQueryChange` for page requests. Saving display preferences or resizing must not fetch rows.
 
@@ -136,7 +136,7 @@ Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card
 />
 ```
 
-These optional sizes are in CSS pixels; the example shows the defaults. **Settings → Layout → Auto** uses Gallery below `breakpoint`, including when Settings is hidden. With controlled preferences, a manual choice applies on the current side of the breakpoint. Without them, manual choices follow resizing until Auto, Reset or remount. Omit `gallery` for a table at all widths.
+These optional sizes are in CSS pixels; the example shows the defaults. **Settings → Layout** offers Table, Gallery and Auto, in that order. Auto is selected by default and uses Gallery below `breakpoint`, including when Settings is hidden. With controlled preferences, a manual choice applies on the current side of the breakpoint. Without them, manual choices follow resizing until Auto or remount. Omit `gallery` for a table at all widths.
 
 Place `selection` and `actions` once each outside other clickable elements. Use `rowActions` for interactive tools so Tableweave can withhold them on obsolete results. The `CardContext<T>` type from `tableweave/heroui` also provides `id`, `selected`, `busy` and `obsolete`. Disable any extra interactions on obsolete cards. Hidden columns do not restrict the fields passed to a card. See the [Playground card](../stories/playground/data.tsx) for an example with status and localized dates.
 

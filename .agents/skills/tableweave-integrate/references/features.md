@@ -41,7 +41,7 @@ Tableweave
 │  ├─ Shown columns; first data column stays visible
 │  ├─ Load limit: 10/25/50/100 when paginated; part of the same Settings menu
 │  ├─ [0.1.1] Layout: keep cell text on one line; show vertical lines
-│  ├─ [0.1.6] Reset to defaults; with Gallery: Auto, Table or Gallery
+│  ├─ [0.1.7] With Gallery: Table, Gallery or Auto (default)
 │  └─ [0.1.6] Controlled overrides; [App] persistence per account and table
 ├─ 07 Pagination and results summary
 │  ├─ Optional client paging over the complete dataset
@@ -93,7 +93,7 @@ The table above describes the named npm tarballs. For `0.1.7` check [Gallery on 
 | Addition over `0.1.5` | What to check |
 | --- | --- |
 | [Controlled Settings](integration.md#settings-and-preferences) | Root exports `TableweavePreferences`; `useTableweave` accepts `preferences`, `onPreferencesChange` and `defaultPageSize`. |
-| Reset and Auto | Styled Settings offers **Reset to defaults**. With `gallery`, Layout starts on **Auto** and supports independent controlled desktop and mobile overrides. |
+| Layout (0.1.7) | Settings ends with Layout. With `gallery`, show Table, Gallery and **Auto** (default). Controlled desktop and mobile overrides are independent. |
 | Bounded cards | `DataTable` accepts optional `gallery.maxCardWidth` (default 420 CSS px) alongside `minCardWidth` (preferred minimum 280 CSS px). |
 
 Local and registry builds can differ even at the same version. An unavailable optional feature can be omitted with agreement. If required, pause for a decision before planning implementation.

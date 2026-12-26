@@ -22,7 +22,7 @@ export function Layout({ choice, value, onChange }: {
         value={choice.selected} onChange={(next) => {
           if (next === "auto" || next === "table" || next === "gallery") choice.choose(next);
         }}>
-        {(["auto", "table", "gallery"] as const).map((name) => (
+        {(["table", "gallery", "auto"] as const).map((name) => (
           <Radio key={name} value={name}>
             <Radio.Content className="tw-editor-radio-row tw-layout-card">
               <Icon name={name} className="tw-layout-icon" />
