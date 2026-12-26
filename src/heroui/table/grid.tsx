@@ -75,7 +75,8 @@ export function DataTable<T>({
     preferences.change({ ...preferences.value, singleLineCells: singleLine, verticalLines });
   }
   const frame = useRef<HTMLDivElement>(null);
-  const choice = useLayoutChoice(frame, gallery ? gallery.breakpoint ?? 640 : undefined, preferences);
+  const breakpoint = gallery ? gallery.breakpoint ?? 640 : undefined;
+  const choice = useLayoutChoice(frame, breakpoint, preferences);
   const activeGallery = choice?.value === "gallery" ? gallery : undefined;
   const actionSizes = useRef<ResizeObserver>(null);
   const resultsId = useId();
@@ -290,6 +291,7 @@ export function DataTable<T>({
 
   return (
     <div className="tw-table-frame" data-layout={activeGallery ? "gallery" : "table"}
+      data-pending-width={choice?.pendingWidth ? breakpoint === 640 ? "default" : "custom" : undefined}
       ref={frame} tabIndex={-1} role="region" aria-label={label}>
       {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
       {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}

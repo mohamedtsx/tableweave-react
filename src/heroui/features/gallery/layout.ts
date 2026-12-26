@@ -8,6 +8,7 @@ type Side = "desktop" | "mobile";
 export interface LayoutChoice {
   value: Layout;
   selected: "auto" | Layout;
+  pendingWidth: boolean;
   choose: (layout: "auto" | Layout) => void;
 }
 
@@ -59,13 +60,15 @@ export function useLayoutChoice(frame: RefObject<HTMLElement | null>, breakpoint
   const selected = preferences.value.layout?.[side] ?? "auto";
   const automatic = side === "mobile" ? "gallery" : "table";
   return {
-    // Start with Table for SSR and the first hydrated render.
-    value: !measurement ? "table" : selected === "auto" ? automatic : selected,
+    // SSR and the hydrating client both use the desktop choice. A saved
+    // Gallery also matches mobile Auto, so those cards need no width guard.
+    value: selected === "auto" ? automatic : selected,
+    pendingWidth: !measurement && switchesLayout,
     selected,
     choose(layout) {
       const next = { ...preferences.value };
       if (!preferences.controlled) {
-        // Local manual choices follow resizing until Auto or Reset clears both.
+        // Local manual choices follow resizing until Auto clears both.
         if (layout === "auto") delete next.layout;
         else next.layout = { desktop: layout, mobile: layout };
       } else {

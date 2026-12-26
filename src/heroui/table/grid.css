@@ -3,6 +3,21 @@
   color: var(--foreground);
 }
 
+/* The server cannot measure a frame. Reserve its geometry until the layout
+   effect runs, leaving the toolbar and the no-script fallback available. */
+@media (scripting: enabled) {
+  @container tw-table (inline-size < 640px) {
+    .tw-table-frame[data-pending-width="default"] > :is(.tw-table-results, .tw-table-footer) {
+      visibility: hidden;
+    }
+  }
+
+  /* Container queries cannot reference a caller-provided breakpoint. */
+  .tw-table-frame[data-pending-width="custom"] > :is(.tw-table-results, .tw-table-footer) {
+    visibility: hidden;
+  }
+}
+
 /* Table groups all regions together. Gallery frames only the toolbar. */
 .tw-table-frame[data-layout="table"],
 .tw-table-frame[data-layout="gallery"] > .tw-table-tools {

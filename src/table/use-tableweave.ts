@@ -28,7 +28,7 @@ interface TableweaveConfig<T> {
   /** Supply sparse overrides to control Settings. Omit for per-mount state. */
   preferences?: TableweavePreferences;
   onPreferencesChange?: (next: TableweavePreferences) => void;
-  /** Load limit restored by Reset to defaults. Defaults to initialPageSize or 10. */
+  /** Baseline omitted from saved load-limit overrides. Defaults to initialPageSize or 10. */
   defaultPageSize?: number;
   selectable?: boolean | ((row: T) => boolean);
   multiSort?: boolean;

@@ -16,7 +16,6 @@ interface TablePreferences {
   value: TableweavePreferences;
   controlled: boolean;
   change(next: TableweavePreferences): void;
-  reset(): void;
   setPageSize(size: number): void;
 }
 
@@ -87,10 +86,6 @@ export function useTablePreferences<T>(
 
   const settings: TablePreferences = {
     value, controlled, change,
-    reset() {
-      change({});
-      if (paginated && pageSize !== defaultPageSize) proposePageSize(defaultPageSize);
-    },
     setPageSize(size) {
       if (!paginated || !validPageSize(size) || size === pageSize) return;
       change((previous) => ({ ...previous, pageSize: size }));

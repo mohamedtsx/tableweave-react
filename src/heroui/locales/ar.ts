@@ -43,7 +43,6 @@ export const ar: Messages = {
     auto: "تلقائي",
     table: "جدول",
     gallery: "معرض",
-    reset: "استعادة الإعدادات الافتراضية",
     singleLine: "عرض نص الخلايا في سطر واحد",
     verticalLines: "إظهار الخطوط بين الأعمدة",
     back: "عودة",

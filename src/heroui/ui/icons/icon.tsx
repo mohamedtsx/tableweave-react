@@ -2,7 +2,6 @@ const paths = {
   "chevron-start": "m10 4-4 4 4 4",
   "chevron-end": "m6 4 4 4-4 4",
   check: "m3.5 8 3 3 6-6",
-  reset: "M2 2.5V6h3.5M2 6a6 6 0 1 1 .5 5",
   auto: "M7.5 10.5h-6v-8h11V5M6 10.5v3M4 13.5h4M10 7h4.5v6.5H10z",
   table: "M2 2.5h12v11H2zM2 6h12M2 9.75h12M6 6v7.5",
   gallery: "M2 2h4.5v4.5H2zM9.5 2H14v4.5H9.5zM2 9.5h4.5V14H2zM9.5 9.5H14V14H9.5z",
