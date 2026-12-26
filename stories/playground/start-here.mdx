@@ -15,6 +15,7 @@ Use <a href="./?path=/story/playground--workspace" target="_top">the live worksp
 | <a href="./?path=/story/playground--workspace&globals=viewport:phone" target="_top">Phone filters</a> | Open **Filters → Effort → greater than**. Enter **10** and choose **Apply**. Choose **+ Filter** to add another rule in a nested sheet. Close and reopen Filters to review the rules. |
 | <a href="./?path=/story/playground--workspace&args=sort:multi&globals=viewport:phone" target="_top">Phone sorting</a> | Choose **Sort → Effort → Descending**, then **+ Add sort → Due date → Ascending**. Tap a direction to edit it, or choose **Done** to see the sorted cards. Switch Sorting to **Single column** to try **Change field**. |
 | <a href="./?path=/story/playground--workspace&args=mode:client&globals=viewport:phone" target="_top">Phone settings</a> | Choose **Settings → Layout → Table**, then **Done** to return to Settings. Open **Shown columns** to reveal **Updated**, or change **Load limit** to **25**. Changes take effect immediately. |
+| <a href="./?path=/story/playground--workspace&args=mode:server;responses:immediate&globals=viewport:phone" target="_top">Layout preferences</a> | Choose **Settings → Layout → Table** on Phone. Close Settings and switch the Storybook viewport to **Desktop**. Choose **Gallery** there, then return to **Phone**. You’ll see your table again. Choose **Auto** to bring the cards back on Phone. |
 | <a href="./?path=/story/playground--workspace&args=mode:server&globals=viewport:phone" target="_top">Phone server results</a> | Once the table loads, choose **Filters → Effort → greater than**, enter **3** and press **Apply**. **Loading results…** changes to **Show 24 results** after five seconds. Press it to see the first ten matches. |
 | <a href="./?path=/story/playground--workspace&args=mode:server" target="_top">Server paging</a> | Wait five seconds for the first page. Choose a **Region** to see its chevron change to a spinner. Status tabs show progress by the toolbar buttons and **Next page** shows it at the pager. The previous rows and range stay together. |
 | <a href="./?path=/story/playground--workspace&args=dataset:empty" target="_top">Empty dataset</a> | See what the table shows when the app has no records. |
@@ -29,9 +30,14 @@ Try **Region → North**, then **Region → All regions** to reset only the regi
 
 ## Switch between Table and Gallery
 
-Open **Settings → Layout** and choose **Gallery** to see how the example app arranges each work item. Try selecting a record and switching back to **Table**. The selection and page stay with you.
+**Settings → Layout** offers **Table**, **Gallery** and **Auto**. Auto is selected by default. It shows cards when the table is narrower than 640 px and a table at wider sizes. Cards grow up to 420 px wide.
 
-Before your first choice, the workspace switches to cards when the table is narrower than 640 px. **Reset playground** restores that behavior. Turn off **Gallery** in Controls to see a table without a card renderer.
+Select a record, then switch layouts. Your selection, page and load limit stay the same. Choose **Auto** to resume switching by width.
+
+- **Client data:** A manual choice applies at every width until you choose Auto or restart the example.
+- **Server simulation:** The example keeps separate choices for narrow and wide tables in memory. Auto clears only the choice for the current width. Reloading the page clears both choices.
+
+Turn off **Gallery** in Controls to try a table without a card renderer. To save choices across visits in your own app, see [Remember personal settings](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/usage.md#remember-personal-settings).
 
 ## Open a record
 
@@ -45,6 +51,6 @@ Below the table, expand **State inspector** to compare a proposed query, the acc
 
 ## Use it in your app
 
-- [Install Tableweave and try the styled or headless quickstart](https://github.com/mohamedtsx/tableweave-react#quickstart)
-- [Integrate a table in your own feature](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/usage.md)
-- [Supply your own server pages](https://github.com/mohamedtsx/tableweave-react/blob/main/docs/server-recipe.md)
+- [Install Tableweave and try the styled or headless quickstart](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/quickstart.md)
+- [Integrate a table in your own feature](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/usage.md)
+- [Supply your own server pages](https://github.com/mohamedtsx/tableweave-react/blob/develop/docs/server-recipe.md)

@@ -1,5 +1,7 @@
 # Delivery queue
 
+**Storybook 0.1.7 — verified locally:** Updated the guide and Controls. On `ef5e007` with these changes, `pnpm build-storybook --quiet` passed. Chromium followed **Start here → Layout preferences**, kept Phone and Desktop choices separate and restored Auto on each. Reviewed the static file list and checked for local paths and credentials. [Publication checks](docs/verification.md#publish-the-storybook-from-develop) cover the live workspace and guide.
+
 **0.1.7 Gallery and Settings — verified locally:** [#31](https://github.com/mohamedtsx/tableweave-react/pull/31). Owner approved the first-paint fix, removal of whole-table reset, Auto last and selected by default, merge to develop and a public preview release. [Candidate checks](docs/evidence/0.1.7-preview.md) cover both changes. Verify CI and published archives before handoff.
 
 **0.1.6 preferences and Gallery sizing — published:** [PR #29](https://github.com/mohamedtsx/tableweave-react/pull/29) merged after CI. Both npm tags and the GitHub archive matched the [verified preview](docs/evidence/0.1.6-preview.md).
