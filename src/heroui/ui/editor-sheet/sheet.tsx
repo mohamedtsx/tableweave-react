@@ -27,6 +27,34 @@ export function useEditorSheet(enabled: boolean): SheetState | undefined {
   return enabled && narrow ? { isOpen, onOpenChange: setOpen } : undefined;
 }
 
+function trackFrameKeyboard(dialog: HTMLElement | null) {
+  // HeroUI handles the local keyboard. A same-origin iframe can't see its
+  // parent's keyboard through its own visualViewport.
+  const frame = window.frameElement;
+  const host = frame?.ownerDocument.defaultView;
+  const viewport = host?.visualViewport;
+  if (!dialog || !frame || !host || !viewport) return;
+
+  const update = () => {
+    const top = viewport.offsetTop - frame.getBoundingClientRect().top - frame.clientTop;
+    const bottom = Math.min(window.innerHeight, top + viewport.height);
+    const height = bottom - Math.max(0, top);
+    const covered = viewport.height < host.innerHeight - 1 && bottom < window.innerHeight && height > 0;
+    dialog.toggleAttribute("data-frame-covered", covered);
+    if (!covered) return;
+    dialog.style.setProperty("--tw-sheet-inset", `${window.innerHeight - bottom}px`);
+    dialog.style.setProperty("--tw-sheet-height", `${height}px`);
+  };
+  const controller = new AbortController();
+  const { signal } = controller;
+  viewport.addEventListener("resize", update, { signal });
+  viewport.addEventListener("scroll", update, { signal });
+  window.addEventListener("resize", update, { signal });
+  host.addEventListener("scroll", update, { capture: true, signal });
+  update();
+  return () => controller.abort();
+}
+
 export function EditorSheet({ trigger, children, isOpen, onOpenChange, nested }: SheetState & {
   trigger: SheetTrigger;
   children: ReactNode;
@@ -37,8 +65,8 @@ export function EditorSheet({ trigger, children, isOpen, onOpenChange, nested }:
     <Root isOpen={isOpen} onOpenChange={onOpenChange}>
       <Sheet.Trigger>{trigger}</Sheet.Trigger>
       <Sheet.Backdrop>
-        <Sheet.Content>
-          <Sheet.Dialog className="tw-editor-sheet">
+        <Sheet.Content className="tw-editor-sheet-content">
+          <Sheet.Dialog ref={trackFrameKeyboard} className="tw-editor-sheet">
             <Sheet.Handle />
             {children}
           </Sheet.Dialog>

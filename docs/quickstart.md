@@ -10,10 +10,10 @@ You can also install the [0.1.0 GitHub release tarball](https://github.com/moham
 
 ## Styled HeroUI table
 
-Use `@heroui/react` and `@heroui/styles` 3.2.8 (the tested version), with Tailwind CSS 4 configured for your app:
+Use `@heroui/react` and `@heroui/styles` 3.2.9 for bottom-sheet keyboard support, with Tailwind CSS 4 configured for your app:
 
 ```sh
-npm install @heroui/react@3.2.8 @heroui/styles@3.2.8 tailwindcss@^4
+npm install @heroui/react@3.2.9 @heroui/styles@3.2.9 tailwindcss@^4
 ```
 
 Import the stylesheet after Tailwind and HeroUI in the app's CSS entry:

@@ -147,7 +147,8 @@ function NativeTable({ table, recovery, showVisibility }: { table: Table<RecordR
 function Preview({ table, config, query, proposal, restore, replaceRow, restoreRows, recoveryState = config.recovery, pending, automaticallyObsolete = false, empty }: Props & {
   table: Table<RecordRow>; recoveryState?: Config["recovery"]; pending?: TablePendingTarget; automaticallyObsolete?: boolean; empty?: "empty" | "no-results";
 }) {
-  const [notice, setNotice] = useState("");
+  const [restored, setRestored] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   useLayoutEffect(() => {
     if (config.selection === "none" || config.selection === "off") table.resetRowSelection(true);
     if (config.selection === "eligible") table.setRowSelection((before) => Object.fromEntries(Object.entries(before).filter(([id]) => {
@@ -162,6 +163,9 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
   const displayed = blocked && (recovery?.kind === "loading" || recovery?.kind === "error") ? undefined : page;
   const rows = blocked ? [] : table.getRowModel().rows;
   const selected = Object.keys(table.getState().rowSelection).filter((id) => table.getState().rowSelection[id]);
+  useLayoutEffect(() => {
+    if (!selected.length) setReviewing(false);
+  }, [selected.length]);
   const builder = getTableweaveBuilder(table);
   const accepted: TableweaveQuery = { builder: builder?.query ?? query.builder, presets: builder?.values ?? {}, sorting: table.getState().sorting, pagination: table.getState().pagination };
   const obsolete = Boolean(recovery && "obsolete" in recovery && recovery.obsolete);
@@ -193,12 +197,17 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
           restore();
         }}>Resume results</Button>
       </div>}
+      {config.renderer === "styled" && config.bulkActions && !blocked && selected.length > 0 && (
+        <div role="status">
+          {reviewing && <p className="lab-notice"><bdi>{selected.length} selected · {table.getSelectedRowModel().flatRows.length} currently loaded.</bdi></p>}
+        </div>
+      )}
       <I18nProvider locale={config.locale}>
         {config.renderer === "headless" ? <NativeTable table={table} recovery={recovery ?? (page?.rowCount === 0 ? { kind: table.getPreFilteredRowModel().rows.length ? "no-results" : "empty" } : undefined)} showVisibility={config.settings} />
           : <DataTable table={table} label="Project work" getRowLabel={(row) => row.name} recovery={recovery}
             refreshEffect={config.refreshEffect} showSettings={config.settings}
             gallery={config.gallery ? { renderCard: renderWorkCard } : undefined}
-            toolbarActions={config.toolbarActions ? <Button size="sm" variant="secondary" className="lab-restore" onPress={() => { restoreRows(); setNotice("Source records restored."); }}>Restore</Button> : undefined}
+            toolbarActions={config.toolbarActions ? <Button size="sm" variant="secondary" className="lab-restore" onPress={() => { restoreRows(); setRestored(true); }}>Restore</Button> : undefined}
             rowActions={config.details || config.rowActions ? ({ id, row, busy }) => <>
               {config.details && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Open ${row.name}`}
                 aria-haspopup="dialog" onPress={({ target }) => {
@@ -208,9 +217,9 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
               {config.rowActions && <Button size="sm" variant="ghost" isDisabled={busy} aria-label={`Replace ${id}`}
                 onPress={() => replaceRow(id)}>Replace</Button>}
             </> : undefined}
-            bulkActions={config.bulkActions ? ({ ids, rows: loaded, busy }) => (
+            bulkActions={config.bulkActions ? ({ busy }) => (
               <Sheet.Close>
-                <Button variant="secondary" isDisabled={busy} onPress={() => setNotice(`${ids.length} selected · ${loaded.length} currently loaded.`)}>Review selected</Button>
+                <Button variant="secondary" isDisabled={busy} onPress={() => setReviewing(true)}>Review selected</Button>
               </Sheet.Close>
             ) : undefined} />}
         <Drawer.Backdrop ref={restoreOnExit} isOpen={!!record} onOpenChange={(open) => { if (!open) setOpenId(undefined); }}>
@@ -227,7 +236,7 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
         </Drawer.Backdrop>
       </I18nProvider>
     </section>
-    {notice && <p role="status" className="lab-notice">{notice}</p>}
+    {restored && <p role="status" className="lab-notice">Source records restored.</p>}
     <details className="lab-inspector">
       <summary>State inspector</summary>
       <div className="lab-inspector-body">

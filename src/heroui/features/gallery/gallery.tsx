@@ -1,8 +1,12 @@
 import { Checkbox, Label } from "@heroui/react";
 import type { Row, Table } from "@tanstack/react-table";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, Ref } from "react";
+import type { TableweavePageInfo } from "@/table";
+import { getTableweaveBuilder, stableJson } from "@/table/filters/builder.js";
 import { useMessages } from "@/locales/use-messages.js";
 import type { RowContext } from "../details/details.js";
+import type { TableRecovery } from "../recovery/recovery.js";
 
 export interface CardContext<T> extends RowContext<T> {
   selected: boolean;
@@ -23,8 +27,40 @@ export interface GalleryOptions<T> {
   maxCardWidth?: number;
 }
 
-export function Gallery<T>({ options, table, rows, label, getRowLabel, selectionLabel, busy, obsolete, actions }: {
+export function useGalleryPageScroll<T>(table: Table<T>, active: boolean, page?: TableweavePageInfo, recovery?: TableRecovery) {
+  const list = useRef<HTMLUListElement>(null);
+  const [target, setTarget] = useState<string>();
+  const mobile = () => active && window.matchMedia("(max-width: 40rem)").matches;
+
+  // Another query can also land on the requested page, especially page one.
+  function pageKey(index: number) {
+    const { pagination, sorting } = table.getState();
+    const builder = getTableweaveBuilder(table);
+    return stableJson([index, pagination.pageSize, sorting, builder?.query, builder?.values]);
+  }
+
+  useLayoutEffect(() => {
+    if (!target) return;
+    const { pageIndex, pageSize } = table.getState().pagination;
+    if (mobile() && target === pageKey(pageIndex)) {
+      // The accepted query can lead the displayed server snapshot.
+      if (recovery?.kind === "loading" || recovery?.kind === "refreshing") return;
+      if (!recovery && page?.pagination.pageIndex === pageIndex && page.pagination.pageSize === pageSize) {
+        list.current?.firstElementChild?.scrollIntoView({ block: "start", inline: "nearest" });
+      }
+    }
+    setTarget(undefined);
+  });
+
+  function onPointerPage(index: number) {
+    if (mobile()) setTarget(pageKey(index));
+  }
+  return { list, onPointerPage };
+}
+
+export function Gallery<T>({ options, table, rows, label, getRowLabel, selectionLabel, busy, obsolete, actions, listRef }: {
   options: GalleryOptions<T>;
+  listRef: Ref<HTMLUListElement>;
   table: Table<T>;
   rows: Row<T>[];
   label: string;
@@ -75,7 +111,7 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
           </Checkbox.Content>
         </Checkbox>
       )}
-      <ul className="tw-gallery-list" role="list" aria-label={label}
+      <ul ref={listRef} className="tw-gallery-list" role="list" aria-label={label}
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minimum}px), 1fr))` }}>
         {rows.map(renderItem)}
       </ul>

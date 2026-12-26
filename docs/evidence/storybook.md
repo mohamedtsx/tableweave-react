@@ -1,5 +1,24 @@
 # Storybook playground checks
 
+## HeroUI 3.2.9 and Load more
+
+Local `feat/review` build based on `cd102df`, Moto G35 5G, Android 15, Chrome 148, portrait. The isolated HeroUI nested sheet clipped new options with the keyboard closed ([HeroUI #7160](https://github.com/heroui-inc/heroui/issues/7160)). The temporary empty list was a separate Tableweave issue.
+
+- **Keyboard:** With a 525px visible viewport, standalone HeroUI supplied 312px of spacing and Tableweave added none. In Storybook's same-origin iframe, HeroUI supplied zero and the fallback covered the obscured 271px. Both views showed the Effort input and Apply together, and Assignee search, three options and Load more together.
+- **Slow Assignee directory:** Watched the option elements on each animation frame through a 1.2s response. Both single- and multi-select retained the three original rows and went directly to six in standalone and embedded Storybook (83–87 samples per run). Aisha Khan stayed checked in the multi-select. Sofia Costa was reachable without scrolling.
+- **Packed apps:** `pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm check:package` and `pnpm build-storybook --quiet` passed. Both quickstarts used the same local tarball (`sha256:7627d1d5380340a7eb86a4fd595bf4a725a78710f47af79bec7c92c2e28da59f`). Clean strict-peer installs, frozen reinstalls, TypeScript, Vite and Chromium rendering through Order 12 passed. Headless emitted no CSS and imported without styled peers. Vite warned about vendor `use client` directives in the styled app.
+- A packed multi-select preset kept its choices and selection after a failed second page and through Retry. An overlapping ID appeared once. Starting a new search cleared prior results and ignored a late response from the old page.
+- All 17 Chromium journeys in `tests/playground.spec.ts` passed after the desktop selection check was updated to wait for focus to return to Sort after Escape. The first run had timed out waiting for the bulk bar. Rechecked selection feedback and client and delayed server Gallery paging on the Moto. No iOS or cross-origin frame coverage.
+
+## Mobile review on Android
+
+Initial `feat/review` checks before the HeroUI upgrade and change from two to three choices per page. Served the local static build over USB to a physical Moto G35 5G running Chrome 148. The portrait viewport was 432 CSS px wide; the keyboard reduced visible height from 837 to 525 px.
+
+- Standalone and embedded Storybook: entered 10 in **Effort → greater than** and tapped Apply above the keyboard. The sheet reported eight results. **Assignee → is any of** showed search, both choices and Load more. Reopening the selected value and loading twice exposed all six names without a swipe. Choosing Aisha Khan and Alex Morgan returned 16 records.
+- **Review selected** showed two selections near the toolbar, updated to one after deselection and disappeared on clear. Applying a date filter and choosing Blocked left one disabled card and no stale notice. Simulated server paging distinguished one selected ID from zero loaded selections.
+- Gallery **Next page** revealed TW-011 first in the embedded client and after the standalone simulated server response. During the delay, retained cards shortened when their actions were withheld. A separate Chromium check kept the pager in view for keyboard activation, rejected paging and Table layout.
+- `pnpm typecheck`, `pnpm build-storybook --quiet` and six focused Playwright journeys passed (server delays, phone filters, phone sorting, Auto, narrow locales and bulk selection). The bulk journey waits for the Actions sheet to receive focus before invoking Review. No iOS or cross-origin frame coverage.
+
 ## PR 28 stability checks
 
 - On `64bc289`, a synthetic two-record table in a 646 × 200px `overflow: auto` panel switched layouts 59 times in 60 Chromium frames. With classic scrollbars enabled, the grid had 631px and shorter cards had 646px. With the fix, the same panel stayed in Gallery for 60 frames. Widening to 655px restored a 640px grid. In a taller panel without the scrollbar, 639px showed Gallery and 640px showed Table.

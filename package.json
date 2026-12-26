@@ -54,8 +54,8 @@
     "check:renderer": "playwright test tests/playground.spec.ts"
   },
   "peerDependencies": {
-    "@heroui/react": "^3.2.8",
-    "@heroui/styles": "^3.2.8",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0"
@@ -80,8 +80,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@heroui/react": "3.2.8",
-    "@heroui/styles": "3.2.8",
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
     "@playwright/test": "1.65.2",
     "@storybook/addon-docs": "11.0.3",
     "@storybook/react-vite": "11.0.3",

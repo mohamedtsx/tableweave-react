@@ -10,7 +10,7 @@ import { useDetails } from "../features/details/details.js";
 import type { RecordDetails, RowContext } from "../features/details/details.js";
 import { Filters } from "../features/filters/filters.js";
 import { Presets } from "../features/filters/presets/presets.js";
-import { Gallery } from "../features/gallery/gallery.js";
+import { Gallery, useGalleryPageScroll } from "../features/gallery/gallery.js";
 import type { GalleryOptions } from "../features/gallery/gallery.js";
 import { useLayoutChoice } from "../features/gallery/layout.js";
 import { pageSummary, Pagination } from "../features/pagination/pagination.js";
@@ -109,6 +109,7 @@ export function DataTable<T>({
     ? status?.kind === "refresh-error" ? { kind: "error", action: status.action }
       : !status || status.kind === "refreshing" ? { kind: "loading" } : status
     : status;
+  const galleryScroll = useGalleryPageScroll(table, !!activeGallery, page, recovery);
   const retained = recovery?.kind === "refreshing" || recovery?.kind === "refresh-error" ? recovery : undefined;
   const blocked = Boolean(recovery && !retained);
   const model = blocked ? undefined : table.getRowModel();
@@ -190,7 +191,7 @@ export function DataTable<T>({
     if (!activeGallery) return renderTable();
     if (!hasRows) return <div className="tw-gallery-state">{recoveryView}</div>;
     return (
-      <Gallery options={activeGallery} table={table} rows={rows} label={label} getRowLabel={getRowLabel}
+      <Gallery options={activeGallery} listRef={galleryScroll.list} table={table} rows={rows} label={label} getRowLabel={getRowLabel}
         selectionLabel={selectable ? selectionLabel : undefined} busy={busy} obsolete={obsolete}
         actions={hasRowTools ? renderActions : undefined} />
     );
@@ -302,7 +303,8 @@ export function DataTable<T>({
         </div>}
         {renderResults()}
       </div>
-      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage} disabled={!!table.options.manualPagination && obsolete} />}
+      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
+        onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
       <RecoveryStatus message={announcement} />
       {details && record.panel}
     </div>

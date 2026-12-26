@@ -147,6 +147,7 @@ test("one workspace combines query ownership, presets, sorting and selection", a
   await view.getByRole("option", { name: "Effort", exact: true }).click();
   await view.getByRole("option", { name: "Descending", exact: true }).click();
   await page.keyboard.press("Escape");
+  await expect(view.getByRole("button", { name: "Sort, 1 applied" })).toBeFocused();
   await expect(table.getByRole("columnheader", { name: /Effort/ })).toHaveAttribute("aria-sort", "descending");
   await table.getByRole("row", { name: "TW-001" }).getByRole("checkbox").press("Space");
   await expect(view.getByRole("group", { name: "Bulk selection" })).toContainText("1 selected");
@@ -622,9 +623,11 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   const actions = bulk.getByRole("button", { name: "Actions", exact: true });
   await actions.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Actions", exact: true });
+  await expect(sheet).toBeFocused();
   await sheet.getByRole("button", { name: "Review selected" }).press("Enter");
   await expect(actions).toBeFocused();
-  await expect(page.getByText("1 selected · 1 currently loaded.")).toBeVisible();
+  const review = page.getByText("1 selected · 1 currently loaded.");
+  await expect(review).toBeInViewport();
   await page.setViewportSize({ width: 960, height: 844 });
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(gallery).toHaveCount(0);
@@ -683,6 +686,7 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();
   await bulk.getByRole("button", { name: "Clear selection" }).press("Enter");
   await expect(bulk).toHaveCount(0);
+  await expect(review).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "All work" })).toBeFocused();
 
   await page.setViewportSize({ width: 1440, height: 900 });
