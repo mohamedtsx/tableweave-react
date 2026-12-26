@@ -52,6 +52,8 @@ return <DataTable table={table} label={label} recovery={recovery} rowActions={ro
 
 ## Settings and preferences
 
+For SSR (0.1.7+), supply identical preferences on the server and first client render. Saved desktop Gallery can render cards on the server. Keep card renderers SSR-safe and load `tableweave/heroui.css` before first paint. Verify reload with client scripts delayed, including narrow Auto inside a wide viewport.
+
 Check the [0.1.6 capabilities](features.md#version-specific-capabilities) first. Omit `preferences` for per-mount Settings. To control Settings, pass the app's current overrides (including `{}` for defaults) and accept changes promptly. Query control is independent. For example, with an app-owned server page:
 
 ```tsx

@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { deserializeBuilder, serializeBuilder, useTableweave } from "tableweave";
+import type { TableweavePreferences } from "tableweave";
 import { DataTable } from "tableweave/heroui";
 
 const manager = "?path=/story/playground--workspace";
@@ -72,6 +73,33 @@ test("server HTML keeps the required column and restores only optional columns f
   await page.setContent(renderToString(createElement(Articles, { restore: true })));
   await expect(page.getByRole("columnheader")).toHaveText(["Reference", "Language"]);
   await expect(page.locator("tbody td")).toHaveText(["A1", "French"]);
+});
+
+test("first paint honors saved Gallery and shields only width-dependent results before measurement", async ({ page }) => {
+  function Items({ layout }: { layout: TableweavePreferences["layout"] }) {
+    const rows = [{ id: "A1" }];
+    const table = useTableweave({
+      rows, preferences: { layout }, initialPageSize: 10,
+      columns: [{ id: "id", header: "Reference", accessor: row => row.id }],
+    });
+    return createElement(DataTable<typeof rows[number]>, {
+      table, label: "Items", showSettings: true,
+      gallery: { renderCard: ({ row }) => createElement("article", null, row.id) },
+    });
+  }
+  const render = (layout?: TableweavePreferences["layout"]) => renderToString(createElement(Items, { layout }));
+  await page.setContent(`<main style="width:390px">${render({ desktop: "gallery" })}${render()}${render({ mobile: "table" })}</main>`);
+  await page.addStyleTag({ path: "src/heroui/table/grid.css" });
+  const [saved, auto, fixed] = await page.getByRole("region").all();
+  await expect(saved.getByRole("article")).toHaveText("A1");
+  await expect(saved.locator("table")).toHaveCount(0);
+  await expect(auto.locator("table")).toBeHidden();
+  await expect(auto.locator(".tw-table-footer")).toBeHidden();
+  await expect(auto.getByRole("button", { name: "Settings" })).toBeVisible();
+  await expect(fixed.locator("table")).toBeVisible();
+  await page.locator("main").evaluate(element => { element.style.width = "800px"; });
+  await expect(auto.locator("table")).toBeVisible();
+  await expect(auto.locator(".tw-table-footer")).toBeVisible();
 });
 
 test("the public manager opens its guide and reproduces a shared scenario", async ({ page }) => {

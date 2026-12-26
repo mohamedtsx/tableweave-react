@@ -102,6 +102,13 @@ For [server paging](server-recipe.md), set the accepted query's page size before
 
 ## Show records as cards
 
+Supply the same preferences and rows for SSR and hydration. Since 0.1.7, a
+saved desktop Gallery renders cards on the server, so `renderCard` and its
+actions must be safe to render there. Auto uses Table as the server fallback.
+With scripting enabled, the shipped CSS guards width-dependent results on
+narrow frames until measurement. Custom breakpoints defer width-dependent
+results at all widths until measured. The toolbar remains available.
+
 Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card markup, fields and styles. Tableweave provides the list, responsive columns and controls. For example, with a table of projects:
 
 ```tsx

@@ -119,6 +119,8 @@ Use TanStack's client pagination over the complete row model. The footer shows a
 
 ### Gallery
 
+- Use the saved desktop layout for server HTML and the first client render (Table for Auto). When both widths resolve to Gallery, show the cards immediately. When layouts differ, keep the wrong results and pager out of view before the first measurement on narrow frames. Preserve the server fallback with scripting disabled. Never render duplicate results or send a preference change during hydration.
+
 - Without `DataTable.gallery`, keep Table and its existing menu at every width. With a card renderer, use Gallery below 640 CSS px of table frame width and Table at or above it. Apps can change the breakpoint and the 280 px minimum column width. Fit one card across at 320 and 390 px with the defaults, allowing it to shrink below the minimum. Wider galleries fit multiple columns in page order.
 - If switching to shorter cards removes a scrollbar, the newly available space alone must not switch back to Table. For example, in a 646px panel where the grid has only 631px available, keep Gallery stable until the grid would fit. Without a width change caused by switching, resizing from 639 to 640px still restores Table.
 - With Settings enabled, show **Auto** (selected by default), **Table** and **Gallery** in Layout. Auto removes the override at the current width. An explicit controlled choice applies to the current side of the breakpoint. Uncontrolled manual choices follow resizing until Auto or reset. In Gallery hide **Shown columns** and both table switches and show a Layout count of 0. Restore the saved switches and count in Table. Keep Load limit in both.

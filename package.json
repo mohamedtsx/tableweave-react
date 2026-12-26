@@ -1,6 +1,6 @@
 {
   "name": "tableweave",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "React data table toolkit with headless and HeroUI entries",
   "license": "MIT",
   "repository": {

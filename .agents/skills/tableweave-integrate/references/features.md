@@ -88,7 +88,7 @@ Check the entry the consuming package resolves, including workspace links and ov
 | Gallery | Styled `DataTableProps<T>.gallery` accepts `renderCard` | No | No | Yes |
 | Compact toolbar, phone editor sheets, bulk Actions sheet | Check each renderer behavior separately | No | No | Yes |
 
-The table above describes the named npm tarballs. For the `0.1.6` source contract, check these additions separately against the installed build:
+The table above describes the named npm tarballs. For `0.1.7` check [Gallery on first paint](integration.md#settings-and-preferences) as well as the following `0.1.6` additions against the installed build:
 
 | Addition over `0.1.5` | What to check |
 | --- | --- |

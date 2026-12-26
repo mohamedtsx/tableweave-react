@@ -1,6 +1,8 @@
 # Delivery queue
 
-**0.1.6 preferences and Gallery sizing — verified locally:** Owner authorized the public API, Auto as the default choice, Reset to defaults, bounded cards, PR to develop and public preview release. [Candidate checks](docs/evidence/0.1.6-preview.md) cover query isolation, required columns, responsive selection, reset and separate packed consumers. Verify CI and registry integrity before handing off.
+**0.1.7 Gallery first paint — verified locally:** [#30](https://github.com/mohamedtsx/tableweave-react/issues/30). Owner approved fixing saved Gallery and Auto on initial load, PR to develop and a public preview release. [Candidate checks](docs/evidence/0.1.7-preview.md) cover first paint, hydration, resizing, the renderer and both packed quickstarts. Verify CI and published archives before handoff.
+
+**0.1.6 preferences and Gallery sizing — published:** [PR #29](https://github.com/mohamedtsx/tableweave-react/pull/29) merged after CI. Both npm tags and the GitHub archive matched the [verified preview](docs/evidence/0.1.6-preview.md).
 
 **0.1.5 npm public preview — published:** Both `latest` and `preview` resolve to [tableweave@0.1.5](https://www.npmjs.com/package/tableweave/v/0.1.5). A clean anonymous `npm install tableweave` matched the [verified release tarball](docs/evidence/0.1.5-preview.md).
 
