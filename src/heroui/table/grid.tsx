@@ -301,25 +301,24 @@ export function DataTable<T>({
     </RowControls.Provider>;
   }
 
-  return (
+  const content = (
     <div className="tw-table-frame" data-layout={activeGallery ? "gallery" : "table"}
       data-pending-width={choice?.pendingWidth ? breakpoint === 640 ? "default" : "custom" : undefined}
       ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      <ButtonContext value={components?.Button}>
-        {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
-        {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
-        <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
-          role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
-          {pendingToolbar && !hasControls && <div className="tw-recovery-message" aria-hidden="true">
-            <RefreshIndicator active />{copy.updating}
-          </div>}
-          {renderResults()}
-        </div>
-        {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
-          onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
-        <RecoveryStatus message={announcement} />
-        {details && record.panel}
-      </ButtonContext>
+      {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
+      {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
+      <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
+        role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
+        {pendingToolbar && !hasControls && <div className="tw-recovery-message" aria-hidden="true">
+          <RefreshIndicator active />{copy.updating}
+        </div>}
+        {renderResults()}
+      </div>
+      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
+        onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
+      <RecoveryStatus message={announcement} />
+      {details && record.panel}
     </div>
   );
+  return <ButtonContext value={components?.Button}>{content}</ButtonContext>;
 }
