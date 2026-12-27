@@ -1,5 +1,15 @@
 # Storybook playground checks
 
+## Keyboard refocus and Gallery retry
+
+Working changes on `d7b3a68`, static Storybook over USB, physical Moto G35 5G, Android 15, Chrome in portrait. Mobile MCP reproduced the following issues before the fix and verified the same flows afterward.
+
+- **Filter by:** With search focused, scrolling stopped at Work tags. After the fix, Work window and Code were fully visible above the keyboard in standalone and embedded Storybook.
+- **Assignee → is any of:** After Load more, tapping search again showed only 47 of the final row's 112 device pixels. The full row now ends 50 device pixels above the keyboard without a swipe in both views. Selecting Sofia Costa returned eight records and the nested editor preserved the checkmark. In the embedded view, Effort greater than 10 also returned eight records with Apply above the keyboard.
+- **Gallery → Fail before retry:** Tapping Next and then Retry update left TW-015 as the first fully visible reference. The same happened with TW-025 on page 3. The fixed build retained the prior range on failure, then showed TW-011 and TW-021 first on successful retries.
+- **Chromium:** Four focused Playwright journeys covered Gallery retry, RTL table retry, phone filters and sorting. With synthetic keyboard heights, the final field and choice were reachable at 525px and 328px visible heights. Frame zoom at 200% alone added no inset. A controlled client fixture revealed the first card on delayed pointer acceptance and preserved the pager for keyboard activation after a rejected tap.
+- `pnpm typecheck`, `pnpm check:package` and `pnpm build-storybook --quiet` passed. No iOS or cross-origin frame checks.
+
 ## HeroUI 3.2.9 and Load more
 
 Local `feat/review` build based on `cd102df`, Moto G35 5G, Android 15, Chrome 148, portrait. The isolated HeroUI nested sheet clipped new options with the keyboard closed ([HeroUI #7160](https://github.com/heroui-inc/heroui/issues/7160)). The temporary empty list was a separate Tableweave issue.

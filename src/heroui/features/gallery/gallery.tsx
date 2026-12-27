@@ -1,6 +1,6 @@
 import { Checkbox, Label } from "@heroui/react";
 import type { Row, Table } from "@tanstack/react-table";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import type { TableweavePageInfo } from "@/table";
 import { getTableweaveBuilder, stableJson } from "@/table/filters/builder.js";
@@ -29,7 +29,7 @@ export interface GalleryOptions<T> {
 
 export function useGalleryPageScroll<T>(table: Table<T>, active: boolean, page?: TableweavePageInfo, recovery?: TableRecovery) {
   const list = useRef<HTMLUListElement>(null);
-  const [target, setTarget] = useState<string>();
+  const target = useRef<{ from?: string; to: string } | undefined>(undefined);
   const mobile = () => active && window.matchMedia("(max-width: 40rem)").matches;
 
   // Another query can also land on the requested page, especially page one.
@@ -40,20 +40,30 @@ export function useGalleryPageScroll<T>(table: Table<T>, active: boolean, page?:
   }
 
   useLayoutEffect(() => {
-    if (!target) return;
+    const pending = target.current;
+    if (!pending) return;
     const { pageIndex, pageSize } = table.getState().pagination;
-    if (mobile() && target === pageKey(pageIndex)) {
-      // The accepted query can lead the displayed server snapshot.
-      if (recovery?.kind === "loading" || recovery?.kind === "refreshing") return;
-      if (!recovery && page?.pagination.pageIndex === pageIndex && page.pagination.pageSize === pageSize) {
-        list.current?.firstElementChild?.scrollIntoView({ block: "start", inline: "nearest" });
-      }
+    const current = pageKey(pageIndex);
+    // A controlled app can accept the proposal on a later render.
+    if (mobile() && current === pending.from) return;
+    target.current = undefined;
+    if (!mobile() || current !== pending.to) return;
+
+    // A failed request can still deliver the requested page after Retry.
+    if (recovery?.kind === "loading" || recovery?.kind === "refreshing" ||
+        recovery?.kind === "error" || recovery?.kind === "refresh-error") {
+      target.current = { to: pending.to };
+      return;
     }
-    setTarget(undefined);
+    if (!recovery && page?.pagination.pageIndex === pageIndex && page.pagination.pageSize === pageSize) {
+      list.current?.firstElementChild?.scrollIntoView({ block: "start", inline: "nearest" });
+    }
   });
 
-  function onPointerPage(index: number) {
-    if (mobile()) setTarget(pageKey(index));
+  function onPointerPage(index?: number) {
+    target.current = index !== undefined && mobile()
+      ? { from: pageKey(table.getState().pagination.pageIndex), to: pageKey(index) }
+      : undefined;
   }
   return { list, onPointerPage };
 }

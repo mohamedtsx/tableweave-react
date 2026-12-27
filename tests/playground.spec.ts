@@ -387,6 +387,29 @@ test("a failed page request keeps the narrow RTL pager stable and retries the sa
   await expect(pager.locator(".spinner")).toHaveCount(0);
 });
 
+test("phone Gallery reveals the requested first card after a paging retry", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto(`${canvas}&args=mode:server;responses:fail-once`);
+  await expect(page.getByRole("status")).toContainText("Loading records");
+  await page.clock.fastForward(5_000);
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await page.clock.fastForward(5_000);
+
+  const pager = page.getByRole("navigation", { name: "Table pages" });
+  const first = page.getByRole("list", { name: "Project work" }).getByRole("article").first();
+  await pager.getByRole("button", { name: "Next page" }).click();
+  await page.clock.fastForward(5_000);
+  await expect(first).toContainText("TW-001");
+  await expect(first).not.toBeInViewport();
+  await expect(pager).toContainText("1–10 of 48");
+  await page.getByRole("button", { name: "Retry update" }).click();
+  await page.clock.fastForward(5_000);
+  await expect(pager).toContainText("11–20 of 48");
+  await expect(first).toContainText("TW-011");
+  await expect(first).toBeInViewport({ ratio: 1 });
+});
+
 test("changing a tab in the pulse preview resumes server responses", async ({ page }) => {
   await page.clock.install();
   await page.goto("?path=/docs/playground--start-here");

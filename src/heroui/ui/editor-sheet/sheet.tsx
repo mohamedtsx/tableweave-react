@@ -39,7 +39,8 @@ function trackFrameKeyboard(dialog: HTMLElement | null) {
     const top = viewport.offsetTop - frame.getBoundingClientRect().top - frame.clientTop;
     const bottom = Math.min(window.innerHeight, top + viewport.height);
     const height = bottom - Math.max(0, top);
-    const covered = viewport.height < host.innerHeight - 1 && bottom < window.innerHeight && height > 0;
+    // Zoom also reduces visualViewport.height, without covering the frame.
+    const covered = viewport.height * viewport.scale < host.innerHeight - 1 && bottom < window.innerHeight && height > 0;
     dialog.toggleAttribute("data-frame-covered", covered);
     if (!covered) return;
     dialog.style.setProperty("--tw-sheet-inset", `${window.innerHeight - bottom}px`);
