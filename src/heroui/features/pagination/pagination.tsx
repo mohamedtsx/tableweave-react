@@ -1,5 +1,5 @@
-import { Button, Pagination as HeroPagination, Spinner } from "@heroui/react";
-import type { PaginationState, Table } from "@tanstack/react-table";
+import { Button, Pagination as HeroPagination } from "@heroui/react";
+import type { Table } from "@tanstack/react-table";
 import type { PressEvent } from "react-aria-components";
 import type { TableweavePageInfo } from "@/table";
 import type { Messages } from "@/locales/messages.js";
@@ -17,7 +17,7 @@ function visiblePages(current: number, count: number, destination?: number) {
   return [1, gap(2, current - 2), current - 1, current, current + 1, gap(current + 2, count - 1), count];
 }
 
-export function pageDestination({ pagination, rowCount }: TableweavePageInfo, { pageIndex, pageSize }: PaginationState) {
+export function pageDestination({ pagination, rowCount }: TableweavePageInfo, { pageIndex, pageSize }: TableweavePageInfo["pagination"]) {
   if (pageSize === pagination.pageSize && pageIndex !== pagination.pageIndex && pageIndex * pageSize < rowCount) {
     return pageIndex + 1;
   }
@@ -73,7 +73,7 @@ export function Pagination<T>({ table, page, summary, disabled, pending, destina
                       className={page === primary ? undefined : "tw-pagination-button"}
                       aria-label={copy.page(page)} aria-current={page === current ? "page" : undefined}
                       onPress={disabled ? undefined : navigate(page - 1)}>
-                      {page === destination ? <Spinner size="sm" color="current" aria-hidden="true" /> : page}
+                      {page === destination ? <RefreshIndicator active color="current" /> : page}
                     </Button>
                   )}
                 </HeroPagination.Item>

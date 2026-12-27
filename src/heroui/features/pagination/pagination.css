@@ -15,14 +15,15 @@
   background: var(--default);
 }
 
-/* On very narrow screens keep the rail's full width and use its summary line. */
-@container tw-table (max-width: 22.5rem) {
+/* Give the rail its own line before the longest pager clips an arrow. */
+@container tw-table (max-width: 26rem) {
   .tw-table-footer .pagination {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .tw-pagination-navigation { display: contents; }
   .tw-pagination-rail { grid-column: 1 / -1; justify-self: center; max-inline-size: 100%; }
+  .tw-pagination-rail .pagination__content:has(> :nth-child(9)) { gap: 1px; }
 }
 
 @media (hover: hover) {

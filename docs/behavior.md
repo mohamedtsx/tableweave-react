@@ -185,6 +185,8 @@ The styled renderer takes optional app-owned `TableRecovery`. Initial loading sh
 
 During [page navigation](https://github.com/mohamedtsx/tableweave-react/issues/37), keep button sizes, positions, focus and accessible page names stable. Announce the loading destination once. Previous and Next use the same feedback: Next from page 3 of 10 puts the page 4 button with its spinner in the ellipsis slot. Remaining gaps stay noninteractive. Other refreshes using the pager keep their spinner beside it.
 
+At a 390 px viewport, keep both arrows fully visible on page 5 of 10 in LTR and RTL. Use a separate line for the rail and tighten the gaps on long pagers without shrinking buttons. Keep horizontal scrolling available where the rail still cannot fit.
+
 Keep `aria-current="page"`, rows or cards, range and total on the displayed page until success. Going from page 2 to 3 keeps **11–20 of 50**, then shows **21–30 of 50** with the number 3 restored. Failure restores the displayed page's highlight; an app retry shows progress on the destination again.
 
 Keep one shared inline progress slot beside the tool buttons. Leave it empty while a field shows its own spinner. Do not add floating feedback or another slot after the presets. Preserve button positions and the 0.5rem gap between them as requests start and stop.
