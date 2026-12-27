@@ -4,7 +4,7 @@ type Count = (count: number) => string;
 
 export interface Messages {
   common: Text<"actions" | "apply" | "done" | "clearSearch" | "noMatches" | "noFields" | "remove" | "retry"> & { close: Phrase };
-  pagination: Text<"label" | "previous" | "next" | "empty"> & { page: Count; range: (first: number, last: number, total: number) => string };
+  pagination: Text<"label" | "previous" | "next" | "empty"> & { page: Count; loading: Count; range: (first: number, last: number, total: number) => string };
   settings: Text<"label" | "columns" | "limit" | "layout" | "auto" | "table" | "gallery" | "singleLine" | "verticalLines" | "back" | "pending"> & { required: Phrase };
   sorting: Text<"label" | "rules" | "by" | "multiHint" | "singleHint" | "fieldHint" | "about" | "back" | "backRules" | "search" | "fields" | "direction" | "ascending" | "descending" | "order" | "add" | "changeField" | "pending"> & {
     applied: Count; directionFor: (field: string, direction: string) => string; remove: Phrase; priority: (rank: number, direction: string) => string;

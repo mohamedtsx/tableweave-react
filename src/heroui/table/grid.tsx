@@ -14,7 +14,7 @@ import { Presets } from "../features/filters/presets/presets.js";
 import { Gallery, useGalleryPageScroll } from "../features/gallery/gallery.js";
 import type { GalleryOptions } from "../features/gallery/gallery.js";
 import { useLayoutChoice } from "../features/gallery/layout.js";
-import { pageSummary, Pagination } from "../features/pagination/pagination.js";
+import { pageDestination, pageSummary, Pagination } from "../features/pagination/pagination.js";
 import { Recovery, RecoveryStatus, RefreshIndicator } from "../features/recovery/recovery.js";
 import type { TableRecovery, TableRefreshEffect } from "../features/recovery/recovery.js";
 import { Bulk } from "../features/selection/bulk.js";
@@ -164,13 +164,15 @@ export function DataTable<T>({
   const pendingSort = pending === "sort" && !!sortSheet?.isOpen;
   const pendingSettings = pending === "page-size" && !!settingsSheet?.isOpen;
   const pendingPage = needsIndicator && !!showPager && (pending === "page" || !hasControls);
+  const destination = showPager && pending === "page" ? pageDestination(page, table.getState().pagination) : undefined;
   const pendingToolbar = needsIndicator && !pendingPage && !pendingFilter && !pendingSort && !pendingSettings;
   const filterResults = busy || recovery?.kind === "loading" ? "loading"
     : recovery?.kind === "error" || recovery?.kind === "refresh-error" ? "unavailable"
     : empty ? 0 : page?.rowCount ?? "unavailable";
   const summary = showPager ? pageSummary(page, rows.length, messages.pagination) : "";
   const copy = messages.recovery;
-  const announcement = busy ? obsolete ? copy.refreshing : copy.refreshCurrent
+  const announcement = destination !== undefined ? messages.pagination.loading(destination)
+    : busy ? obsolete ? copy.refreshing : copy.refreshCurrent
     : retained || empty?.kind === "error" ? "" : empty ? copy[empty.kind] : `${copy.ready} ${summary}`.trimEnd();
 
   const toolbar = (filter?: ReactNode) => (
@@ -311,8 +313,8 @@ export function DataTable<T>({
         </div>}
         {renderResults()}
       </div>
-      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
-        onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
+      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage} destination={destination}
+        onPointerPage={galleryScroll.onPointerPage} disabled={destination !== undefined || (!!table.options.manualPagination && obsolete)} />}
       <RecoveryStatus message={announcement} />
       {details && record.panel}
     </div>

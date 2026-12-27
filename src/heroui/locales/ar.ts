@@ -20,6 +20,7 @@ export const ar: Messages = {
     previous: "السابق",
     next: "التالي",
     page: (n) => `الصفحة ${n}`,
+    loading: (n) => `جارٍ تحميل الصفحة ${n}. تُعرض النتائج السابقة.`,
     range: (first, last, total) =>
       `${first === 0 ? "0" : isolate(`${first}–${last}`)} من ${total}`,
     empty: "لا توجد نتائج (0)",

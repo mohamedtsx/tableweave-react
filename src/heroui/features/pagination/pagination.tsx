@@ -1,16 +1,26 @@
-import { Button, Pagination as HeroPagination } from "@heroui/react";
-import type { Table } from "@tanstack/react-table";
+import { Button, Pagination as HeroPagination, Spinner } from "@heroui/react";
+import type { PaginationState, Table } from "@tanstack/react-table";
 import type { PressEvent } from "react-aria-components";
 import type { TableweavePageInfo } from "@/table";
 import type { Messages } from "@/locales/messages.js";
 import { useMessages } from "@/locales/use-messages.js";
 import { RefreshIndicator } from "../recovery/recovery.js";
 
-function visiblePages(current: number, count: number) {
+function visiblePages(current: number, count: number, destination?: number) {
+  // Reuse the gap's slot so a hidden destination doesn't shift the focused arrow.
+  function gap(first: number, last: number) {
+    return destination !== undefined && destination >= first && destination <= last ? destination : `gap-${first}`;
+  }
   if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1);
-  if (current <= 3) return [1, 2, 3, "end-gap", count];
-  if (current >= count - 2) return [1, "start-gap", count - 2, count - 1, count];
-  return [1, "start-gap", current - 1, current, current + 1, "end-gap", count];
+  if (current <= 3) return [1, 2, 3, gap(4, count - 1), count];
+  if (current >= count - 2) return [1, gap(2, count - 3), count - 2, count - 1, count];
+  return [1, gap(2, current - 2), current - 1, current, current + 1, gap(current + 2, count - 1), count];
+}
+
+export function pageDestination({ pagination, rowCount }: TableweavePageInfo, { pageIndex, pageSize }: PaginationState) {
+  if (pageSize === pagination.pageSize && pageIndex !== pagination.pageIndex && pageIndex * pageSize < rowCount) {
+    return pageIndex + 1;
+  }
 }
 
 export function pageSummary({ pagination, rowCount }: TableweavePageInfo, displayed: number, copy: Messages["pagination"]) {
@@ -18,13 +28,15 @@ export function pageSummary({ pagination, rowCount }: TableweavePageInfo, displa
   return displayed ? copy.range(offset + 1, offset + displayed, rowCount) : rowCount ? copy.range(0, 0, rowCount) : copy.empty;
 }
 
-export function Pagination<T>({ table, page, summary, disabled, pending, onPointerPage }: {
+export function Pagination<T>({ table, page, summary, disabled, pending, destination, onPointerPage }: {
   table: Table<T>; page: TableweavePageInfo; summary: string; disabled: boolean; pending: boolean;
+  destination?: number;
   onPointerPage: (event: PressEvent, index?: number) => void;
 }) {
   const { messages: { pagination: copy } } = useMessages();
   const { pagination: { pageIndex, pageSize }, rowCount: total } = page;
   const current = pageIndex + 1;
+  const primary = destination ?? current;
   const count = Math.ceil(total / pageSize);
   // Keep the focused button mounted and focusable programmatically while a
   // retained page is read-only. Remove disabled controls from the tab order.
@@ -43,7 +55,7 @@ export function Pagination<T>({ table, page, summary, disabled, pending, onPoint
       <HeroPagination aria-label={copy.label}>
         <HeroPagination.Summary>{summary}</HeroPagination.Summary>
         <div className="tw-pagination-navigation">
-          <RefreshIndicator active={pending} />
+          <RefreshIndicator active={pending && destination === undefined} />
           <div className="tw-pagination-rail">
             <HeroPagination.Content>
               <HeroPagination.Item>
@@ -53,15 +65,15 @@ export function Pagination<T>({ table, page, summary, disabled, pending, onPoint
                   <HeroPagination.PreviousIcon />
                 </HeroPagination.Previous>
               </HeroPagination.Item>
-              {visiblePages(current, count).map((page) => (
+              {visiblePages(current, count, destination).map((page) => (
                 <HeroPagination.Item key={page}>
                   {typeof page !== "number" ? <HeroPagination.Ellipsis /> : (
                     <Button size="sm" isIconOnly aria-disabled={disabled || undefined} excludeFromTabOrder={disabled}
-                      variant={page === current ? "primary" : "ghost"}
-                      className={page === current ? undefined : "tw-pagination-button"}
+                      variant={page === primary ? "primary" : "ghost"}
+                      className={page === primary ? undefined : "tw-pagination-button"}
                       aria-label={copy.page(page)} aria-current={page === current ? "page" : undefined}
                       onPress={disabled ? undefined : navigate(page - 1)}>
-                      {page}
+                      {page === destination ? <Spinner size="sm" color="current" aria-hidden="true" /> : page}
                     </Button>
                   )}
                 </HeroPagination.Item>
