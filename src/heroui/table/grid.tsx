@@ -1,9 +1,9 @@
-import { Button, Checkbox, Table } from "@heroui/react";
-import type { CheckboxProps } from "@heroui/react";
+import { Checkbox, Table } from "@heroui/react";
+import type { ButtonProps, CheckboxProps } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Row, Table as TableModel } from "@tanstack/react-table";
 import { createContext, useCallback, useContext, useId, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
 import { getTablePreferences } from "@/table/preferences.js";
@@ -23,6 +23,7 @@ import type { TableLayout } from "../features/settings/layout.js";
 import { Settings } from "../features/settings/settings.js";
 import { Sort } from "../features/sorting/sort.js";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button, ButtonContext } from "@/ui/button.js";
 import { useEditorSheet } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { Toolbar } from "./toolbar.js";
@@ -30,6 +31,8 @@ import { Toolbar } from "./toolbar.js";
 export interface DataTableProps<T> {
   table: TableModel<T>;
   label: string;
+  /** Replace this table's direct HeroUI buttons, including those in overlays. */
+  components?: { Button?: ComponentType<ButtonProps> };
   getRowLabel?: (row: T) => string;
   showSettings?: boolean;
   /** Opt into responsive cards and the Auto / Table / Gallery picker in Settings. */
@@ -64,7 +67,7 @@ function SelectionBox(props: CheckboxProps) {
 
 export function DataTable<T>({
   table, label, getRowLabel, showSettings = false, recovery: status, refreshEffect = "dim",
-  bulkActions, toolbarActions, rowActions, details, gallery,
+  components, bulkActions, toolbarActions, rowActions, details, gallery,
 }: DataTableProps<T>) {
   const { messages } = useMessages();
   const preferences = getTablePreferences(table);
@@ -302,19 +305,21 @@ export function DataTable<T>({
     <div className="tw-table-frame" data-layout={activeGallery ? "gallery" : "table"}
       data-pending-width={choice?.pendingWidth ? breakpoint === 640 ? "default" : "custom" : undefined}
       ref={frame} tabIndex={-1} role="region" aria-label={label}>
-      {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
-      {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
-      <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
-        role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
-        {pendingToolbar && !hasControls && <div className="tw-recovery-message" aria-hidden="true">
-          <RefreshIndicator active />{copy.updating}
-        </div>}
-        {renderResults()}
-      </div>
-      {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
-        onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
-      <RecoveryStatus message={announcement} />
-      {details && record.panel}
+      <ButtonContext value={components?.Button}>
+        {builder ? <Filters builder={builder} toolbar={toolbar} sheet={filterSheet} pending={pendingFilter} results={filterResults} /> : toolbar()}
+        {retained?.kind === "refresh-error" && <Recovery state={retained} focusFallback={frame} />}
+        <div className="tw-table-results" id={hasTabs ? resultsId : undefined}
+          role={hasTabs ? "tabpanel" : undefined} aria-label={hasTabs ? label : undefined}>
+          {pendingToolbar && !hasControls && <div className="tw-recovery-message" aria-hidden="true">
+            <RefreshIndicator active />{copy.updating}
+          </div>}
+          {renderResults()}
+        </div>
+        {showPager && <Pagination table={table} page={page} summary={summary} pending={pendingPage}
+          onPointerPage={galleryScroll.onPointerPage} disabled={!!table.options.manualPagination && obsolete} />}
+        <RecoveryStatus message={announcement} />
+        {details && record.panel}
+      </ButtonContext>
     </div>
   );
 }

@@ -1,8 +1,8 @@
-import { Button } from "@heroui/react";
 import { useState } from "react";
 import { useMessages } from "@/locales/use-messages.js";
 import { dateOperand } from "@/table/filters/operators.js";
 import { formatDate, formatDateRange } from "@/table/format-date.js";
+import { Button } from "@/ui/button.js";
 import { DateInput, displayDateValue } from "../date-input.js";
 import type { DatePresetDefinition, PresetValueProps } from "./types.js";
 

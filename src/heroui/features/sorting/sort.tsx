@@ -1,7 +1,8 @@
-import { Button, ListBox, Tooltip } from "@heroui/react";
+import { ListBox, Tooltip } from "@heroui/react";
 import type { ColumnSort, Table } from "@tanstack/react-table";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 import { EditorSheet, SheetAction, SheetPanel, type SheetState, type SheetTrigger } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { SearchablePicker } from "@/ui/searchable-picker/picker.js";

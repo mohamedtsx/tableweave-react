@@ -1,8 +1,9 @@
-import { Button, Select } from "@heroui/react";
+import { Select } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 import { EditorSheet, SheetPanel } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 

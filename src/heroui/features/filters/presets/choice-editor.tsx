@@ -1,9 +1,10 @@
-import { Button, Select, Spinner, selectVariants } from "@heroui/react";
+import { Select, Spinner, selectVariants } from "@heroui/react";
 import { useEffect, useMemo, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { useMessages } from "@/locales/use-messages.js";
 import { ids } from "@/table/filters/operators.js";
 import type { ChoiceSource } from "@/table/filters/types.js";
+import { Button } from "@/ui/button.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker, displayValue } from "../choice-picker.js";
 import type { PresetValueProps } from "./types.js";

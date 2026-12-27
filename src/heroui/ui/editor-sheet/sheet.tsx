@@ -1,7 +1,8 @@
-import { Button, Sheet, Spinner } from "@heroui/react";
+import { Sheet, Spinner } from "@heroui/react";
 import { useLayoutEffect, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 import { Icon } from "@/ui/icons/icon.js";
 
 export type SheetTrigger = ComponentProps<typeof Sheet.Trigger>["children"];

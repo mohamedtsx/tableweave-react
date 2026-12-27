@@ -1,7 +1,8 @@
-import { Button, Spinner } from "@heroui/react";
+import { Spinner } from "@heroui/react";
 import { useEffect, useState } from "react";
 import type { RefObject } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 
 type Action = { label: string; onPress: () => void };
 

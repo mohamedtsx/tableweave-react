@@ -63,6 +63,62 @@ const createdColumn = {
 
 The input must be an ISO timestamp ending in `Z` or an explicit `±HH:MM` offset. Missing, invalid, and offset-free values return `undefined`. Keep the raw timestamp in the accessor: display formatting does not change sorting, filtering, or the filter timezone.
 
+## Use your app button
+
+Pass `components={{ Button: AppButton }}` to a styled `DataTable` to use your shared HeroUI button for its [built-in actions](behavior.md#built-in-buttons). This includes Filters, Sort, Settings, buttons inside popovers and sheets, and numbered pages. Previous and Next use `Pagination.Previous` and `Pagination.Next`. They keep their own implementation, as do `CloseButton` and controls inside other HeroUI components. Tableweave leaves `toolbarActions`, `rowActions` and `bulkActions` as supplied.
+
+Define the component outside the table so rerenders preserve focus. In React 19, HeroUI's `ButtonProps` includes `ref`; spreading the remaining props forwards it along with `onPress`, accessible names and styles. This example uses the browser's Web Animations API. No ripple package or extra stylesheet is required.
+
+```tsx
+import { Button, type ButtonProps } from "@heroui/react";
+import { useRef } from "react";
+import { useTableweave, type TableweaveColumn } from "tableweave";
+import { DataTable } from "tableweave/heroui";
+
+export function AppButton({ children, onPressStart, ...props }: ButtonProps) {
+  const ripple = useRef<HTMLSpanElement>(null);
+
+  return (
+    <Button {...props} onPressStart={(event) => {
+      onPressStart?.(event);
+      const layer = ripple.current;
+      if (!layer || typeof children === "number" ||
+          event.pointerType === "keyboard" || event.pointerType === "virtual" ||
+          props.isDisabled || props.isPending || props["aria-disabled"] === true ||
+          props["aria-disabled"] === "true") return;
+
+      for (const animation of layer.getAnimations()) animation.cancel();
+      const origin = `${event.x}px ${event.y}px`;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      layer.animate(reduced ? { opacity: [0.08, 0.08] } : {
+        clipPath: [`circle(0% at ${origin})`, `circle(150% at ${origin})`],
+        opacity: [0.14, 0],
+      }, { duration: 140, easing: "ease-out" });
+    }}>
+      {(state) => <>
+        {typeof children === "function" ? children(state) : children}
+        <span ref={ripple} aria-hidden="true" style={{
+          position: "absolute", inset: 0, pointerEvents: "none",
+          borderRadius: "inherit", background: "currentColor", opacity: 0,
+        }} />
+      </>}
+    </Button>
+  );
+}
+
+type Project = { id: string; name: string };
+const columns: TableweaveColumn<Project>[] = [
+  { id: "name", header: "Project", accessor: (row) => row.name, sortable: true, filter: "text" },
+];
+
+export function ProjectsTable({ rows }: { rows: Project[] }) {
+  const table = useTableweave({ rows, columns, initialPageSize: 10 });
+  return <DataTable table={table} label="Projects" showSettings components={{ Button: AppButton }} />;
+}
+```
+
+The numeric-child check skips all number-only buttons, including every page number, so the whole pager feels the same. Adjust that policy in your app. Only the decorative layer animates. HeroUI keeps its press scale and handles activation once, including Enter and Space. Omit `components` to keep stock HeroUI buttons.
+
 ## Start with some columns hidden
 
 Pass `initialColumnVisibility` to `useTableweave` with either client rows or a server page. Use column IDs as keys. Omitted columns start visible, and the first data column always starts visible.

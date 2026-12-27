@@ -1,10 +1,11 @@
-import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
+import { Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode, RefObject } from "react";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import type { ChoiceSource } from "@/table/filters/types.js";
 import { normalizeOperand } from "@/table/filters/operators.js";
 import { operatorLabel, relativeLabel, useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { RuleEditor } from "./rule-editor.js";
 import type { Draft } from "./rule-editor.js";

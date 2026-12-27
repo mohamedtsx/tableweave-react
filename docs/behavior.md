@@ -9,6 +9,12 @@
 - In Arabic, accept Arabic-Indic digit entry in number and date fields while displaying Latin digits. `٣`, `3` and a pasted Arabic-Indic three mean the same numeric operand; mixed digit entry must not silently change `3٥` to `3`. Use one unambiguous count in filter, sort, selection and results labels, including 0, 1 and 2. Keep the mixed-language Playground for ownership checks and offer a separate Arabic example with localized app copy.
 - Use narrow Arabic weekday headings in the single and range calendars, retaining full accessible dates. At 320, 390 and 1440 px all seven labels must fit. In RTL, previous month points right and next month left. Keep the existing month actions, keyboard direction and LTR presentation. Compact Arabic ranges such as `2–5 نوفمبر 2026` should show both endpoints on phones; wrap the value when needed.
 
+## Built-in buttons
+
+Each styled `DataTable` can supply [an app button](usage.md#use-your-app-button) through `components={{ Button: AppButton }}`. Only direct HeroUI `Button` uses in that table change, including icon-only toolbar triggers, labeled actions in desktop popovers and mobile sheets, and numbered pages. Another table without an override keeps HeroUI's `Button`. Leave app actions, other primitives (including Previous and Next), their internal buttons and the headless entry alone.
+
+Forward props, refs and both forms of children. Preserve accessible names, focus rings and return, disabled and pending states, and one action per valid pointer or keyboard press. Feedback belongs to the app. In the example, rapid pointer presses restart one 140 ms ripple without delaying activation or changing layout, tap targets, icon alignment or HeroUI's press scale. Skip numbered pages, keyboard activation and unavailable controls; use a pressed tint for reduced motion.
+
 ## Data cell display
 
 The default data cell displays `—` when its accessor returns `null` or `undefined`. A custom `cell` callback gets the same fallback when it directly returns `null` or `undefined`; returning `""` keeps the cell intentionally blank. Zero and false are not treated as missing. Action cells, raw accessor values, and date formatter return values are unchanged.
