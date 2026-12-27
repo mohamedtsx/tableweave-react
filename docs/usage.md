@@ -140,6 +140,16 @@ These optional sizes are in CSS pixels; the example shows the defaults. **Settin
 
 Place `selection` and `actions` once each outside other clickable elements. Use `rowActions` for interactive tools so Tableweave can withhold them on obsolete results. The `CardContext<T>` type from `tableweave/heroui` also provides `id`, `selected`, `busy` and `obsolete`. Disable any extra interactions on obsolete cards. Hidden columns do not restrict the fields passed to a card. See the [Playground card](../stories/playground/data.tsx) for an example with status and localized dates.
 
+### Animate card arrivals
+
+Keep optional entrance effects in the card returned by `gallery.renderCard`. Tableweave handles the [Gallery layout, focus and paging](behavior.md#gallery). Your app decides when to animate. `refreshEffect` applies only to table data cells.
+
+Trigger the effect from an event your app knows about. A card can mount again when someone changes pages, clears a filter or switches layouts.
+
+- **First results:** If your app uses an entrance animation, apply a subtle fade once when the first results appear. Track that first display in the parent so remounting a card cannot replay it.
+- **New record:** After a successful create, match the new record’s ID against `renderCard`’s `id`. Highlight only that card and clear the marker after it appears or the user changes views.
+- **Routine updates:** Show results immediately on pagination, search, filtering, sorting, refresh, selection and layout changes. Skip entrance effects for keyboard navigation and users who prefer reduced motion.
+
 ## Configure a single-select preset
 
 Single-select presets show only the choices you supply. To let users reset the filter from the menu, include one option with `id: null` anywhere in the list. You choose and translate its label. Set `defaultValue` to a choice ID to start an uncontrolled table filtered, or omit it to start unfiltered.
