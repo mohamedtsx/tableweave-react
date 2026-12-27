@@ -612,13 +612,12 @@ test("Auto clears only the current width and preserves the load limit and page",
   await expect(grid).toBeVisible();
   await chooseLayout("Gallery");
   await expect(gallery).toBeVisible();
-  // Keep the viewport wide: the narrow frame has room for one card, with space left over.
-  await resize("500px");
+  // Keep the viewport wide: only a single column drops the default cap.
   const card = gallery.getByRole("article").first();
-  await expect(card).toBeVisible();
-  const width = await card.evaluate(element => element.getBoundingClientRect().width);
-  expect(width).toBeGreaterThanOrEqual(280);
-  expect(width).toBeLessThanOrEqual(420);
+  await resize("864px");
+  await expect(card).toHaveCSS("width", "420px");
+  await resize("500px");
+  await expect(card).toHaveCSS("width", "500px");
   await chooseLayout("Table");
   await expect(grid).toBeVisible();
   await resize("");

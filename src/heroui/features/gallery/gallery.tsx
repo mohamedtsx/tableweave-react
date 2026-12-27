@@ -24,7 +24,10 @@ export interface GalleryOptions<T> {
   breakpoint?: number;
   /** Preferred minimum card width in CSS pixels. Defaults to 280. */
   minCardWidth?: number;
-  /** Maximum card width in CSS pixels. Defaults to 420 and caps the preferred minimum. */
+  /**
+   * Cards fill a single column by default and cap at 420 CSS px when multiple columns fit.
+   * Set 420 explicitly to keep that cap at every width. The cap also limits the preferred minimum.
+   */
   maxCardWidth?: number;
 }
 
@@ -96,6 +99,9 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
   const { minCardWidth = 280, maxCardWidth = 420, renderCard } = options;
   const maximum = Number.isFinite(maxCardWidth) && maxCardWidth > 0 ? maxCardWidth : 420;
   const minimum = Math.min(maximum, Number.isFinite(minCardWidth) && minCardWidth > 0 ? minCardWidth : 280);
+  // Twice the track width minus the list width equals the full width for one
+  // column and is non-positive for two or more, even when tracks are empty.
+  const maxInlineSize = options.maxCardWidth === undefined ? `max(${maximum}px, 200% - 100cqi)` : maximum;
   const selectable = selectionLabel !== undefined;
 
   function renderItem(row: Row<T>) {
@@ -111,7 +117,7 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
     ) : null;
 
     return (
-      <li key={row.id} style={{ maxInlineSize: maximum }}>
+      <li key={row.id} style={{ maxInlineSize }}>
         {renderCard({
           id: row.id, row: row.original, busy, obsolete, selected,
           selection: checkbox,

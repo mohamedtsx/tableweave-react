@@ -4,6 +4,8 @@
 
 **Mobile follow-up — verified locally on `feat/review`:** The last field and loaded Assignee choices remain reachable above the keyboard. Gallery reveals the first card after a successful paging retry. [Moto G35 and Chromium checks](docs/evidence/storybook.md#keyboard-refocus-and-gallery-retry) passed. [PR #33](https://github.com/mohamedtsx/tableweave-react/pull/33) targets `develop`. No publication.
 
+**[Gallery width (#35)](https://github.com/mohamedtsx/tableweave-react/issues/35) — verified locally on `32586c0` with this fix:** A single [Gallery column](docs/behavior.md#gallery) fills the available width by default. Typecheck, package lint and four focused Playwright checks passed. Chromium confirmed the 576 and 616 px thresholds, explicit caps in LTR and RTL, sparse rows, server HTML and unchanged query, page and selection on resize in the simulated server Playground.
+
 **HeroUI 3.2.9 and Load more — verified locally on `feat/review`:** Standalone sheets use HeroUI keyboard spacing. The same-origin frame fallback covers Storybook. Existing choices stay checked and visible as the next page loads. [Moto, retry, search and packed quickstart checks](docs/evidence/storybook.md#heroui-329-and-load-more) passed. Reported the separate clipping issue in [HeroUI #7160](https://github.com/heroui-inc/heroui/issues/7160). No Tableweave publication.
 
 **Mobile review — verified locally on `feat/review`:** Numeric and Assignee editors stay above the keyboard, loaded choices fit, Playground selection feedback tracks changes, and mobile Gallery paging reveals the first card. [Moto G35 and Chromium checks](docs/evidence/storybook.md#mobile-review-on-android) passed. No publication.
