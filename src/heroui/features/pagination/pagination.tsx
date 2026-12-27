@@ -20,7 +20,7 @@ export function pageSummary({ pagination, rowCount }: TableweavePageInfo, displa
 
 export function Pagination<T>({ table, page, summary, disabled, pending, onPointerPage }: {
   table: Table<T>; page: TableweavePageInfo; summary: string; disabled: boolean; pending: boolean;
-  onPointerPage: (index?: number) => void;
+  onPointerPage: (event: PressEvent, index?: number) => void;
 }) {
   const { messages: { pagination: copy } } = useMessages();
   const { pagination: { pageIndex, pageSize }, rowCount: total } = page;
@@ -32,9 +32,8 @@ export function Pagination<T>({ table, page, summary, disabled, pending, onPoint
   const nextDisabled = disabled || current >= count;
 
   function navigate(index: number) {
-    return ({ pointerType }: PressEvent) => {
-      const pointer = pointerType !== "keyboard" && pointerType !== "virtual";
-      onPointerPage(pointer && index !== pageIndex ? index : undefined);
+    return (event: PressEvent) => {
+      onPointerPage(event, index !== pageIndex ? index : undefined);
       table.setPageIndex(index);
     };
   }

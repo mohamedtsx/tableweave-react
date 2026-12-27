@@ -2,6 +2,7 @@ import { Checkbox, Label } from "@heroui/react";
 import type { Row, Table } from "@tanstack/react-table";
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode, Ref } from "react";
+import type { PressEvent } from "react-aria-components";
 import type { TableweavePageInfo } from "@/table";
 import { getTableweaveBuilder, stableJson } from "@/table/filters/builder.js";
 import { useMessages } from "@/locales/use-messages.js";
@@ -29,7 +30,7 @@ export interface GalleryOptions<T> {
 
 export function useGalleryPageScroll<T>(table: Table<T>, active: boolean, page?: TableweavePageInfo, recovery?: TableRecovery) {
   const list = useRef<HTMLUListElement>(null);
-  const target = useRef<{ from?: string; to: string } | undefined>(undefined);
+  const target = useRef<{ from?: string; to: string; trigger: Element; keyboard: boolean; failed?: boolean }>(undefined);
   const mobile = () => active && window.matchMedia("(max-width: 40rem)").matches;
 
   // Another query can also land on the requested page, especially page one.
@@ -50,19 +51,30 @@ export function useGalleryPageScroll<T>(table: Table<T>, active: boolean, page?:
     if (!mobile() || current !== pending.to) return;
 
     // A failed request can still deliver the requested page after Retry.
-    if (recovery?.kind === "loading" || recovery?.kind === "refreshing" ||
-        recovery?.kind === "error" || recovery?.kind === "refresh-error") {
-      target.current = { to: pending.to };
+    const failed = recovery?.kind === "error" || recovery?.kind === "refresh-error";
+    if (recovery?.kind === "loading" || recovery?.kind === "refreshing" || failed) {
+      target.current = { ...pending, from: undefined, failed: failed || pending.failed };
       return;
     }
-    if (!recovery && page?.pagination.pageIndex === pageIndex && page.pagination.pageSize === pageSize) {
-      list.current?.firstElementChild?.scrollIntoView({ block: "start", inline: "nearest" });
+    const results = list.current;
+    if (recovery || page?.pagination.pageIndex !== pageIndex || page.pagination.pageSize !== pageSize || !results?.firstElementChild) return;
+    const { activeElement, body } = results.ownerDocument;
+    if (pending.keyboard) {
+      // Restoring card actions after loading can push the focused pager down.
+      if (activeElement === pending.trigger) pending.trigger.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
     }
+    // Retry can return focus to the table frame. Leave other controls in view
+    // if the user moved on while waiting for the requested page.
+    if (activeElement !== pending.trigger && activeElement !== body &&
+        !(pending.failed && activeElement === results.closest(".tw-table-frame"))) return;
+    results.focus({ preventScroll: true });
+    results.firstElementChild.scrollIntoView({ block: "start", inline: "nearest" });
   });
 
-  function onPointerPage(index?: number) {
-    target.current = index !== undefined && mobile()
-      ? { from: pageKey(table.getState().pagination.pageIndex), to: pageKey(index) }
+  function onPointerPage({ target: trigger, pointerType }: PressEvent, index?: number) {
+    target.current = index !== undefined && pointerType !== "virtual" && mobile()
+      ? { from: pageKey(table.getState().pagination.pageIndex), to: pageKey(index), trigger, keyboard: pointerType === "keyboard" }
       : undefined;
   }
   return { list, onPointerPage };
@@ -121,7 +133,7 @@ export function Gallery<T>({ options, table, rows, label, getRowLabel, selection
           </Checkbox.Content>
         </Checkbox>
       )}
-      <ul ref={listRef} className="tw-gallery-list" role="list" aria-label={label}
+      <ul ref={listRef} className="tw-gallery-list" role="list" aria-label={label} tabIndex={-1}
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minimum}px), 1fr))` }}>
         {rows.map(renderItem)}
       </ul>

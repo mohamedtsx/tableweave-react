@@ -1,5 +1,7 @@
 # Delivery queue
 
+**Dogfood fixes — verified locally on `feat/review`:** Addressed all ten findings, starting with numeric precision, incomplete dates and cross-page selection totals. Fixed rejected-search feedback, rule and Gallery focus, Arabic calendars, digit entry and count wording. Added compact Arabic ranges and a localized story alongside the mixed-language workspace. [Desktop and phone checks](docs/evidence/storybook.md#dogfood-fixes) include 12 Playwright journeys and both packed quickstarts. No publication.
+
 **Mobile follow-up — verified locally on `feat/review`:** The last field and loaded Assignee choices remain reachable above the keyboard. Gallery reveals the first card after a successful paging retry. [Moto G35 and Chromium checks](docs/evidence/storybook.md#keyboard-refocus-and-gallery-retry) passed. [PR #33](https://github.com/mohamedtsx/tableweave-react/pull/33) targets `develop`. No publication.
 
 **HeroUI 3.2.9 and Load more — verified locally on `feat/review`:** Standalone sheets use HeroUI keyboard spacing. The same-origin frame fallback covers Storybook. Existing choices stay checked and visible as the next page loads. [Moto, retry, search and packed quickstart checks](docs/evidence/storybook.md#heroui-329-and-load-more) passed. Reported the separate clipping issue in [HeroUI #7160](https://github.com/heroui-inc/heroui/issues/7160). No Tableweave publication.

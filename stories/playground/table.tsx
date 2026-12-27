@@ -168,6 +168,7 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
   }, [selected.length]);
   const builder = getTableweaveBuilder(table);
   const accepted: TableweaveQuery = { builder: builder?.query ?? query.builder, presets: builder?.values ?? {}, sorting: table.getState().sorting, pagination: table.getState().pagination };
+  const activeSearch = accepted.presets.search;
   const obsolete = Boolean(recovery && "obsolete" in recovery && recovery.obsolete);
   const [openId, setOpenId] = useState<string>();
   const opener = useRef<HTMLElement>(null);
@@ -190,6 +191,16 @@ function Preview({ table, config, query, proposal, restore, replaceRow, restoreR
 
   return <>
     <section className="lab-preview" aria-label="Live table" ref={preview} tabIndex={-1} dir={config.locale === "ar-EG" ? "rtl" : "ltr"}>
+      {config.renderer === "styled" && (
+        <div aria-live="polite" lang={config.locale === "ar-EG" ? "ar-EG" : "en"}>
+          {proposal && !proposal.accepted && <p className="lab-notice">
+            {config.locale === "ar-EG" ? "رفض التطبيق التغيير الأخير." : "The app rejected the last change."}
+            {typeof activeSearch === "string" && <>
+              {config.locale === "ar-EG" ? " البحث المطبّق: " : " Active search: "}<bdi>{activeSearch}</bdi>
+            </>}
+          </p>}
+        </div>
+      )}
       {config.recovery === "tab-refresh" && <div className="lab-inline lab-pulse-preview">
         <p><strong>Pulse preview</strong> · Change a filter or page to load new results.</p>
         <Button size="sm" variant="secondary" onPress={() => {

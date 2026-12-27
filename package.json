@@ -73,7 +73,6 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
-    "@internationalized/number": "^3.6.10",
     "@tanstack/react-table": "^8.21.3",
     "react-aria-components": "^1.23.0",
     "use-debounce": "^10.1.1"

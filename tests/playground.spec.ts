@@ -163,6 +163,64 @@ test("one workspace combines query ownership, presets, sorting and selection", a
   await expect(control(page, "sort")).toHaveValue("Single column");
 });
 
+test("grid announcements include selections from earlier pages", async ({ page }) => {
+  await page.goto(canvas);
+  // The page checkbox is local, but the grid's live announcement counts all selected IDs.
+  const table = page.getByRole("grid", { name: "Project work" });
+  const selectPage = table.getByRole("checkbox", { name: "Select all rows on this page" });
+  const total = page.getByRole("group", { name: "Bulk selection" }).getByRole("status");
+  await table.getByRole("columnheader", { name: "Select all rows on this page" }).locator("label").click();
+  await expect(total).toHaveText("7 selected");
+  await page.getByRole("button", { name: "Next page" }).click();
+  const nextRow = table.getByRole("row", { name: "TW-011" }).getByRole("checkbox");
+  await nextRow.press("Space");
+  await expect(page.getByRole("log").filter({ hasText: "8 items selected" })).toHaveCount(1);
+  await nextRow.press("Space");
+  await expect(selectPage).not.toBeChecked();
+  await expect(total).toHaveText("7 selected");
+  await expect(page.getByRole("log").filter({ hasText: /7 items selected\.$/ })).toHaveCount(1);
+});
+
+test("applying a reopened number keeps the exact threshold and matching rows", async ({ page }) => {
+  await page.goto(canvas);
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("option", { name: "Effort" }).click();
+  await page.getByRole("option", { name: "less than", exact: true }).click();
+  const input = page.getByRole("textbox", { name: "Filter number" });
+  await input.fill("2.0001");
+  await input.press("Enter");
+  const value = page.getByRole("button", { name: "Value: 2.0001", exact: true });
+  await value.click();
+  await expect(input).toHaveValue("2.0001");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(value).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("1–10 of 16");
+});
+
+test("clearing a date segment blocks a partial range until the day is restored", async ({ page }) => {
+  await page.goto(canvas);
+  await page.getByText("State inspector", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Add filter rule" }).selectOption("Date range");
+  await page.getByRole("button", { name: "Filters, 1 applied" }).click();
+  await page.getByRole("button", { name: "Value: 2026-11-01, 2026-11-05" }).click();
+  const end = page.getByRole("spinbutton", { name: /^day, End Date/ });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  const pager = page.getByRole("navigation", { name: "Table pages" });
+  await end.press("ArrowDown");
+  await apply.click();
+  await expect(pager).toContainText("1–10 of 12");
+  await page.getByRole("button", { name: "Value: 2026-11-01, 2026-11-04" }).click();
+  await page.getByRole("spinbutton", { name: /^day, Start Date/ }).press("ArrowUp");
+  await end.press("Backspace");
+  await expect(apply).toBeDisabled();
+  await end.press("Enter");
+  await expect(end).toBeFocused();
+  await end.pressSequentially("04");
+  await apply.click();
+  await expect(page.getByRole("button", { name: "Value: 2026-11-02, 2026-11-04" })).toBeVisible();
+  await expect(pager).toContainText("1–9 of 9");
+});
+
 test("a preset taking ownership removes an incompatible builder rule", async ({ page }) => {
   await page.goto(manager);
   const view = preview(page);

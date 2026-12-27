@@ -1,7 +1,8 @@
 import { Button, Checkbox, Table } from "@heroui/react";
+import type { CheckboxProps } from "@heroui/react";
 import { flexRender } from "@tanstack/react-table";
 import type { Row, Table as TableModel } from "@tanstack/react-table";
-import { createContext, useCallback, useContext, useId, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { getTableweaveBuilder } from "@/table/filters/builder.js";
 import { getTableweavePage } from "@/table/page.js";
@@ -53,9 +54,9 @@ function RowControl({ id, kind }: { id: string; kind: Control }) {
   return useContext(RowControls)?.(id, kind);
 }
 
-function SelectionBox({ label, disabled, variant = "secondary" }: { label: string; disabled?: boolean; variant?: "primary" | "secondary" }) {
+function SelectionBox(props: CheckboxProps) {
   return (
-    <Checkbox aria-label={label} slot="selection" variant={variant} isDisabled={disabled || undefined}>
+    <Checkbox slot="selection" variant="secondary" {...props}>
       <Checkbox.Content><Checkbox.Control><Checkbox.Indicator /></Checkbox.Control></Checkbox.Content>
     </Checkbox>
   );
@@ -120,7 +121,9 @@ export function DataTable<T>({
   const busy = recovery?.kind === "refreshing";
   const hasRows = rows.length > 0;
   const hasRowTools = Boolean(details || rowActions);
-  const selectedIds = selectable ? Object.entries(table.getState().rowSelection).flatMap(([id, selected]) => selected ? [id] : []) : [];
+  const rowSelection = table.getState().rowSelection;
+  // React Aria announces changes to selectedKeys. Keep all IDs stable across page changes.
+  const selectedIds = useMemo(() => selectable ? Object.keys(rowSelection).filter((id) => rowSelection[id]) : [], [selectable, rowSelection]);
   const paginated = Boolean(table.options.manualPagination || table.options.getPaginationRowModel);
   const selectionLabel = paginated ? messages.selection.page : messages.selection.all;
   const showPager = paginated && page && (!blocked || ((recovery?.kind === "empty" || recovery?.kind === "no-results") && page.rowCount === 0));
@@ -200,13 +203,16 @@ export function DataTable<T>({
   function renderTable() {
     const eligible = selectable ? rows.filter((row) => row.getCanSelect()) : [];
     const eligibleIds = new Set(eligible.map(({ id }) => id));
+    // The header and Escape operate on eligible rows on this page only.
+    const pageSelected = selectable && table.getIsAllPageRowsSelected();
+    const pageMixed = selectable && table.getIsSomePageRowsSelected();
     const disabledKeys = selectable ? rows.filter(({ id }) => obsolete || !eligibleIds.has(id)).map(({ id }) => id) : [];
     const controls = (id: string, kind: Control) => {
       // A collection can still have mounted cells from the outgoing page.
       if (!model || !Object.hasOwn(model.rowsById, id)) return null;
       const row = model.rowsById[id];
       if (kind === "actions") return renderActions(row);
-      return <SelectionBox label={messages.selection.row(getRowLabel?.(row.original) ?? id)} disabled={obsolete || !eligibleIds.has(id)} />;
+      return <SelectionBox aria-label={messages.selection.row(getRowLabel?.(row.original) ?? id)} isDisabled={obsolete || !eligibleIds.has(id)} />;
     };
 
     return <RowControls.Provider value={controls}>
@@ -221,7 +227,8 @@ export function DataTable<T>({
             selectionMode={selectable ? "multiple" : "none"}
             disabledKeys={disabledKeys.length ? disabledKeys : undefined}
             disabledBehavior="selection"
-            selectedKeys={selectable ? eligible.filter((row) => row.getIsSelected()).map((row) => row.id) : undefined}
+            selectedKeys={selectable ? selectedIds : undefined}
+            escapeKeyBehavior={!obsolete && (pageSelected || pageMixed) ? "clearSelection" : "none"}
             onSelectionChange={selectable && !obsolete && eligible.length ? (keys) => {
               table.setRowSelection((previous) => {
                 // HeroUI's collection contains only the displayed page.
@@ -237,7 +244,8 @@ export function DataTable<T>({
             <Table.Header ref={measureHeader}>
               {selectable && (
                 <Table.Column id="selection" className="tw-table-heading">
-                  <SelectionBox variant="primary" label={selectionLabel} disabled={obsolete || eligible.length === 0} />
+                  <SelectionBox variant="primary" aria-label={selectionLabel} isDisabled={obsolete || eligible.length === 0}
+                    isSelected={pageSelected} isIndeterminate={pageMixed} />
                 </Table.Column>
               )}
               {table.getFlatHeaders().map((header, index) => {

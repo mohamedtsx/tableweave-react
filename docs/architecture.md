@@ -54,7 +54,7 @@ src/
 - Colocate each stylesheet with its owner and import it once from `src/heroui/styles.css`. Consumers load Tailwind and HeroUI before `tableweave/heroui.css`; neither JavaScript entry imports CSS. Include all referenced CSS, assets, and attribution in the packed package, not the implementation TypeScript source.
 - Keep localized phrases in typed `src/heroui/locales/{en,ar}.ts` catalogs and read the inherited React Aria locale. Resolve built-in operator and relative-date names by stable ID in the styled layer; keep custom labels, filter operands, and query semantics at their current owners. Do not add a translation-library dependency, public catalog API, or required provider.
 - Use the internal typed `Icon` for Tableweave-owned glyphs. Keep built-in HeroUI icons where used, and keep accessible labels on the controls that own decorative icons. Preserve asset provenance and RTL behavior.
-- Storybook replaces the standalone demo. `.storybook/` owns tool configuration; `stories/playground/` owns the single interactive workspace. It uses only public Tableweave entries. Keep Playwright journeys in `tests/`; the workspace stays out of the npm package.
+- Storybook replaces the standalone demo. `.storybook/` owns tool configuration; `stories/playground/` owns the interactive workspace and a focused Arabic example. Both use only public Tableweave entries. Keep Playwright journeys in `tests/`; stories stay out of the npm package.
 
 ### Storybook playground
 
@@ -92,7 +92,7 @@ pnpm exec playwright install chromium
 
 - `use-debounce`: record-search commits; cancel on clear, scope change and unmount. Do not debounce local picker searches unnecessarily.
 - `@internationalized/date`: shared calendar arithmetic and timezone boundaries; use the next local day's start as the exclusive whole-day end.
-- `@internationalized/number` and React Aria Components: styled-only imports use the same locale-aware number parser and locale context as HeroUI NumberField, so Apply and Enter can validate a typed draft before NumberField commits on blur. The root does not import either dependency.
+- React Aria Components: styled editors read HeroUI's parsed number and displayed date segments through the public field state contexts. Apply and Enter validate the same draft before blur. Only the styled entry imports these contexts.
 - Fetching, response validation, cache, cancellation and authorization are app policies, not toolkit dependencies. The playground does not include a backend.
 - `pnpm build` recreates the generated `dist/` directory so removed source files cannot linger in a tarball. `publint` runs after building. `@axe-core/playwright` uses one shared browser fixture and supplements explicit keyboard/focus checks. Keep the resolved lockfile and verify frozen installation.
 

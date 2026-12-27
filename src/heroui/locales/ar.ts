@@ -1,14 +1,5 @@
 import type { Messages } from "./messages.js";
 
-const plurals = new Intl.PluralRules("ar");
-const rows = {
-  zero: "لا توجد صفوف محددة",
-  one: "تم تحديد صف واحد",
-  two: "تم تحديد صفّين",
-  few: "صفوف محددة",
-  many: "صفًا محددًا",
-  other: "صف محدد",
-};
 const isolate = (value: string) => `\u2068${value}\u2069`;
 
 export const ar: Messages = {
@@ -51,7 +42,7 @@ export const ar: Messages = {
 
   sorting: {
     label: "الترتيب",
-    applied: (n) => `${n} قواعد ترتيب مفعّلة`,
+    applied: (n) => `عدد قواعد الترتيب المفعّلة: ${n}`,
     rules: "قواعد الترتيب",
     by: "الترتيب حسب",
     about: "حول الترتيب",
@@ -77,8 +68,8 @@ export const ar: Messages = {
 
   filters: {
     label: "الفلاتر",
-    applied: (n) => `${n} فلاتر مفعّلة`,
-    showResults: (n) => `عرض ${n} ${plurals.select(n) === "few" ? "نتائج" : "نتيجة"}`,
+    applied: (n) => `عدد الفلاتر المفعّلة: ${n}`,
+    showResults: (n) => `عرض النتائج (${n})`,
     loadingResults: "جارٍ تحميل النتائج…",
     resultsUnavailable: "النتائج غير متاحة",
     builder: "تعديل الفلاتر",
@@ -145,7 +136,7 @@ export const ar: Messages = {
     row: (s) => `تحديد ${isolate(s)}`,
     bulk: "تحديد عدة صفوف",
     clear: "إلغاء التحديد",
-    selected: (count) => `${count} ${rows[plurals.select(count)]}`,
+    selected: (count) => `عدد الصفوف المحددة: ${count}`,
   },
 
   details: {

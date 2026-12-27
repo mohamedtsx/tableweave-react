@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useMessages } from "@/locales/use-messages.js";
 import { dateOperand } from "@/table/filters/operators.js";
 import { formatDate, formatDateRange } from "@/table/format-date.js";
-import { DateInput } from "../date-input.js";
+import { DateInput, displayDateValue } from "../date-input.js";
 import type { DatePresetDefinition, PresetValueProps } from "./types.js";
 
 export type DatePresetProps = PresetValueProps & { preset: DatePresetDefinition; showLabel: boolean };
@@ -12,8 +12,9 @@ export function DateEditor({ preset, range = false, showLabel, value, setValue, 
   const { inputLocale, messages: { filters } } = useMessages();
   const [open, setOpen] = useState(false);
   const summary = typeof value === "string" ? formatDate(value, inputLocale)
-    : Array.isArray(value) && typeof value[0] === "string" && typeof value[1] === "string"
-      ? formatDateRange(value[0], value[1], inputLocale) : undefined;
+    : !Array.isArray(value) ? undefined
+    : inputLocale.startsWith("ar-") ? displayDateValue(value, inputLocale)
+    : formatDateRange(value[0], value[1], inputLocale);
   const shortcuts = preset.shortcuts?.flatMap(({ id, label, value }) => {
     const valid = dateOperand(value, range, preset.min, preset.max);
     return valid === undefined ? [] : [{ id, label, value: valid }];
@@ -23,7 +24,7 @@ export function DateEditor({ preset, range = false, showLabel, value, setValue, 
     <DateInput range={range} trigger={{ label: preset.label, summary, showLabel, pending }}
       placeholder={typeof first === "string" ? first : first?.[0]}
       value={value} min={preset.min} max={preset.max} isOpen={open} onOpenChange={setOpen}
-      onChange={(next) => {
+      onChange={(next: PresetValueProps["value"]) => {
         const valid = dateOperand(next, range, preset.min, preset.max);
         if (next === undefined || valid !== undefined) setValue(valid);
       }}

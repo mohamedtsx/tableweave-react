@@ -1,5 +1,17 @@
 # Storybook playground checks
 
+## Dogfood fixes
+
+Local changes on `8ed8616`, HeroUI 3.2.9, synthetic Playground, agent-browser Chrome 156 and Playwright Chromium 159. Original recordings and follow-up screenshots: `dogfood-output/report.md` in the local workspace.
+
+- **Precision:** `Effort < 2.0001` retained all 16 matches after reopening, blur, Apply and Enter. Numeric ranges kept both decimal endpoints. Arabic `٣` returned 24 matches for Effort greater than 3, and `3٥` became `35`. Checked Arabic-Indic and Eastern Arabic-Indic entry and paste, including date segments.
+- **Dates and search:** The original build allowed a partially blank range to submit. With the fix, changing November 1–4 to start on the 2nd and clearing the end day kept 12 matches and disabled Apply. Enter left the editor open. Restoring the 4th returned 9. The rejected clear showed `unmatched-work-item` outside the inspector. Delayed acceptance preserved newer typing.
+- **Selection:** With seven page-one selections, checking and unchecking TW-011 on page two changed both the accessibility log and bulk status to eight and back to seven. The page-two checkbox was then unchecked. Verified with client data and simulated server paging. React Aria supplies the separate grid announcement, including its Arabic-Indic digits.
+- **Focus:** Removing a duplicate focused the neighboring rule's options; removing the last rule focused **+ Filter** at 1280 and 390 px. On phone Gallery page two, pointer activation focused the list, Space kept 11–20 of 48 and Tab reached TW-011. Keyboard paging retained the pager. The simulated server retry revealed the requested page.
+- **Arabic:** At 320, 390 and 1440 px, both calendars fit seven weekday initials, kept full date names and navigated November → December → November with outward arrows. Left advanced a day; Right returned. At 320 and 390 px the builder showed both ends of November 2–5. Filter, sort, selection and results labels contained one count at 0, 1, 2, 3, 5, 10, 11 and 101. The new **Start here** link, Arabic task search, calendar shortcuts and both recovery actions worked in the static build under `/tableweave/`.
+- **Checks:** `pnpm typecheck`, `pnpm check:package`, `pnpm build-storybook --quiet` with a temporary output directory and `git diff --check` passed. Twelve targeted `tests/playground.spec.ts` journeys passed against that build. The three new regressions failed on the original build for the expected precision, incomplete date and announcement reasons. After removing the unused direct number parser dependency, a frozen offline pnpm install passed. Two independent Vite consumers installed the same local tarball, type-checked, built and rendered both quickstarts. The headless bundle had no CSS.
+- **Limits:** Acting on moving phone sheets sometimes encountered a detached control or early dismissal; a development check also surfaced a `flushSync` warning. Waiting for sheet focus before editing kept the parent open across eight consecutive changes at 320 and 390 px, with no warnings in the static build. No physical Arabic keyboard or phone, real IME, screen-reader speech, other browser engine, real backend or publication check.
+
 ## Keyboard refocus and Gallery retry
 
 Working changes on `d7b3a68`, static Storybook over USB, physical Moto G35 5G, Android 15, Chrome in portrait. Mobile MCP reproduced the following issues before the fix and verified the same flows afterward.
