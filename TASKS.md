@@ -1,6 +1,6 @@
 # Delivery queue
 
-**[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — in review:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Check the approved spacing fix for a clipped Next arrow with nine slots at 390px, including RTL focus and button positions while pending.
+**[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — verified locally:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Typecheck, package lint and three focused Playwright journeys passed. Chromium checks covered keyboard focus, both ellipses, English and Arabic status updates, fallback, retry and phone Gallery. With `3d22bec` and the #34 and #35 changes together, all nine slots fit at 390px in LTR and RTL and stayed in place while loading.
 
 **Dogfood fixes — verified locally on `feat/review`:** Addressed all ten findings, starting with numeric precision, incomplete dates and cross-page selection totals. Fixed rejected-search feedback, rule and Gallery focus, Arabic calendars, digit entry and count wording. Added compact Arabic ranges and a localized story alongside the mixed-language workspace. [Desktop and phone checks](docs/evidence/storybook.md#dogfood-fixes) include 12 Playwright journeys and both packed quickstarts. No publication.
 
