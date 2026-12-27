@@ -1,7 +1,5 @@
-import { Input, Label, ListBox, NumberField, Radio, RadioGroup } from "@heroui/react";
-import { NumberParser } from "@internationalized/number";
-import { I18nProvider } from "react-aria-components";
-import { useMemo, useRef, useState } from "react";
+import { Input, Label, ListBox, Radio, RadioGroup } from "@heroui/react";
+import { useRef, useState } from "react";
 import type { BuilderField } from "@/table/filters/builder.js";
 import type { DateContext } from "@/table/filters/dates.js";
 import { ids, normalizeOperand } from "@/table/filters/operators.js";
@@ -11,6 +9,7 @@ import { SearchablePicker } from "@/ui/searchable-picker/picker.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
 import { ChoicePicker } from "./choice-picker.js";
 import { DateInput } from "./date-input.js";
+import { Numeric } from "./numeric.js";
 import { EditorSheet, SheetPanel, type SheetTrigger } from "@/ui/editor-sheet/sheet.js";
 
 type Step = { kind: "field" } | { kind: "operator"; fieldId: string } | { kind: "value"; fieldId: string; operator: string };
@@ -20,22 +19,6 @@ function automaticOperator(field?: BuilderField) {
   if (field?.operators.length !== 1) return;
   const [operator] = field.operators;
   return operator.editor === "none" ? undefined : operator;
-}
-
-function Numeric({ label, value, onChange, autoFocus }: { label: string; value?: FilterValue; onChange: (next: number | null) => void; autoFocus?: boolean }) {
-  const { inputLocale, messages: { filters: copy } } = useMessages();
-  const parser = useMemo(() => new NumberParser(inputLocale), [inputLocale]);
-  return <I18nProvider locale={inputLocale}><NumberField aria-label={label} variant="secondary" defaultValue={typeof value === "number" ? value : undefined}
-    onChange={(next) => onChange(Number.isFinite(next) ? next : null)}>
-    <NumberField.Group>
-      <NumberField.DecrementButton aria-label={copy.decrement} />
-      <NumberField.Input autoFocus={autoFocus} className="tw-number-input" onInput={(event) => {
-        const next = parser.parse(event.currentTarget.value);
-        onChange(Number.isFinite(next) ? next : null);
-      }} />
-      <NumberField.IncrementButton aria-label={copy.increment} />
-    </NumberField.Group>
-  </NumberField></I18nProvider>;
 }
 
 export function RuleEditor({ trigger, fields, initial, rule, rules, onAccept, dates, fieldLabels, onRemove, nested }: {

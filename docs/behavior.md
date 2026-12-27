@@ -6,6 +6,8 @@
 - Use Latin digits (`0–9`) in Tableweave-owned counts, ranges, ranks, numeric inputs, and date/time parts. Keep Arabic date names, phrase order, and plural grammar; use Gregorian display for the existing Gregorian date operands. Unsupported locales use English for the built-in controls. The business timezone and serialized values do not change.
 - Follow the app’s `dir` in the grid and portaled UI: logical toolbar placement, Previous/Next/Back arrows, anchored popovers, and the logical-end desktop drawer (fullscreen on narrow screens). Do not patch HeroUI; document any stock motion discrepancy separately from resting placement.
 - Switching languages updates copy and direction without remounting the table controller, proposing a query, or resetting page, sort, filters, or selected IDs. Verify English, Arabic and unsupported fallback in a running consumer, including numeric/date edits, keyboard focus and a retained server page.
+- In Arabic, accept Arabic-Indic digit entry in number and date fields while displaying Latin digits. `٣`, `3` and a pasted Arabic-Indic three mean the same numeric operand; mixed digit entry must not silently change `3٥` to `3`. Use one unambiguous count in filter, sort, selection and results labels, including 0, 1 and 2. Keep the mixed-language Playground for ownership checks and offer a separate Arabic example with localized app copy.
+- Use narrow Arabic weekday headings in the single and range calendars, retaining full accessible dates. At 320, 390 and 1440 px all seven labels must fit. In RTL, previous month points right and next month left. Keep the existing month actions, keyboard direction and LTR presentation. Compact Arabic ranges such as `2–5 نوفمبر 2026` should show both endpoints on phones; wrap the value when needed.
 
 ## Data cell display
 
@@ -44,6 +46,8 @@ The record search preset keeps its clear button visible and usable as soon as th
 
 In controlled search, accepting the last proposed term while a newer draft is waiting for its debounce preserves that draft and its timer. For example, after submitting `ca` and typing `cairo`, accepting `ca` leaves `cairo` visible and proposes it once at the original deadline. A different external search value (including a reset) cancels the pending draft and replaces the input. The parent still owns the applied search.
 
+The Playground knows when it rejects a proposal. If clearing `unmatched-work-item` is rejected, keep the active term apparent without opening the inspector. Do not infer rejection from a slow parent or reset unrelated table state.
+
 Single-select presets show only app-supplied choices, in the supplied order. An optional choice with `id: null` resets that preset and is checked when unfiltered. Its label, localization, search and paging follow the same rules as other choices. Nonempty string IDs, including `"none"` and `"all"`, always filter. A `defaultValue` seeds an uncontrolled table once; clearing never reapplies it. Controlled queries own their starting values. The neutral trigger shows the preset name.
 
 Both choice menus check the accepted choice or choices. Only multi-select has a **Clear selection** footer, disabled when neutral. It clears even choices hidden by search. After an accepted reset the menu dismisses and focus returns to the trigger. Rejection keeps the menu open and preserves the accepted choices and row selection.
@@ -62,7 +66,13 @@ Use the [reviewed operator inventory](https://app.notion.com/p/42e61b5e626480758
 
 Typed values and complete ranges commit with Apply or Enter; complete choice, Boolean, relative and no-input interactions apply immediately where the reviewed editor does so. Invalid or half-entered edits leave accepted results intact. Removing the final membership value removes the rule. App-supplied option search and paging preserve committed IDs and labels across reloads and failures; discard obsolete responses and keep option-level errors and Retry inside the picker.
 
+In the [value editors](design.md), reopening and applying `Effort < 2.0001` must preserve the threshold and all 16 Playground matches, including after blur. Preserve decimal precision at both ends of a numeric range. Editing November 1–4 to start on November 2 and clearing the end day must disable Apply and block Enter, retaining 12 matches until the range is complete. Restoring the end day to 4 and applying returns 9 matches.
+
+When an accepted removal deletes the focused rule in the [builder](design.md), restore focus to a neighboring rule's options or the add button if none remain. Keep focus in the open sheet on phones. A rejected proposal or late response must not take focus away from a different control.
+
 Single- and multiple-choice rules use the same searchable value picker for local and app-loaded options. Local choices appear immediately and are filtered in the picker without fetching or paging. Multiple-choice keyboard and pointer changes apply the entire selection from the visible option list in one proposal. Options hidden by the current search remain selected until explicitly removed. Escape from the list dismisses the picker without clearing accepted choices. The operator list supports keyboard typeahead without adding a second text input.
+
+In rule and preset pickers, **Load more** keeps existing options and checkmarks visible while the button shows progress. With three choices visible, the next three append below them without an empty frame. A failed page keeps the earlier choices available through Retry. A new search or a different loader must not show or append the previous results.
 
 The field picker is independent of column visibility. In **Filter by**, all eligible fields are listed beneath the HeroUI SearchField; typing narrows that list without opening another popup. Distinguish no matching fields from no eligible fields. Picking a field and an operator has no effect until a valid operand is accepted; operand-free operators commit immediately. In Project Work, applying criteria on a later page returns to page one and clears selection; cancelling keeps the page, rows, and selection. A committed zero-match rule shows no matching records, distinct from an empty dataset.
 
@@ -71,6 +81,10 @@ When adding a rule or changing its field by keyboard or pointer, skip the [opera
 ## Builder visibility
 
 At viewport widths up to 40rem (the narrow drawer breakpoint), the styled **Filters** trigger toggles a bottom sheet. Start closed even with applied rules. Never expand a bar above the grid. With no rules, open **Filter by** directly. Dismissing an unfinished first rule leaves the builder closed. Show the rules view only after acceptance, or immediately when reopening with applied rules. Keep the applied count in the trigger's accessible name when closed.
+
+Keep the active sheet within the visible screen as the keyboard opens and closes. On Android Chrome, **Effort → greater than** must expose the number and Apply together; **Assignee → is any of** must expose search and its choices. Use HeroUI's keyboard spacing once in standalone views. For same-origin frames such as Storybook, account for the visible part of the frame when the keyboard covers it. Loading another page of choices in a nested editor must expand the sheet into available space without a corrective swipe. Scroll longer lists within the sheet.
+
+With the keyboard open, scrolling **Filter by** to the end must fully expose **Work window** and **Code** in the Playground. After **Load more**, refocusing Assignee search must keep the sixth choice fully visible when it fits and reachable by scrolling on shorter screens. Pinch zoom alone must not add keyboard spacing in a frame.
 
 The rules view shows Match all/any, the accepted rules, **+ Filter** and, when populated, **Clear**. **+ Filter** and field, operator or value edits open a nested sheet using the same steps, commit rules and validation as desktop. Dismissing the child discards only unfinished edits and returns to the parent. Closing the parent restores focus to Filters. Clear and last removal leave the empty sheet open; closing and reopening starts at **Filter by** again. Resizing across the breakpoint dismisses transient editors without changing the accepted query or automatically opening a sheet.
 
@@ -126,6 +140,8 @@ Use TanStack's client pagination over the complete row model. The footer shows a
 - With Settings enabled, show **Table**, **Gallery**, then **Auto** (selected by default) in Layout. Auto removes the override at the current width. An explicit controlled choice applies to the current side of the breakpoint. Uncontrolled manual choices follow resizing until Auto or remount. In Gallery hide **Shown columns** and both table switches and show a Layout count of 0. Restore the saved switches and count in Table. Keep Load limit in both.
 - Cap each Gallery card at `maxCardWidth` (420 CSS px by default). Keep a sparse last row aligned to the logical start, preserve the minimum when possible, and shrink to fit narrower panels.
 - Render only the active results. Keep search, filters, sort, page, selection, pending requests and shared recovery intact across switches. A resize or layout choice alone never proposes a query or requests records. If resizing removes focused results, move focus to the table region.
+- When a phone user changes pages from the Gallery pager, bring the first card of the newly displayed page into view. Wait for the app to accept the page and display fresh rows. If loading fails, keep the current position and reveal the first card when that same page succeeds on retry (TW-011 on page 2 at the default limit). Do not move the page on a rejected proposal, same-page refresh, initial render, layout switch or unrelated query change. Preserve keyboard navigation and desktop table behavior.
+- After pointer paging reveals the new Gallery page, do not leave focus on a hidden pager. Space must not advance again and Tab should reach the new cards. Keep keyboard-only paging at the pager and respect intervening focus changes during a request.
 - Gallery is a named list of app-designed cards. Supply the existing actions and an independent selection checkbox for each row. The page checkbox above the list follows the [selection rules](#row-selection). Card backgrounds have no implicit action. Withhold actions and disable selection on obsolete rows. The app owns card emphasis during refresh; `refreshEffect` targets table data cells.
 - In the Playground verify wrapping names, readable statuses, keyboard and touch actions without sideways scrolling, English and Arabic layouts, and selection across pages. Check narrow containers inside wide windows as well as phones.
 
@@ -137,7 +153,11 @@ Selection is opt-in: `selectable: true` allows every row; a `selectable` predica
 
 Float the numeric count of selected IDs (including off-page IDs), **Actions** and a close icon over the logical start of the toolbar. Keep the localized selection status available to screen readers. The bar may extend beyond the first preset without moving the surrounding controls, builder or results. Keep overlapped presets mounted and inert while covered; leave other presets and tools usable. With no presets, use the logical start of the toolbar and wrap the tools below the selection bar if needed.
 
+Selection announcements must agree with the total across pages. After selecting seven eligible rows on page one and toggling TW-011 on and off on page two, expose totals of eight then seven. Never announce an empty selection while off-page IDs remain. Keep page-level checkbox states and keyboard selection usable.
+
 **Actions** opens a sheet on all screen sizes. Stack app controls vertically. Dismissing the sheet returns focus to Actions and preserves selection. The bar's close icon clears selection and restores the first preset or focuses the table frame. Omit Actions when no app controls are supplied or results are obsolete. App controls receive all selected IDs, only the selected rows still loaded, a refresh flag and the clear callback. Never expose retained records to action renderers during blocking recovery.
+
+In the Playground, show **Review selected** feedback near the action. Its counts must reflect current selection and loaded rows while visible. Clear the feedback when selection clears, including after an accepted filter change. Keep the independent Restore confirmation separate.
 
 ## Record details
 

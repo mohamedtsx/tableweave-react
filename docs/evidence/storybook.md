@@ -1,5 +1,46 @@
 # Storybook playground checks
 
+## Dogfood fixes
+
+Local changes on `8ed8616`, HeroUI 3.2.9, synthetic Playground, agent-browser Chrome 156 and Playwright Chromium 159. Original recordings and follow-up screenshots: `dogfood-output/report.md` in the local workspace.
+
+- **Precision:** `Effort < 2.0001` retained all 16 matches after reopening, blur, Apply and Enter. Numeric ranges kept both decimal endpoints. Arabic `٣` returned 24 matches for Effort greater than 3, and `3٥` became `35`. Checked Arabic-Indic and Eastern Arabic-Indic entry and paste, including date segments.
+- **Dates and search:** The original build allowed a partially blank range to submit. With the fix, changing November 1–4 to start on the 2nd and clearing the end day kept 12 matches and disabled Apply. Enter left the editor open. Restoring the 4th returned 9. The rejected clear showed `unmatched-work-item` outside the inspector. Delayed acceptance preserved newer typing.
+- **Selection:** With seven page-one selections, checking and unchecking TW-011 on page two changed both the accessibility log and bulk status to eight and back to seven. The page-two checkbox was then unchecked. Verified with client data and simulated server paging. React Aria supplies the separate grid announcement, including its Arabic-Indic digits.
+- **Focus:** Removing a duplicate focused the neighboring rule's options; removing the last rule focused **+ Filter** at 1280 and 390 px. On phone Gallery page two, pointer activation focused the list, Space kept 11–20 of 48 and Tab reached TW-011. Keyboard paging retained the pager. The simulated server retry revealed the requested page.
+- **Arabic:** At 320, 390 and 1440 px, both calendars fit seven weekday initials, kept full date names and navigated November → December → November with outward arrows. Left advanced a day; Right returned. At 320 and 390 px the builder showed both ends of November 2–5. Filter, sort, selection and results labels contained one count at 0, 1, 2, 3, 5, 10, 11 and 101. The new **Start here** link, Arabic task search, calendar shortcuts and both recovery actions worked in the static build under `/tableweave/`.
+- **Checks:** `pnpm typecheck`, `pnpm check:package`, `pnpm build-storybook --quiet` with a temporary output directory and `git diff --check` passed. Twelve targeted `tests/playground.spec.ts` journeys passed against that build. The three new regressions failed on the original build for the expected precision, incomplete date and announcement reasons. After removing the unused direct number parser dependency, a frozen offline pnpm install passed. Two independent Vite consumers installed the same local tarball, type-checked, built and rendered both quickstarts. The headless bundle had no CSS.
+- **Limits:** Acting on moving phone sheets sometimes encountered a detached control or early dismissal; a development check also surfaced a `flushSync` warning. Waiting for sheet focus before editing kept the parent open across eight consecutive changes at 320 and 390 px, with no warnings in the static build. No physical Arabic keyboard or phone, real IME, screen-reader speech, other browser engine, real backend or publication check.
+
+## Keyboard refocus and Gallery retry
+
+Working changes on `d7b3a68`, static Storybook over USB, physical Moto G35 5G, Android 15, Chrome in portrait. Mobile MCP reproduced the following issues before the fix and verified the same flows afterward.
+
+- **Filter by:** With search focused, scrolling stopped at Work tags. After the fix, Work window and Code were fully visible above the keyboard in standalone and embedded Storybook.
+- **Assignee → is any of:** After Load more, tapping search again showed only 47 of the final row's 112 device pixels. The full row now ends 50 device pixels above the keyboard without a swipe in both views. Selecting Sofia Costa returned eight records and the nested editor preserved the checkmark. In the embedded view, Effort greater than 10 also returned eight records with Apply above the keyboard.
+- **Gallery → Fail before retry:** Tapping Next and then Retry update left TW-015 as the first fully visible reference. The same happened with TW-025 on page 3. The fixed build retained the prior range on failure, then showed TW-011 and TW-021 first on successful retries.
+- **Chromium:** Four focused Playwright journeys covered Gallery retry, RTL table retry, phone filters and sorting. With synthetic keyboard heights, the final field and choice were reachable at 525px and 328px visible heights. Frame zoom at 200% alone added no inset. A controlled client fixture revealed the first card on delayed pointer acceptance and preserved the pager for keyboard activation after a rejected tap.
+- `pnpm typecheck`, `pnpm check:package` and `pnpm build-storybook --quiet` passed. No iOS or cross-origin frame checks.
+
+## HeroUI 3.2.9 and Load more
+
+Local `feat/review` build based on `cd102df`, Moto G35 5G, Android 15, Chrome 148, portrait. The isolated HeroUI nested sheet clipped new options with the keyboard closed ([HeroUI #7160](https://github.com/heroui-inc/heroui/issues/7160)). The temporary empty list was a separate Tableweave issue.
+
+- **Keyboard:** With a 525px visible viewport, standalone HeroUI supplied 312px of spacing and Tableweave added none. In Storybook's same-origin iframe, HeroUI supplied zero and the fallback covered the obscured 271px. Both views showed the Effort input and Apply together, and Assignee search, three options and Load more together.
+- **Slow Assignee directory:** Watched the option elements on each animation frame through a 1.2s response. Both single- and multi-select retained the three original rows and went directly to six in standalone and embedded Storybook (83–87 samples per run). Aisha Khan stayed checked in the multi-select. Sofia Costa was reachable without scrolling.
+- **Packed apps:** `pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm check:package` and `pnpm build-storybook --quiet` passed. Both quickstarts used the same local tarball (`sha256:7627d1d5380340a7eb86a4fd595bf4a725a78710f47af79bec7c92c2e28da59f`). Clean strict-peer installs, frozen reinstalls, TypeScript, Vite and Chromium rendering through Order 12 passed. Headless emitted no CSS and imported without styled peers. Vite warned about vendor `use client` directives in the styled app.
+- A packed multi-select preset kept its choices and selection after a failed second page and through Retry. An overlapping ID appeared once. Starting a new search cleared prior results and ignored a late response from the old page.
+- All 17 Chromium journeys in `tests/playground.spec.ts` passed after the desktop selection check was updated to wait for focus to return to Sort after Escape. The first run had timed out waiting for the bulk bar. Rechecked selection feedback and client and delayed server Gallery paging on the Moto. No iOS or cross-origin frame coverage.
+
+## Mobile review on Android
+
+Initial `feat/review` checks before the HeroUI upgrade and change from two to three choices per page. Served the local static build over USB to a physical Moto G35 5G running Chrome 148. The portrait viewport was 432 CSS px wide; the keyboard reduced visible height from 837 to 525 px.
+
+- Standalone and embedded Storybook: entered 10 in **Effort → greater than** and tapped Apply above the keyboard. The sheet reported eight results. **Assignee → is any of** showed search, both choices and Load more. Reopening the selected value and loading twice exposed all six names without a swipe. Choosing Aisha Khan and Alex Morgan returned 16 records.
+- **Review selected** showed two selections near the toolbar, updated to one after deselection and disappeared on clear. Applying a date filter and choosing Blocked left one disabled card and no stale notice. Simulated server paging distinguished one selected ID from zero loaded selections.
+- Gallery **Next page** revealed TW-011 first in the embedded client and after the standalone simulated server response. During the delay, retained cards shortened when their actions were withheld. A separate Chromium check kept the pager in view for keyboard activation, rejected paging and Table layout.
+- `pnpm typecheck`, `pnpm build-storybook --quiet` and six focused Playwright journeys passed (server delays, phone filters, phone sorting, Auto, narrow locales and bulk selection). The bulk journey waits for the Actions sheet to receive focus before invoking Review. No iOS or cross-origin frame coverage.
+
 ## PR 28 stability checks
 
 - On `64bc289`, a synthetic two-record table in a 646 × 200px `overflow: auto` panel switched layouts 59 times in 60 Chromium frames. With classic scrollbars enabled, the grid had 631px and shorter cards had 646px. With the fix, the same panel stayed in Gallery for 60 frames. Widening to 655px restored a 640px grid. In a taller panel without the scrollbar, 639px showed Gallery and 640px showed Table.

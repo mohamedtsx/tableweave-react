@@ -91,7 +91,7 @@
 @media (max-width: 40rem) {
   .lab-record-drawer { width: 100%; max-width: 100%; }
 }
-.lab-notice { padding-block: 0.3rem; }
+.lab-notice { padding-block: 0.3rem; overflow-wrap: anywhere; }
 .lab-native { display: grid; gap: 0.7rem; padding: 0.8rem; }
 .lab-native-scroll { overflow-x: auto; }
 .lab-native table { border-collapse: collapse; width: 100%; }

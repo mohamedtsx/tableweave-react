@@ -1,6 +1,6 @@
 import { Button, Dropdown, Label, ListBox, Select } from "@heroui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import type { TableweaveBuilder } from "@/table/filters/builder.js";
 import type { ChoiceSource } from "@/table/filters/types.js";
 import { normalizeOperand } from "@/table/filters/operators.js";
@@ -97,7 +97,7 @@ export function Filters<T>({ builder, toolbar, sheet, pending, results }: {
       <Select.Popover><ListBox><ListBox.Item id="all">{copy.all}</ListBox.Item><ListBox.Item id="any">{copy.any}</ListBox.Item></ListBox></Select.Popover>
     </Select>
   );
-  const rules = <Rules {...editor} />;
+  const rules = <Rules {...editor} addButton={addButton} />;
   const add = <RuleEditor {...editor} initial={{ kind: "field" }}
     trigger={<Button ref={addButton} variant="secondary" size={narrow ? "md" : "sm"} fullWidth={narrow}>{copy.add}</Button>} />;
   const clear = active && <Button className="tw-filters-clear" variant="secondary" size="sm" onPress={() => apply({ ...query, rules: [] })}>{copy.clear}</Button>;
@@ -146,10 +146,33 @@ export function Filters<T>({ builder, toolbar, sheet, pending, results }: {
   );
 }
 
-function Rules(editor: Omit<ComponentProps<typeof RuleEditor>, "trigger" | "initial" | "rule">) {
+function Rules({ addButton, ...editor }: Omit<ComponentProps<typeof RuleEditor>, "trigger" | "initial" | "rule"> & {
+  addButton: RefObject<HTMLButtonElement | null>;
+}) {
   const { messages, inputLocale } = useMessages();
   const { filters: copy, common } = messages;
   const { fields, rules, dates, fieldLabels, onAccept: save, onRemove: remove } = editor;
+  const focused = useRef<{ id: string; index: number }>(undefined);
+  const options = useRef(new Map<string, HTMLButtonElement>());
+
+  // React focus events include the rule's portaled menu and nested editor.
+  // Wait for the accepted rules to remove the opener before replacing focus.
+  useLayoutEffect(() => {
+    const previous = focused.current;
+    if (!previous || rules.some(({ id }) => id === previous.id)) return;
+    const neighbor = rules[previous.index] ?? rules.at(-1);
+    const target = neighbor ? options.current.get(neighbor.id) : addButton.current;
+    const restore = () => {
+      if (focused.current !== previous) return;
+      focused.current = undefined;
+      if (document.activeElement === document.body) target?.focus();
+    };
+    // An open overlay keeps its parent inert until it finishes closing.
+    if (!target?.closest("[inert]")) return restore();
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [rules, addButton]);
+
   return rules.map((rule, index) => {
     const field = fields.find(({ id }) => id === rule.fieldId)!;
     const operator = field.operators.find(({ id }) => id === rule.operator)!;
@@ -164,18 +187,24 @@ function Rules(editor: Omit<ComponentProps<typeof RuleEditor>, "trigger" | "init
     const opLabel = operatorLabel(messages, field.kind, operator);
     const shared = { ...editor, rule, onAccept: (draft: Draft) => save(draft, rule.id) };
     return (
-      <div className="tw-filters-rule" role="group" aria-label={copy.rule(index + 1, field.label)} key={rule.id}>
+      <div className="tw-filters-rule" role="group" aria-label={copy.rule(index + 1, field.label)} key={rule.id}
+        onFocusCapture={() => { focused.current = { id: rule.id, index }; }}
+        onBlurCapture={() => { focused.current = undefined; }}>
         <RuleEditor {...shared} initial={{ kind: "field" }}
           trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.fieldLabel(field.label)}><bdi>{field.label}</bdi></Button>} />
         {field.operators.length === 1 ? <bdi className="tw-rule-operator">{opLabel}</bdi> : (
           <RuleEditor {...shared} initial={{ kind: "operator", fieldId: rule.fieldId }}
             trigger={<Button className="tw-rule-button" size="sm" variant="ghost" aria-label={copy.operatorLabel(opLabel)}><bdi>{opLabel}</bdi></Button>} />
         )}
-        <div className="tw-rule-end">
+        <div className="tw-rule-end" data-date-range={operator.editor === "date-range" || undefined}>
           {operator.editor !== "none" && <RuleEditor {...shared} initial={{ kind: "value", fieldId: rule.fieldId, operator: rule.operator }}
             trigger={<Button className="tw-rule-button tw-rule-value" size="sm" variant="secondary" aria-label={copy.valueLabel(label)}><span><bdi>{label}</bdi></span></Button>} />}
           <Dropdown>
-            <Button className="tw-rule-button" size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}>⋯</Button>
+            <Button className="tw-rule-button" size="sm" variant="ghost" isIconOnly aria-label={copy.ruleOptions(index + 1)}
+              ref={(button) => {
+                if (button) options.current.set(rule.id, button);
+                else options.current.delete(rule.id);
+              }}>⋯</Button>
             <Dropdown.Popover>
               <Dropdown.Menu aria-label={copy.options} onAction={(key) => {
                 if (key === "duplicate") save(rule);

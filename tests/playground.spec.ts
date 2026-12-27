@@ -147,6 +147,7 @@ test("one workspace combines query ownership, presets, sorting and selection", a
   await view.getByRole("option", { name: "Effort", exact: true }).click();
   await view.getByRole("option", { name: "Descending", exact: true }).click();
   await page.keyboard.press("Escape");
+  await expect(view.getByRole("button", { name: "Sort, 1 applied" })).toBeFocused();
   await expect(table.getByRole("columnheader", { name: /Effort/ })).toHaveAttribute("aria-sort", "descending");
   await table.getByRole("row", { name: "TW-001" }).getByRole("checkbox").press("Space");
   await expect(view.getByRole("group", { name: "Bulk selection" })).toContainText("1 selected");
@@ -160,6 +161,64 @@ test("one workspace combines query ownership, presets, sorting and selection", a
   await expect(pager).toContainText("1–10 of 48");
   await expect(view.getByRole("group", { name: "Bulk selection" })).toHaveCount(0);
   await expect(control(page, "sort")).toHaveValue("Single column");
+});
+
+test("grid announcements include selections from earlier pages", async ({ page }) => {
+  await page.goto(canvas);
+  // The page checkbox is local, but the grid's live announcement counts all selected IDs.
+  const table = page.getByRole("grid", { name: "Project work" });
+  const selectPage = table.getByRole("checkbox", { name: "Select all rows on this page" });
+  const total = page.getByRole("group", { name: "Bulk selection" }).getByRole("status");
+  await table.getByRole("columnheader", { name: "Select all rows on this page" }).locator("label").click();
+  await expect(total).toHaveText("7 selected");
+  await page.getByRole("button", { name: "Next page" }).click();
+  const nextRow = table.getByRole("row", { name: "TW-011" }).getByRole("checkbox");
+  await nextRow.press("Space");
+  await expect(page.getByRole("log").filter({ hasText: "8 items selected" })).toHaveCount(1);
+  await nextRow.press("Space");
+  await expect(selectPage).not.toBeChecked();
+  await expect(total).toHaveText("7 selected");
+  await expect(page.getByRole("log").filter({ hasText: /7 items selected\.$/ })).toHaveCount(1);
+});
+
+test("applying a reopened number keeps the exact threshold and matching rows", async ({ page }) => {
+  await page.goto(canvas);
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("option", { name: "Effort" }).click();
+  await page.getByRole("option", { name: "less than", exact: true }).click();
+  const input = page.getByRole("textbox", { name: "Filter number" });
+  await input.fill("2.0001");
+  await input.press("Enter");
+  const value = page.getByRole("button", { name: "Value: 2.0001", exact: true });
+  await value.click();
+  await expect(input).toHaveValue("2.0001");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(value).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Table pages" })).toContainText("1–10 of 16");
+});
+
+test("clearing a date segment blocks a partial range until the day is restored", async ({ page }) => {
+  await page.goto(canvas);
+  await page.getByText("State inspector", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Add filter rule" }).selectOption("Date range");
+  await page.getByRole("button", { name: "Filters, 1 applied" }).click();
+  await page.getByRole("button", { name: "Value: 2026-11-01, 2026-11-05" }).click();
+  const end = page.getByRole("spinbutton", { name: /^day, End Date/ });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  const pager = page.getByRole("navigation", { name: "Table pages" });
+  await end.press("ArrowDown");
+  await apply.click();
+  await expect(pager).toContainText("1–10 of 12");
+  await page.getByRole("button", { name: "Value: 2026-11-01, 2026-11-04" }).click();
+  await page.getByRole("spinbutton", { name: /^day, Start Date/ }).press("ArrowUp");
+  await end.press("Backspace");
+  await expect(apply).toBeDisabled();
+  await end.press("Enter");
+  await expect(end).toBeFocused();
+  await end.pressSequentially("04");
+  await apply.click();
+  await expect(page.getByRole("button", { name: "Value: 2026-11-02, 2026-11-04" })).toBeVisible();
+  await expect(pager).toContainText("1–9 of 9");
 });
 
 test("a preset taking ownership removes an incompatible builder rule", async ({ page }) => {
@@ -384,6 +443,29 @@ test("a failed page request keeps the narrow RTL pager stable and retries the sa
   await page.clock.fastForward(5_000);
   await expect(page.getByRole("rowheader", { name: "TW-011" })).toBeVisible();
   await expect(pager.locator(".spinner")).toHaveCount(0);
+});
+
+test("phone Gallery reveals the requested first card after a paging retry", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto(`${canvas}&args=mode:server;responses:fail-once`);
+  await expect(page.getByRole("status")).toContainText("Loading records");
+  await page.clock.fastForward(5_000);
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await page.clock.fastForward(5_000);
+
+  const pager = page.getByRole("navigation", { name: "Table pages" });
+  const first = page.getByRole("list", { name: "Project work" }).getByRole("article").first();
+  await pager.getByRole("button", { name: "Next page" }).click();
+  await page.clock.fastForward(5_000);
+  await expect(first).toContainText("TW-001");
+  await expect(first).not.toBeInViewport();
+  await expect(pager).toContainText("1–10 of 48");
+  await page.getByRole("button", { name: "Retry update" }).click();
+  await page.clock.fastForward(5_000);
+  await expect(pager).toContainText("11–20 of 48");
+  await expect(first).toContainText("TW-011");
+  await expect(first).toBeInViewport({ ratio: 1 });
 });
 
 test("changing a tab in the pulse preview resumes server responses", async ({ page }) => {
@@ -622,9 +704,11 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   const actions = bulk.getByRole("button", { name: "Actions", exact: true });
   await actions.press("Enter");
   const sheet = page.getByRole("dialog", { name: "Actions", exact: true });
+  await expect(sheet).toBeFocused();
   await sheet.getByRole("button", { name: "Review selected" }).press("Enter");
   await expect(actions).toBeFocused();
-  await expect(page.getByText("1 selected · 1 currently loaded.")).toBeVisible();
+  const review = page.getByText("1 selected · 1 currently loaded.");
+  await expect(review).toBeInViewport();
   await page.setViewportSize({ width: 960, height: 844 });
   await expect(table.getByRole("row", { name: "TW-001" }).getByRole("checkbox")).toBeChecked();
   await expect(gallery).toHaveCount(0);
@@ -683,6 +767,7 @@ test("the bulk bar leaves toolbar controls accessible and only accepted filter c
   await expect(gallery.getByRole("checkbox", { name: "Select Design review", exact: true })).toBeChecked();
   await bulk.getByRole("button", { name: "Clear selection" }).press("Enter");
   await expect(bulk).toHaveCount(0);
+  await expect(review).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "All work" })).toBeFocused();
 
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -1,5 +1,6 @@
 import { Button, Pagination as HeroPagination } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
+import type { PressEvent } from "react-aria-components";
 import type { TableweavePageInfo } from "@/table";
 import type { Messages } from "@/locales/messages.js";
 import { useMessages } from "@/locales/use-messages.js";
@@ -17,8 +18,9 @@ export function pageSummary({ pagination, rowCount }: TableweavePageInfo, displa
   return displayed ? copy.range(offset + 1, offset + displayed, rowCount) : rowCount ? copy.range(0, 0, rowCount) : copy.empty;
 }
 
-export function Pagination<T>({ table, page, summary, disabled, pending }: {
+export function Pagination<T>({ table, page, summary, disabled, pending, onPointerPage }: {
   table: Table<T>; page: TableweavePageInfo; summary: string; disabled: boolean; pending: boolean;
+  onPointerPage: (event: PressEvent, index?: number) => void;
 }) {
   const { messages: { pagination: copy } } = useMessages();
   const { pagination: { pageIndex, pageSize }, rowCount: total } = page;
@@ -28,6 +30,13 @@ export function Pagination<T>({ table, page, summary, disabled, pending }: {
   // retained page is read-only. Remove disabled controls from the tab order.
   const previousDisabled = disabled || current <= 1;
   const nextDisabled = disabled || current >= count;
+
+  function navigate(index: number) {
+    return (event: PressEvent) => {
+      onPointerPage(event, index !== pageIndex ? index : undefined);
+      table.setPageIndex(index);
+    };
+  }
 
   return (
     <div className="tw-table-footer">
@@ -40,7 +49,7 @@ export function Pagination<T>({ table, page, summary, disabled, pending }: {
               <HeroPagination.Item>
                 <HeroPagination.Previous className="tw-pagination-button tw-pagination-arrow" aria-label={copy.previous}
                   aria-disabled={previousDisabled || undefined} excludeFromTabOrder={previousDisabled}
-                  onPress={previousDisabled ? undefined : () => table.setPageIndex(pageIndex - 1)}>
+                  onPress={previousDisabled ? undefined : navigate(pageIndex - 1)}>
                   <HeroPagination.PreviousIcon />
                 </HeroPagination.Previous>
               </HeroPagination.Item>
@@ -51,7 +60,7 @@ export function Pagination<T>({ table, page, summary, disabled, pending }: {
                       variant={page === current ? "primary" : "ghost"}
                       className={page === current ? undefined : "tw-pagination-button"}
                       aria-label={copy.page(page)} aria-current={page === current ? "page" : undefined}
-                      onPress={disabled ? undefined : () => table.setPageIndex(page - 1)}>
+                      onPress={disabled ? undefined : navigate(page - 1)}>
                       {page}
                     </Button>
                   )}
@@ -60,7 +69,7 @@ export function Pagination<T>({ table, page, summary, disabled, pending }: {
               <HeroPagination.Item>
                 <HeroPagination.Next className="tw-pagination-button tw-pagination-arrow" aria-label={copy.next}
                   aria-disabled={nextDisabled || undefined} excludeFromTabOrder={nextDisabled}
-                  onPress={nextDisabled ? undefined : () => table.setPageIndex(pageIndex + 1)}>
+                  onPress={nextDisabled ? undefined : navigate(pageIndex + 1)}>
                   <HeroPagination.NextIcon />
                 </HeroPagination.Next>
               </HeroPagination.Item>

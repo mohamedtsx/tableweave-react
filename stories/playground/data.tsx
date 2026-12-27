@@ -77,7 +77,8 @@ export function makeDirectory(readMode: () => DirectoryMode): ChoiceSource {
       if (mode === "fail") throw new Error("Synthetic directory failure");
       const matches = mode === "empty" ? [] : people.filter(({ label }) => label.toLowerCase().includes(search.toLowerCase()));
       const offset = Number(cursor ?? 0);
-      return { items: matches.slice(offset, offset + 2), nextCursor: offset + 2 < matches.length ? String(offset + 2) : undefined };
+      const end = offset + 3;
+      return { items: matches.slice(offset, end), nextCursor: end < matches.length ? String(end) : undefined };
     },
   };
 }

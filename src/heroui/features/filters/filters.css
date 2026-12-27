@@ -104,6 +104,11 @@
   margin-inline-start: auto;
 }
 
+/* Wrap the range with its menu before sacrificing the end date. */
+.tw-editor-sheet .tw-rule-end[data-date-range]:dir(rtl) { flex-basis: max-content; }
+.tw-editor-sheet .tw-rule-end[data-date-range]:dir(rtl) .tw-rule-value { height: auto; }
+.tw-editor-sheet .tw-rule-end[data-date-range]:dir(rtl) .tw-rule-value span { white-space: normal; }
+
 .tw-editor-fields,
 .tw-picker-retained {
   display: grid;
@@ -111,3 +116,6 @@
 }
 
 .tw-number-input { flex: 1; min-inline-size: 0; }
+
+/* The stock month icons have fixed directions even when the header is RTL. */
+.tw-calendar-header:dir(rtl) button > svg { rotate: 180deg; }

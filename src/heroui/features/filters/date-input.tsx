@@ -1,39 +1,35 @@
 import { Calendar, DateField, DatePicker, DateRangePicker, RangeCalendar, Spinner } from "@heroui/react";
-import type { ReactNode } from "react";
-import { I18nProvider } from "react-aria-components";
+import { useContext, useLayoutEffect, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { DateFieldStateContext, I18nProvider } from "react-aria-components";
 import { calendarDay } from "@/table/filters/dates.js";
 import type { FilterValue } from "@/table/filters/types.js";
-import type { Messages } from "@/locales/messages.js";
 import { useMessages } from "@/locales/use-messages.js";
+import { latinDigits } from "./digits.js";
 
+type SetDraft = Dispatch<SetStateAction<FilterValue | undefined>>;
 type DateInputProps = {
   range: boolean;
   value: FilterValue | undefined;
-  onChange: (value: FilterValue | undefined) => void;
   min?: string;
   max?: string;
   placeholder?: string;
-  trigger?: { label: string; summary?: string; showLabel?: boolean; pending?: boolean };
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   calendarActions?: ReactNode;
-};
+} & ({
+  trigger: { label: string; summary?: string; showLabel?: boolean; pending?: boolean };
+  onChange: (value: FilterValue | undefined) => void;
+} | { trigger?: undefined; onChange: SetDraft });
 
 export function displayDateValue(value: FilterValue | undefined, locale: string) {
   // Keep the reviewed English summary; localize Arabic summaries separately
   // from the ISO calendar days used in the query.
   if (!locale.startsWith("ar-")) return Array.isArray(value) ? value.join(", ") : String(value);
   const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
-  const format = (part: FilterValue | undefined) => {
-    const day = calendarDay(part);
-    return day ? formatter.format(day.toDate("UTC")) : String(part);
-  };
-  return Array.isArray(value) ? value.map(format).join(" – ") : format(value);
-}
-
-export function DateInput(props: DateInputProps) {
-  const { inputLocale, messages: { date } } = useMessages();
-  return <I18nProvider locale={inputLocale}><Editor {...props} copy={date} /></I18nProvider>;
+  const start = calendarDay(Array.isArray(value) ? value[0] : value);
+  const end = Array.isArray(value) ? calendarDay(value[1]) : undefined;
+  if (!start) return String(value);
+  return end ? formatter.formatRange(start.toDate("UTC"), end.toDate("UTC")) : formatter.format(start.toDate("UTC"));
 }
 
 function SummaryTrigger({ range, label, summary, showLabel, pending }: NonNullable<DateInputProps["trigger"]> & { range: boolean }) {
@@ -52,7 +48,61 @@ function SummaryTrigger({ range, label, summary, showLabel, pending }: NonNullab
   );
 }
 
-function Editor({ range, value, onChange, min, max, placeholder, trigger, isOpen, onOpenChange, calendarActions, copy }: DateInputProps & { copy: Messages["date"] }) {
+type DraftFieldProps = { slot?: "start" | "end"; setDraft: SetDraft };
+
+// React Aria keeps the previous date while a segment is empty or invalid.
+// Read the displayed segments once per field, including edits that restore
+// the same date and therefore don't fire the picker's onChange.
+function DraftField({ slot, setDraft }: DraftFieldProps) {
+  const field = useContext(DateFieldStateContext)!;
+  const complete = field.segments.every(({ type, value, isPlaceholder }) => {
+    if (type === "day" || type === "month" || type === "year") return !isPlaceholder && value === field.value?.[type];
+    return true;
+  });
+  const day = complete ? field.value?.toString() : undefined;
+  useLayoutEffect(() => {
+    if (!slot) return setDraft(day);
+    setDraft((previous) => {
+      const [start, end] = Array.isArray(previous) ? previous : [null, null];
+      if ((slot === "start" ? start : end) === (day ?? null)) return previous;
+      return slot === "start" ? [day ?? null, end] : [start, day ?? null];
+    });
+  }, [slot, setDraft, day]);
+  return null;
+}
+
+function DateSegments(props: DraftFieldProps) {
+  return <DateField.Input slot={props.slot}>{(segment) => <>
+    {segment.type === "year" && <DraftField {...props} />}
+    <DateField.Segment segment={segment} />
+  </>}</DateField.Input>;
+}
+
+// React Aria reads native beforeinput on each editable segment. Forward the
+// normalized digits there so it owns multi-key entry and automatic focus.
+function normalizeDateDigits(group: HTMLDivElement | null) {
+  if (!group) return;
+  function insert(event: InputEvent) {
+    if (!event.cancelable || event.defaultPrevented || event.isComposing || !event.target) return;
+    const text = event.data ?? event.dataTransfer?.getData("text/plain");
+    if (!text) return;
+    const data = latinDigits(text);
+    if (data === event.data || !/^\d+$/.test(data)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.target.dispatchEvent(new InputEvent("beforeinput", {
+      inputType: "insertText", data, bubbles: true, cancelable: true,
+    }));
+  }
+  group.addEventListener("beforeinput", insert, true);
+  return () => group.removeEventListener("beforeinput", insert, true);
+}
+
+export function DateInput({ range, value, onChange, min, max, placeholder, trigger, isOpen, onOpenChange, calendarActions }: DateInputProps) {
+  const { inputLocale, messages: { date: copy } } = useMessages();
+  const arabic = inputLocale.startsWith("ar-");
+  const weekdayStyle = arabic ? "narrow" : "short";
+  const groupRef = arabic ? normalizeDateDigits : undefined;
   const start = Array.isArray(value) ? calendarDay(value[0]) : undefined;
   const end = Array.isArray(value) ? calendarDay(value[1]) : undefined;
   const pickerProps = {
@@ -60,50 +110,53 @@ function Editor({ range, value, onChange, min, max, placeholder, trigger, isOpen
     placeholderValue: calendarDay(placeholder),
     "aria-label": trigger?.label ?? (range ? copy.range : copy.value),
   };
-  const summary = trigger && <SummaryTrigger {...trigger} range={range} />;
-  if (range) return (
-    <DateRangePicker {...pickerProps} value={start && end ? { start, end } : null}
-      onChange={(next) => onChange(next ? [next.start.toString(), next.end.toString()] : undefined)}>
-      {summary ?? <DateField.Group fullWidth variant="secondary">
+  // Presets follow the accepted query. For rules, let the picker own its
+  // unfinished segments, even when the other end of a range changes.
+  const rangeValue = start && end ? { start, end } : null;
+  const dayValue = calendarDay(value) ?? null;
+  return <I18nProvider locale={inputLocale}>{range ? (
+    <DateRangePicker {...pickerProps} {...(trigger ? { value: rangeValue } : { defaultValue: rangeValue })}
+      onChange={trigger ? (next) => onChange(next ? [next.start.toString(), next.end.toString()] : undefined) : undefined}>
+      {trigger ? <SummaryTrigger {...trigger} range /> : <DateField.Group ref={groupRef} fullWidth variant="secondary">
         <DateField.InputContainer>
-          <DateField.Input slot="start">{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
+          <DateSegments slot="start" setDraft={onChange} />
           <DateRangePicker.RangeSeparator />
-          <DateField.Input slot="end">{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
+          <DateSegments slot="end" setDraft={onChange} />
         </DateField.InputContainer>
         <DateField.Suffix><DateRangePicker.Trigger aria-label={copy.openRange}><DateRangePicker.TriggerIndicator /></DateRangePicker.Trigger></DateField.Suffix>
       </DateField.Group>}
       <DateRangePicker.Popover>
         <RangeCalendar aria-label={copy.chooseRange}>
-          <RangeCalendar.Header>
+          <RangeCalendar.Header className="tw-calendar-header">
             <RangeCalendar.Heading />
             <RangeCalendar.NavButton slot="previous" aria-label={copy.previous} />
             <RangeCalendar.NavButton slot="next" aria-label={copy.next} />
           </RangeCalendar.Header>
-          <RangeCalendar.Grid><RangeCalendar.GridHeader>{(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}</RangeCalendar.GridHeader>
+          <RangeCalendar.Grid weekdayStyle={weekdayStyle}><RangeCalendar.GridHeader>{(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}</RangeCalendar.GridHeader>
             <RangeCalendar.GridBody>{(day) => <RangeCalendar.Cell date={day} />}</RangeCalendar.GridBody></RangeCalendar.Grid>
         </RangeCalendar>
         {calendarActions}
       </DateRangePicker.Popover>
     </DateRangePicker>
-  );
-  return (
-    <DatePicker {...pickerProps} value={calendarDay(value) ?? null} onChange={(next) => onChange(next?.toString())}>
-      {summary ?? <DateField.Group fullWidth variant="secondary">
-        <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
+  ) : (
+    <DatePicker {...pickerProps} {...(trigger ? { value: dayValue } : { defaultValue: dayValue })}
+      onChange={trigger ? (next) => onChange(next?.toString()) : undefined}>
+      {trigger ? <SummaryTrigger {...trigger} range={false} /> : <DateField.Group ref={groupRef} fullWidth variant="secondary">
+        <DateSegments setDraft={onChange} />
         <DateField.Suffix><DatePicker.Trigger aria-label={copy.open}><DatePicker.TriggerIndicator /></DatePicker.Trigger></DateField.Suffix>
       </DateField.Group>}
       <DatePicker.Popover>
         <Calendar aria-label={copy.choose}>
-          <Calendar.Header>
+          <Calendar.Header className="tw-calendar-header">
             <Calendar.Heading />
             <Calendar.NavButton slot="previous" aria-label={copy.previous} />
             <Calendar.NavButton slot="next" aria-label={copy.next} />
           </Calendar.Header>
-          <Calendar.Grid><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+          <Calendar.Grid weekdayStyle={weekdayStyle}><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
             <Calendar.GridBody>{(day) => <Calendar.Cell date={day} />}</Calendar.GridBody></Calendar.Grid>
         </Calendar>
         {calendarActions}
       </DatePicker.Popover>
     </DatePicker>
-  );
+  )}</I18nProvider>;
 }

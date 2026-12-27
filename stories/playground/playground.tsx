@@ -8,6 +8,7 @@ import { makeColumns, makeDirectory, presets, records, timeZone } from "./data.j
 import type { RecordRow } from "./data.js";
 import { ClientTable, selectionFor, ServerTable } from "./table.js";
 import type { Proposal } from "./table.js";
+import { useDocumentLocale } from "./use-document-locale.js";
 
 const dates = { timeZone, now: () => new Date("2026-11-09T17:00:00Z") };
 type Accepted = { query: TableweaveQuery; target?: TablePendingTarget };
@@ -27,18 +28,7 @@ export function Playground({ args, restore, resetArgs }: { args: Config; restore
   })), [directory, config.customCells, config.renderer, config.sort, config.filters]);
   const activePresets = useMemo(() => presets.filter(({ id }) => config.presets.includes(id)), [config.presets]);
 
-  // Portaled menus, sheets and drawers inherit the document language and direction.
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    const dir = html.getAttribute("dir");
-    const lang = html.getAttribute("lang");
-    html.dir = config.locale === "ar-EG" ? "rtl" : "ltr";
-    html.lang = config.locale === "ar-EG" ? "ar-EG" : "en";
-    return () => {
-      if (dir === null) html.removeAttribute("dir"); else html.dir = dir;
-      if (lang === null) html.removeAttribute("lang"); else html.lang = lang;
-    };
-  }, [config.locale]);
+  useDocumentLocale(config.locale);
 
   // Apply args before a child controller sees the new configuration with the old query.
   if (args !== previousArgs) {

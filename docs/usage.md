@@ -33,7 +33,7 @@ Tableweave displays `—` for [missing data cells](behavior.md#data-cell-display
 
 ### Format date-only cells
 
-Import `formatDate(value, locale)` or `formatDateRange(start, end, locale)` from `tableweave` to opt in to the compact format used by the date presets. Pass your app's locale and keep the original ISO value in the accessor for sorting and filtering.
+Import `formatDate(value, locale)` or `formatDateRange(start, end, locale)` from `tableweave` for compact date labels. The styled Arabic range preset uses month names to avoid repeating the month and year for each day. Pass your app's locale and keep the original ISO value in the accessor for sorting and filtering.
 
 ```tsx
 import { formatDate, formatDateRange } from "tableweave";

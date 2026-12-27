@@ -24,7 +24,9 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
   const [request, setRequest] = useState<{ search: string; cursor?: string }>({ search: "" });
   const [result, setResult] = useState<{ request: typeof request; items: readonly Choice<string | null>[]; nextCursor?: string; failed?: boolean; load: NonNullable<ChoiceSource<string | null>["load"]> }>();
   const load = source?.load;
-  const current = result?.load === load && result?.request === request ? result : undefined;
+  const matching = result && result.load === load && result.request.search === request.search ? result : undefined;
+  const current = matching?.request === request ? matching : undefined;
+  const loadingMore = !current && request.cursor !== undefined && !!matching;
   useEffect(() => {
     if (!load) return;
     const controller = new AbortController();
@@ -45,7 +47,8 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
     return () => controller.abort();
   }, [load, request]);
 
-  const choices = load ? current?.items ?? noItems : source?.items ?? noItems;
+  const visible = loadingMore ? matching : current;
+  const choices = load ? visible?.items ?? noItems : source?.items ?? noItems;
   // Valid select IDs are nonempty strings. Use an empty key only inside the list.
   const neutral = onNeutral && choices.some(({ id }) => id === null);
   const items = choices.map(({ id, label }) => ({
@@ -53,12 +56,14 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
     label: load && id !== null && selected.includes(id)
       ? source?.items?.find((item) => item.id === id)?.label ?? label : label,
   }));
-  const unavailable = selected.filter((id) => !items.some((item) => item.id === id));
+  // Wait for the first response before declaring saved choices unavailable.
+  // Removing those temporary rows mid-animation can dismiss a nested sheet.
+  const unavailable = load && !visible ? [] : selected.filter((id) => !items.some((item) => item.id === id));
   function change(ids: string[]) {
     if (load) for (const item of items) if (ids.includes(item.id)) labels.set(item.id, item.label);
     onMultipleChange?.(ids);
   }
-  const message = load && !current ? <div role="status" className="tw-picker-empty"><Spinner size="sm" aria-hidden="true" />{copy.loadingOptions}</div>
+  const message = load && !visible ? <div role="status" className="tw-picker-empty"><Spinner size="sm" aria-hidden="true" />{copy.loadingOptions}</div>
     : current?.failed ? <div className="tw-picker-empty"><span role="alert">{copy.optionsFailed}</span>
       <Button size="sm" variant="secondary" onPress={() => setRequest({ ...request })}>{common.retry}</Button></div> : null;
   return (
@@ -83,7 +88,13 @@ export function ChoicePicker({ source, selected, showSingleSelection, onNeutral,
           <span>{copy.unavailable(choiceLabel(id, labels, source))}</span>
            {onMultipleChange && <Button variant="ghost" size="sm" onPress={() => change(selected.filter((key) => key !== id))}>{common.remove}</Button>}
         </div>)}
-        {current?.nextCursor !== undefined && current.nextCursor !== request.cursor && <Button variant="secondary" size="sm" fullWidth onPress={() => setRequest({ ...request, cursor: current.nextCursor })}>{copy.loadMore}</Button>}
+        {(loadingMore || (current?.nextCursor !== undefined && current.nextCursor !== request.cursor)) && (
+          <Button variant="secondary" size="sm" fullWidth isPending={loadingMore}
+            onPress={() => setRequest({ ...request, cursor: current?.nextCursor })}>
+            {loadingMore && <Spinner size="sm" aria-hidden="true" />}
+            {loadingMore ? copy.loadingOptions : copy.loadMore}
+          </Button>
+        )}
       </>} />
   );
 }

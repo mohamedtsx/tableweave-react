@@ -1,8 +1,22 @@
+/* Keep the native snap position when loading options moves the panel's top edge. */
+.tw-editor-sheet-content { overflow-anchor: none; }
+
 .tw-editor-sheet {
   --tap-size: 2.75rem;
   --action-gap: 0.75rem;
-  max-block-size: min(85dvh, calc(100dvh - 2rem));
+  /* Let HeroUI's keyboard spacer use the headroom above the resting sheet. */
+  max-block-size: min(calc(85dvh + var(--sheet-scroll-padding-y, 0px)), calc(100dvh - 2rem));
   padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Only the body should scroll when the list and keyboard no longer fit. */
+.tw-editor-sheet::after { flex-shrink: 0; }
+
+.tw-editor-sheet[data-frame-covered] {
+  /* The inline 100% height would stretch the footer into the keyboard gap. */
+  block-size: auto !important;
+  margin-block-end: var(--tw-sheet-inset);
+  max-block-size: min(85dvh, calc(var(--tw-sheet-height) - 2rem));
 }
 
 .tw-editor-sheet-header {
