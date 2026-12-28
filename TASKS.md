@@ -1,6 +1,6 @@
 # Delivery queue
 
-**0.1.8 public preview — verified locally:** [Release checks](docs/evidence/0.1.8-preview.md) passed for `develop` at `edfb7f4` with the release metadata, including 21 Chromium checks and both packed quickstarts. Confirm npm `latest` and `preview` and verify the registry and GitHub downloads after publication.
+**0.1.8 public preview — published:** [npm](https://www.npmjs.com/package/tableweave/v/0.1.8) `latest` and `preview` both resolve to `0.1.8`. The [GitHub release](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.8) and registry downloads matched the [verified archive](docs/evidence/0.1.8-preview.md). A fresh anonymous `npm install tableweave` passed.
 
 **[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — verified locally:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Typecheck, package lint and three focused Playwright journeys passed. Chromium checks covered keyboard focus, both ellipses, English and Arabic status updates, fallback, retry and phone Gallery. With `3d22bec` and the #34 and #35 changes together, all nine slots fit at 390px in LTR and RTL and stayed in place while loading.
 
