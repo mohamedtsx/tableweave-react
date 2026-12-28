@@ -1,5 +1,7 @@
 # Delivery queue
 
+**[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — verified locally:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Typecheck, package lint and three focused Playwright journeys passed. Chromium checks covered keyboard focus, both ellipses, English and Arabic status updates, fallback, retry and phone Gallery. With `3d22bec` and the #34 and #35 changes together, all nine slots fit at 390px in LTR and RTL and stayed in place while loading.
+
 **Dogfood fixes — verified locally on `feat/review`:** Addressed all ten findings, starting with numeric precision, incomplete dates and cross-page selection totals. Fixed rejected-search feedback, rule and Gallery focus, Arabic calendars, digit entry and count wording. Added compact Arabic ranges and a localized story alongside the mixed-language workspace. [Desktop and phone checks](docs/evidence/storybook.md#dogfood-fixes) include 12 Playwright journeys and both packed quickstarts. No publication.
 
 **Mobile follow-up — verified locally on `feat/review`:** The last field and loaded Assignee choices remain reachable above the keyboard. Gallery reveals the first card after a successful paging retry. [Moto G35 and Chromium checks](docs/evidence/storybook.md#keyboard-refocus-and-gallery-retry) passed. [PR #33](https://github.com/mohamedtsx/tableweave-react/pull/33) targets `develop`. No publication.

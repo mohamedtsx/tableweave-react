@@ -2,7 +2,11 @@ import type { Messages } from "./messages.js";
 
 export const en: Messages = {
   common: { actions: "Actions", apply: "Apply", done: "Done", close: (title) => `Close ${title}`, clearSearch: "Clear search", noMatches: "No matching fields", noFields: "No available fields", remove: "Remove", retry: "Retry" },
-  pagination: { label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`, range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results" },
+  pagination: {
+    label: "Table pages", previous: "Previous page", next: "Next page", page: (n) => `Page ${n}`,
+    loading: (n) => `Loading page ${n}. Showing previous results.`,
+    range: (first, last, total) => `${first === 0 ? "0" : `${first}–${last}`} of ${total}`, empty: "0 results",
+  },
   settings: {
     label: "Settings", columns: "Shown columns", limit: "Load limit", layout: "Layout",
     auto: "Auto", table: "Table", gallery: "Gallery", pending: "Loading…",

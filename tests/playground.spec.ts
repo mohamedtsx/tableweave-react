@@ -260,14 +260,18 @@ test("simulated server delays page and search responses and discards superseded 
   const sharedSpinner = view.locator(".tw-toolbar-group .spinner");
   const next = pager.getByRole("button", { name: "Next page" });
   await next.press("Enter");
-  await expect(status).toHaveCount(1);
-  await expect(pager.locator(".spinner")).toBeVisible();
+  await expect(view.getByRole("status")).toHaveText("Loading page 2. Showing previous results.");
+  const destination = pager.getByRole("button", { name: "Page 2" });
+  await expect(destination.locator(".spinner")).toBeVisible();
+  await expect(view.locator(".tw-table-frame .spinner")).toHaveCount(1);
+  await expect(pager.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
   await expect(next).toBeFocused();
   await expect(table.getByRole("rowheader", { name: "TW-001" })).toBeVisible();
   await expect(pager).toContainText("1–10 of 48");
   await expect(next).toBeDisabled();
   await page.clock.fastForward(5_000);
   await expect(pager).toContainText("11–20 of 48");
+  await expect(destination).toHaveAttribute("aria-current", "page");
   await expect(next).toBeFocused();
 
   await view.getByText("State inspector", { exact: true }).click();

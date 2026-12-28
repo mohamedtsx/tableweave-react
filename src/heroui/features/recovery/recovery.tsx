@@ -41,8 +41,8 @@ export function Recovery({ state, focusFallback }: { state: TableRecovery; focus
   );
 }
 
-export function RefreshIndicator({ active }: { active: boolean }) {
-  return <span className="tw-refresh-slot" aria-hidden="true">{active && <Spinner size="sm" />}</span>;
+export function RefreshIndicator({ active, color }: { active: boolean; color?: "current" }) {
+  return <span className="tw-refresh-slot" aria-hidden="true">{active && <Spinner size="sm" color={color} />}</span>;
 }
 
 export function RecoveryStatus({ message }: { message: string }) {
