@@ -1,5 +1,7 @@
 # Delivery queue
 
+**Storybook 0.1.8 — approved for deployment:** Update the guide for Gallery sizing, page progress and custom buttons. Publish the verified `develop` build to GitHub Pages and check the live workspace, guide scenarios and Arabic example.
+
 **0.1.8 public preview — published:** [npm](https://www.npmjs.com/package/tableweave/v/0.1.8) `latest` and `preview` both resolve to `0.1.8`. The [GitHub release](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.8) and registry downloads matched the [verified archive](docs/evidence/0.1.8-preview.md). A fresh anonymous `npm install tableweave` passed.
 
 **[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — verified locally:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Typecheck, package lint and three focused Playwright journeys passed. Chromium checks covered keyboard focus, both ellipses, English and Arabic status updates, fallback, retry and phone Gallery. With `3d22bec` and the #34 and #35 changes together, all nine slots fit at 390px in LTR and RTL and stayed in place while loading.
