@@ -1,8 +1,8 @@
-import { Button } from "@heroui/react";
 import type { Table } from "@tanstack/react-table";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useMessages } from "@/locales/use-messages.js";
+import { Button } from "@/ui/button.js";
 import { EditorSheet, SheetAction, SheetPanel, type SheetState } from "@/ui/editor-sheet/sheet.js";
 import { Icon } from "@/ui/icons/icon.js";
 import { ValueEditorPopover } from "@/ui/value-editor-popover/popover.js";
