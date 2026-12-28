@@ -123,7 +123,6 @@ Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card
   gallery={{
     breakpoint: 640,
     minCardWidth: 280,
-    maxCardWidth: 420,
     renderCard: ({ row, selection, actions }) => (
       <article>
         {selection}
@@ -137,6 +136,8 @@ Supply `gallery.renderCard` on the styled `DataTable`. Your app chooses the card
 ```
 
 These optional sizes are in CSS pixels; the example shows the defaults. **Settings → Layout** offers Table, Gallery and Auto, in that order. Auto is selected by default and uses Gallery below `breakpoint`, including when Settings is hidden. With controlled preferences, a manual choice applies on the current side of the breakpoint. Without them, manual choices follow resizing until Auto or remount. Omit `gallery` for a table at all widths.
+
+By default, cards fill the available width when only one column fits. When two or more columns fit, each card stays in its column and is capped at 420 px, even for a single result. Set `gallery.maxCardWidth` to `420` to keep the previous cap at every width. Your app controls title wrapping and card density.
 
 Place `selection` and `actions` once each outside other clickable elements. Use `rowActions` for interactive tools so Tableweave can withhold them on obsolete results. The `CardContext<T>` type from `tableweave/heroui` also provides `id`, `selected`, `busy` and `obsolete`. Disable any extra interactions on obsolete cards. Hidden columns do not restrict the fields passed to a card. See the [Playground card](../stories/playground/data.tsx) for an example with status and localized dates.
 

@@ -11,6 +11,7 @@
 }
 
 .tw-gallery-list {
+  container-type: inline-size;
   display: grid;
   justify-items: start;
   gap: 1rem;
