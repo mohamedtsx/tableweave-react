@@ -1,5 +1,7 @@
 # Delivery queue
 
+**0.1.8 public preview — verified locally:** [Release checks](docs/evidence/0.1.8-preview.md) passed for `develop` at `edfb7f4` with the release metadata, including 21 Chromium checks and both packed quickstarts. Confirm npm `latest` and `preview` and verify the registry and GitHub downloads after publication.
+
 **[Page progress (#37)](https://github.com/mohamedtsx/tableweave-react/issues/37) — verified locally:** Table and Gallery show the [accepted destination](docs/behavior.md#recovery-and-server-boundary) while retaining the displayed page. Typecheck, package lint and three focused Playwright journeys passed. Chromium checks covered keyboard focus, both ellipses, English and Arabic status updates, fallback, retry and phone Gallery. With `3d22bec` and the #34 and #35 changes together, all nine slots fit at 390px in LTR and RTL and stayed in place while loading.
 
 **Dogfood fixes — verified locally on `feat/review`:** Addressed all ten findings, starting with numeric precision, incomplete dates and cross-page selection totals. Fixed rejected-search feedback, rule and Gallery focus, Arabic calendars, digit entry and count wording. Added compact Arabic ranges and a localized story alongside the mixed-language workspace. [Desktop and phone checks](docs/evidence/storybook.md#dogfood-fixes) include 12 Playwright journeys and both packed quickstarts. No publication.

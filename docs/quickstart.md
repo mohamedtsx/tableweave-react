@@ -3,10 +3,10 @@
 Install the [Tableweave preview](https://www.npmjs.com/package/tableweave) in a React 19 app:
 
 ```sh
-npm install tableweave@preview
+npm install tableweave
 ```
 
-You can also install the [0.1.0 GitHub release tarball](https://github.com/mohamedtsx/tableweave-react/releases/download/v0.1.0/tableweave-0.1.0.tgz) by passing its URL to `npm install`. The API can change. See the [public preview release notes](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.0) for support limits.
+You can also pass the `.tgz` URL from a [GitHub release](https://github.com/mohamedtsx/tableweave-react/releases) to `npm install`. The preview API can change.
 
 ## Styled HeroUI table
 

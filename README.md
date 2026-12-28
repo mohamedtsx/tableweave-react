@@ -10,7 +10,7 @@ Tableweave pairs a React and TypeScript data table toolkit with **`tableweave-in
 
 1. **Install Tableweave** in your React 19 app:
    ```sh
-   npm install tableweave@preview
+   npm install tableweave
    ```
 2. **Add the skill to your app.** Copy the entire [`tableweave-integrate` folder][skill], including `references/`, into your app’s `.agents/skills/` directory. npm installs the runtime; OpenCode reads the skill from `.agents/skills/tableweave-integrate/SKILL.md`.
 3. **Open your app in OpenCode** and describe one workflow. For example:

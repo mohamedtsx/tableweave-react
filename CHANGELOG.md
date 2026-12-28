@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8 — public preview
+
+- [#34](https://github.com/mohamedtsx/tableweave-react/issues/34): Use [`components={{ Button: AppButton }}`](docs/usage.md#use-your-app-button) to replace direct HeroUI buttons in one styled table, including popovers, sheets and numbered pages. Previous and Next keep HeroUI's pagination controls.
+- [#35](https://github.com/mohamedtsx/tableweave-react/issues/35): Gallery cards fill a single column by default. Set `maxCardWidth: 420` to keep the previous cap at every width. Multi-column layouts retain the 420 px default.
+- [#37](https://github.com/mohamedtsx/tableweave-react/issues/37): Table and Gallery show progress on the accepted destination page while keeping the displayed range and results until success. Narrow pagers keep both arrows visible at 390 px.
+- [PR #33](https://github.com/mohamedtsx/tableweave-react/pull/33): Improved mobile keyboard handling, Gallery focus and retry, filter precision, incomplete dates, cross-page selection counts and Arabic input and labels. Styled consumers should update `@heroui/react` and `@heroui/styles` to `^3.2.9`.
+
 ## 0.1.5 — public preview
 
 - [#25](https://github.com/mohamedtsx/tableweave-react/issues/25): The toolbar adapts to its container, keeps presets in app order and shows active filter and sort counts. On phones, Filters, Sort and Settings open in sheets. Bulk actions now open in an **Actions** sheet at every width.
