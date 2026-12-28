@@ -11,20 +11,23 @@ In the <a href="./?path=/story/playground-arabic--tasks" target="_top">Arabic ex
 
 ## Try a starting state
 
-| Open in the workspace | What to try |
-| --- | --- |
-| <a href="./?path=/story/playground--workspace&args=sort:multi&globals=viewport:compact" target="_top">Compact toolbar</a> | Leave **Region** and **Search work** enabled under **Quick filters**. Region comes first, and search grows to fill the row. Select a card and open **Actions → Review selected**. Use the × beside **Actions** to clear the selection. |
-| <a href="./?path=/story/playground--workspace&globals=viewport:phone" target="_top">Phone filters</a> | Open **Filters → Effort → greater than**. Enter **10** and choose **Apply**. Choose **+ Filter** to add another rule in a nested sheet. Close and reopen Filters to review the rules. |
-| <a href="./?path=/story/playground--workspace&args=sort:multi&globals=viewport:phone" target="_top">Phone sorting</a> | Choose **Sort → Effort → Descending**, then **+ Add sort → Due date → Ascending**. Tap a direction to edit it, or choose **Done** to see the sorted cards. Switch Sorting to **Single column** to try **Change field**. |
-| <a href="./?path=/story/playground--workspace&args=mode:client&globals=viewport:phone" target="_top">Phone settings</a> | Choose **Settings → Layout → Table**, then **Done** to return to Settings. Open **Shown columns** to reveal **Updated**, or change **Load limit** to **25**. Changes take effect immediately. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;responses:immediate&globals=viewport:phone" target="_top">Layout preferences</a> | Choose **Settings → Layout → Table** on Phone. Close Settings and switch the Storybook viewport to **Desktop**. Choose **Gallery** there, then return to **Phone**. You’ll see your table again. Choose **Auto** to bring the cards back on Phone. |
-| <a href="./?path=/story/playground--workspace&args=mode:server&globals=viewport:phone" target="_top">Phone server results</a> | Once the table loads, choose **Filters → Effort → greater than**, enter **3** and press **Apply**. **Loading results…** changes to **Show 24 results** after five seconds. Press it to see the first ten matches. |
-| <a href="./?path=/story/playground--workspace&args=mode:server" target="_top">Server paging</a> | Wait five seconds for the first page, then choose **Next page**. A spinner replaces the number **2** while the first ten records and their range stay visible. Try **Region** to see progress in the field or a status tab to see it beside the toolbar buttons. |
-| <a href="./?path=/story/playground--workspace&args=dataset:empty" target="_top">Empty dataset</a> | See what the table shows when the app has no records. |
-| <a href="./?path=/story/playground--workspace&args=startingSearch:no-matches" target="_top">No matches</a> | Clear the search to see that the underlying dataset is still there. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:obsolete" target="_top">Retained results</a> | In Table layout, compare **Retained row treatment**: Dim, Pulse, or None. Row actions and paging are disabled while the previous page is shown. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;recovery:tab-refresh;refreshEffect:pulse;gallery:false" target="_top">Watch the pulse</a> | Starts in Table layout with cell content pulsing and one spinner beside the toolbar buttons. Change a filter or page to load new results, or choose **Resume results** to stop the preview. With reduced motion, Pulse shows steady dimming. |
-| <a href="./?path=/story/playground--workspace&args=mode:server;responses:fail-once" target="_top">Failure and retry</a> | Retry the first load, then change a tab or page to see how a failed update keeps the previous rows and offers **Retry update**. |
+### Layout and phone controls
+
+- <a href="./?path=/story/playground--workspace&args=sort:multi&globals=viewport:compact" target="_top">Compact toolbar</a> — Select a card and open **Actions → Review selected**. Use the × beside **Actions** to clear the selection.
+- <a href="./?path=/story/playground--workspace&globals=viewport:phone" target="_top">Phone filters</a> — Open **Filters → Effort → greater than**. Enter **10** and choose **Apply**. Choose **+ Filter** to add another rule in a nested sheet.
+- <a href="./?path=/story/playground--workspace&args=sort:multi&globals=viewport:phone" target="_top">Phone sorting</a> — Choose **Sort → Effort → Descending**, then **+ Add sort → Due date → Ascending**. Tap a direction to edit it, or choose **Done** to see the sorted cards.
+- <a href="./?path=/story/playground--workspace&args=mode:client&globals=viewport:phone" target="_top">Phone settings</a> — Choose **Settings → Layout → Table**, then **Done** to return to Settings. Open **Shown columns** to reveal **Updated**, or change **Load limit** to **25**.
+- <a href="./?path=/story/playground--workspace&args=mode:server;responses:immediate&globals=viewport:phone" target="_top">Layout preferences</a> — Choose **Settings → Layout → Table** on Phone. Switch the Storybook viewport to **Desktop** and choose **Gallery**. Return to **Phone** to see your table again.
+
+### Loading and recovery
+
+- <a href="./?path=/story/playground--workspace&args=mode:server&globals=viewport:phone" target="_top">Phone server results</a> — Once the table loads, choose **Filters → Effort → greater than**, enter **3** and press **Apply**. **Loading results…** changes to **Show 24 results** after five seconds.
+- <a href="./?path=/story/playground--workspace&args=mode:server" target="_top">Server paging</a> — Wait five seconds for the first page, then choose **Next page**. A spinner replaces the number **2** while the first ten records and their range stay visible.
+- <a href="./?path=/story/playground--workspace&args=dataset:empty" target="_top">Empty dataset</a> — See what the table shows when the app has no records.
+- <a href="./?path=/story/playground--workspace&args=startingSearch:no-matches" target="_top">No matches</a> — Clear the search to see the underlying records.
+- <a href="./?path=/story/playground--workspace&args=mode:server;recovery:obsolete" target="_top">Retained results</a> — In Table layout, compare **Retained row treatment**: Dim, Pulse, or None. Row actions and paging are disabled while the previous page is shown.
+- <a href="./?path=/story/playground--workspace&args=mode:server;recovery:tab-refresh;refreshEffect:pulse;gallery:false" target="_top">Watch the pulse</a> — Change a filter or page to load new results, or choose **Resume results** to stop the preview. With reduced motion, Pulse shows steady dimming.
+- <a href="./?path=/story/playground--workspace&args=mode:server;responses:fail-once" target="_top">Failure and retry</a> — Retry the first load, then change a tab or page to see how a failed update keeps the previous rows and offers **Retry update**.
 
 Server mode simulates app-owned pages in the browser. It does not send API requests or implement authorization.
 

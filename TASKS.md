@@ -1,6 +1,6 @@
 # Delivery queue
 
-**Storybook 0.1.8 — approved for deployment:** Update the guide for Gallery sizing, page progress and custom buttons. Publish the verified `develop` build to GitHub Pages and check the live workspace, guide scenarios and Arabic example.
+**Storybook 0.1.8 — published:** [CI and deployment](https://github.com/mohamedtsx/tableweave-react/actions/runs/52254344376) passed all 21 checks. The [live Playground](https://mohamedtsx.github.io/tableweave-react/) includes Arabic tasks and the updated guide for Gallery sizing, page progress and custom buttons. The guide now uses lists because Storybook displayed the scenario table as raw Markdown.
 
 **0.1.8 public preview — published:** [npm](https://www.npmjs.com/package/tableweave/v/0.1.8) `latest` and `preview` both resolve to `0.1.8`. The [GitHub release](https://github.com/mohamedtsx/tableweave-react/releases/tag/v0.1.8) and registry downloads matched the [verified archive](docs/evidence/0.1.8-preview.md). A fresh anonymous `npm install tableweave` passed.
 
